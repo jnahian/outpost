@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		0259DBF4D2D324BBB516BFFD /* ProcessScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E51C552CC35A9C60FAE7B28 /* ProcessScanner.swift */; };
+		4D39F016E14CD1166C3FF3A1 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 0712B324924C1DE68D354E1F /* Assets.xcassets */; };
 		4F3343B509FB09C4833A2E74 /* ProcessScannerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10B14DDBF367A77ECAE42B0C /* ProcessScannerTests.swift */; };
 		53E8C0B431AEC6B76CA60532 /* ProjectMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88874E9272B2F2B2E52D57D8 /* ProjectMapper.swift */; };
 		745DDB19C7F582D55E59ACD0 /* DevProcess.swift in Sources */ = {isa = PBXBuildFile; fileRef = F248D4FE644BEA9DC209FCA7 /* DevProcess.swift */; };
@@ -29,6 +30,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		0712B324924C1DE68D354E1F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		10B14DDBF367A77ECAE42B0C /* ProcessScannerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessScannerTests.swift; sourceTree = "<group>"; };
 		385107F4E3CF73079B1997AE /* Outpost.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Outpost.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		5754A1437DE6005D5AFA35A0 /* OutpostTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = OutpostTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -81,6 +83,7 @@
 		78875D075B960C317A9AC4D9 /* Outpost */ = {
 			isa = PBXGroup;
 			children = (
+				0712B324924C1DE68D354E1F /* Assets.xcassets */,
 				837CC8704880FE1518BCDFB4 /* App */,
 				D70B9B7E86EB08A4E56819E1 /* Models */,
 				B746ABC2203030DA92E14DF6 /* Services */,
@@ -142,6 +145,7 @@
 			buildConfigurationList = 68144965FAB71B1208DB0FA8 /* Build configuration list for PBXNativeTarget "Outpost" */;
 			buildPhases = (
 				612DC1F6044100B3F1310774 /* Sources */,
+				D902473A9872792371C90E9B /* Resources */,
 			);
 			buildRules = (
 			);
@@ -184,6 +188,17 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		D902473A9872792371C90E9B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4D39F016E14CD1166C3FF3A1 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		2424B03D65989D2C1897E678 /* Sources */ = {
