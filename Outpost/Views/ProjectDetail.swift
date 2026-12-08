@@ -21,7 +21,18 @@ struct ProjectDetail: View {
                             .lineLimit(1)
                         }
                         Spacer()
-                        StopAllButton(project: project)
+                        Button("Open in editor") { store.openInEditor(project) }.buttonStyle(CapButtonStyle())
+                        if project.config != nil, project.state != .running || store.starting.contains(project.id) {
+                            StartButton(project: project)
+                        }
+                        if project.state != .stopped { StopAllButton(project: project) }
+                    }
+                    if project.state == .stopped {
+                        Text("Stopped. Start runs \(project.config?.processes?.count ?? 0) processes\(project.config?.docker == nil ? "" : " and its Docker services").")
+                            .foregroundStyle(Theme.secondary)
+                            .frame(maxWidth: .infinity, minHeight: 90)
+                            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                .strokeBorder(Color.white.opacity(0.2), style: StrokeStyle(lineWidth: 1, dash: [5, 4])))
                     }
                     ScrollView {
                         VStack(alignment: .leading, spacing: 14) {
@@ -66,13 +77,24 @@ struct ProjectDetail: View {
                     Text(process.startedAt, style: .relative).frame(width: 110, alignment: .leading)
                 }
                 .foregroundStyle(Theme.secondary)
-                Button("Kill") { store.kill([process.id]) }
-                    .buttonStyle(CapButtonStyle(kind: .danger, compact: true))
-                    .accessibilityLabel("Kill \(process.name)")
+                if process.window == nil {
+                    Button("Kill") { store.kill([process.id]) }
+                        .buttonStyle(CapButtonStyle(kind: .danger, compact: true))
+                        .accessibilityLabel("Kill \(process.name)")
+                } else {
+                    Button("Stop") { store.stop(process) }
+                        .buttonStyle(CapButtonStyle(kind: .danger, compact: true))
+                        .accessibilityLabel("Stop \(process.name)")
+                }
             }
             .monospacedDigit()
             .lineLimit(1)
-            Text(process.command).font(Theme.mono).foregroundStyle(Theme.secondary).lineLimit(1).help(process.command)
+            HStack(spacing: 8) {
+                Text(process.command).lineLimit(1).help(process.command)
+                if process.window != nil { Text("[supervised]").fixedSize() }
+            }
+            .font(Theme.mono)
+            .foregroundStyle(Theme.secondary)
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 6)

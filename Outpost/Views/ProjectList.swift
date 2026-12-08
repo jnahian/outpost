@@ -21,7 +21,7 @@ struct ProjectList: View {
             Button { selection = project.id } label: {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 8) {
-                        StatusDot(color: Theme.green, glows: true)
+                        StatusDot(color: store.dot(project), glows: true)
                         Text(project.name).font(.system(size: 14, weight: .bold)).lineLimit(1)
                     }
                     Text(project.branch ?? "no branch").font(.system(size: 12)).foregroundStyle(Theme.secondary).lineLimit(1)
@@ -61,7 +61,11 @@ struct ProjectList: View {
                 }
             }
 
-            StopAllButton(project: project, fillsWidth: true)
+            if project.state == .stopped || store.starting.contains(project.id) {
+                StartButton(project: project, fillsWidth: true)
+            } else {
+                StopAllButton(project: project, fillsWidth: true)
+            }
         }
         .padding(12)
         .glass(fill: selected ? 0.15 : 0.06, border: selected ? 0.5 : 0.16)

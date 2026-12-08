@@ -10,13 +10,32 @@ final class AppStore {
     private(set) var colima: ColimaStatus?
     private(set) var colimaError: String?      // raw CLI output when status, start or stop fails
     private(set) var colimaBusy = false
+    private(set) var config = Config()
+    private(set) var configError: String?      // projects.yml does not parse; the last good config stays in use
+    private(set) var startError: String?       // what tmux or docker printed when the last start failed
+    private(set) var starting: Set<Project.ID> = []
 
     private var processes: [DevProcess] = []
     private var stats: [String: (memoryBytes: UInt64, cpuPercent: Double)] = [:]
+    private var windows: [Supervisor.Window] = []
+    private var configModified: Date?
     private let scanner = ProcessScanner()
-    // The default profile until projects.yml supplies settings.colima_profile (milestone 4).
-    private let colimaService = ColimaService(profile: "default")
-    private let docker = DockerClient(socketPath: NSHomeDirectory() + "/.colima/default/docker.sock")
+    private let supervisor = Supervisor()
+    private let colimaService: ColimaService
+    private let docker: DockerClient
+    private let dockerSocket: String
+
+    init() {
+        configModified = ConfigStore.modified()
+        var loaded = Config()
+        do { loaded = try ConfigStore.load() } catch { configError = ConfigStore.describe(error) }
+        config = loaded
+        // The Colima profile is read once: changing it in projects.yml takes effect at the next launch.
+        let profile = loaded.settings?.colimaProfile ?? "default"
+        dockerSocket = NSHomeDirectory() + "/.colima/\(profile)/docker.sock"
+        colimaService = ColimaService(profile: profile)
+        docker = DockerClient(socketPath: dockerSocket)
+    }
 
     /// Keeps everything fresh until the calling task is cancelled.
     func run() async {
@@ -24,12 +43,31 @@ final class AppStore {
         async let watching: Void = dockerLoop()
         async let measuring: Void = statsLoop()
         async let polling: Void = colimaLoop()
-        _ = await (scanning, watching, measuring, polling)
+        async let reloading: Void = configLoop()
+        _ = await (scanning, watching, measuring, polling, reloading)
+    }
+
+    /// Reloads projects.yml when it is saved.
+    private func configLoop() async {
+        while !Task.isCancelled {
+            try? await Task.sleep(for: .seconds(1))
+            let modified = ConfigStore.modified()
+            guard modified != configModified else { continue }
+            configModified = modified
+            do {
+                config = try ConfigStore.load()
+                configError = nil
+                await remap()
+            } catch {
+                configError = ConfigStore.describe(error)
+            }
+        }
     }
 
     private func scanLoop() async {
         while !Task.isCancelled {
             processes = await scanner.scan()
+            windows = await supervisor.windows()
             await remap()
             try? await Task.sleep(for: .seconds(2))
         }
@@ -93,10 +131,12 @@ final class AppStore {
     }
 
     private func remap() async {
-        let (processes, containers) = (processes, containers)
+        let (processes, containers, windows, configured) = (processes, containers, windows, config.projects ?? [:])
+        // Without settings.code_dirs, any repo in the home folder counts.
+        let codeDirs = config.settings?.codeDirs?.map { URL(fileURLWithPath: ($0 as NSString).expandingTildeInPath).standardizedFileURL }
+            ?? [FileManager.default.homeDirectoryForCurrentUser]
         (projects, other) = await Task.detached {
-            // The home folder stands in for settings.code_dirs until projects.yml exists (milestone 4).
-            ProjectMapper.map(processes, containers: containers, codeDirs: [FileManager.default.homeDirectoryForCurrentUser])
+            ProjectMapper.map(processes, containers: containers, codeDirs: codeDirs, config: configured, windows: windows)
         }.value
     }
 
@@ -113,9 +153,57 @@ final class AppStore {
         Task { try? await docker.perform(action, on: container.id) }   // the event stream picks up the result
     }
 
+    /// Starts the configured processes that are not up yet, then the project's Docker services.
+    func start(_ project: Project) {
+        guard let config = project.config, starting.insert(project.id).inserted else { return }
+        startError = nil
+        let up = Set(project.processes.compactMap(\.window?.name))
+        Task {
+            do {
+                for (name, spec) in (config.processes ?? [:]).sorted(by: { $0.key < $1.key }) where !up.contains(name) {
+                    try await supervisor.start(name, command: spec.cmd, in: spec.cwd.map { project.id.appendingPathComponent($0) } ?? project.id,
+                                               environment: config.env ?? [:], project: project.name)
+                }
+                if let docker = config.docker {
+                    try await Tool.check(["docker", "compose", "-f", docker.compose, "up", "-d"] + (docker.services ?? []),
+                                         in: project.id, environment: ["DOCKER_HOST": "unix://" + dockerSocket])
+                }
+            } catch {
+                startError = "\(project.name): \(error.localizedDescription)"
+            }
+            starting.remove(project.id)
+        }
+    }
+
+    /// Ctrl-C in its tmux window, for a process Outpost started.
+    func stop(_ process: DevProcess) {
+        guard let window = process.window else { return }
+        Task { await supervisor.stop(window) }
+    }
+
     func stopAll(_ project: Project) {
-        kill(project.processes.map(\.id))
-        for container in project.containers where container.isRunning { perform(.stop, on: container) }
+        for process in project.processes { stop(process) }
+        kill(project.processes.filter { $0.window == nil }.map(\.id))
+        for container in stoppableContainers(of: project) { perform(.stop, on: container) }
+    }
+
+    /// The project's running containers, minus the services another running project names in its config.
+    func stoppableContainers(of project: Project) -> [Container] {
+        let claims = projects.filter { $0.id != project.id && $0.state != .stopped }.compactMap { other in
+            other.config?.docker.map { (directory: other.id.appendingPathComponent($0.compose).standardizedFileURL.deletingLastPathComponent().path, services: $0.services) }
+        }
+        return project.containers.filter { container in
+            container.isRunning && !claims.contains {
+                $0.directory == container.workingDir?.standardizedFileURL.path && ($0.services?.contains(container.service ?? "") ?? true)
+            }
+        }
+    }
+
+    func openInEditor(_ project: Project) {
+        let editor = config.settings?.editor ?? "code"
+        Task {
+            do { try await Tool.check([editor, project.id.path]) } catch { startError = "\(editor): \(error.localizedDescription)" }
+        }
     }
 
     func toggleColima() {

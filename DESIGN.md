@@ -29,7 +29,7 @@ https://claude.ai/artifact/SyCWwdnFmLxPJ1BhZ9Jn3N#artboard-Glass. Every token be
 | `primary` | `#1B66D9` | Fill of a Start button, with white text |
 | `danger` | `#FFB4AB` | Text of Kill and Stop on a row, border `#F87171` at 45% |
 | `green` | `#4ADE80` | Running |
-| `amber` | `#FBBF24` | Starting or stopping |
+| `amber` | `#FBBF24` | Starting or stopping, or partly running (a configured process is down) |
 | `grey` | `#6B7484` | Stopped |
 
 Lines and fills on top of the ground are white at low opacity: 7% row dividers, 10% solid-panel border and
@@ -97,6 +97,11 @@ One window, two columns: a 190 pt glass navigation panel and the main column.
   - Console: name, path, branch and totals; then groups under uppercase labels. A process row is the name in
     `link`, ports, RAM, CPU, PID, uptime and Kill, with the command in monospace on a second line. A container
     row is dot, name, ports, RAM, CPU, state and its buttons.
+  - A project from `projects.yml` gets a `.primary` Start pill (`StartButton`) while it is stopped or partly
+    running, reading "Starting" with an amber dot while it starts. Stopped, its console shows a dashed, centred
+    message. A process Outpost runs in tmux has `[supervised]` after its command and Stop in place of Kill.
+  - A problem (`projects.yml` does not parse, a start failed) is a glass banner under the title row, monospaced,
+    in `danger`.
 - **Ports** and the **Docker** container list: a solid panel with an uppercase header row, rows 38 pt tall,
   a white 7% line above each row, 16 pt side padding.
 - **Docker**: a glass Colima card (dot, state, profile and resources, one button) above the container list.
@@ -107,8 +112,7 @@ These are in the design and arrive with their milestones. Build them from the ar
 
 | Piece | Milestone | Notes from the design |
 | --- | --- | --- |
-| Start button, stopped and starting states | 4 | Start is `.primary`. A starting project shows an amber dot and "Starting". A stopped one shows a dashed, centred message in the console |
-| Supervised or observed tag, Adopt, Open in editor | 4, 5 | The tag follows the command, in brackets. Adopt and Open in editor are normal pills in the console header |
+| Adopt | 5 | A normal pill in the console header, beside Open in editor |
 | Log pane | 5 | Right side of the console, `logGround`, radius 12, monospace 12 pt at 1.6 line height. Label "Log: name", with the `tmux attach` command opposite. Clicking a process name selects its log and tints its row white 10% |
 | Tunnel group | 5 | `https://host` in `code`, a Copy URL pill that reads "Copied" after a click, and "forwards to localhost:port" below |
 | Menu bar popover | 6 | Glass, radius 22, 320 pt wide, tinted `rgba(22, 28, 40, 0.78)`. Colima row, two-column project tiles, "Top consumers" list, a full-width `.primary` Open Outpost button. The menu bar item shows the icon and the running count |

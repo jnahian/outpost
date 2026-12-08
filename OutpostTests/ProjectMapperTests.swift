@@ -30,6 +30,8 @@ import Testing
     for dir in [services, idle] {
         try fm.createDirectory(at: dir.appendingPathComponent(".git"), withIntermediateDirectories: true)
     }
+    let configured = base.appendingPathComponent("api")   // in projects.yml, not a git repo, one of two processes up
+    let config = try ConfigStore.parse("projects: { api: { path: \(configured.path), processes: { web: x, worker: y } } }").projects ?? [:]
     let (projects, other) = ProjectMapper.map([
         process(10, cwd: repo.appendingPathComponent("apps/web"), ports: [3000]),  // subdirectory of the repo
         process(11, parent: 10, cwd: outside),                                     // inherits from its parent
@@ -37,15 +39,23 @@ import Testing
         process(13, cwd: outside, ports: [5432]),                                  // no repo, has a port
         process(14, cwd: outside),                                                 // no repo, no port: dropped
         process(15, cwd: brew, ports: [3306]),                                     // repo outside the code dirs
+        process(20, cwd: outside),                                                 // a tmux pane shell...
+        process(21, parent: 20, cwd: outside, ports: [5173]),                      // ...and the command under it
     ], containers: [
         container("db", in: repo.appendingPathComponent("apps/web"), state: "running"),
         container("cache", in: services, state: "running"),
         container("old", in: services, state: "exited"),       // listed with its running project
         container("gone", in: idle, state: "exited"),          // nothing running: no project
         container("loose", in: nil, state: "running"),         // no Compose label
-    ], codeDirs: [base])
+    ], codeDirs: [base], config: config,
+       windows: [Supervisor.Window(session: "api", sessionID: "$0", name: "web", id: "@0", panePID: 20)])
 
-    #expect(projects.map(\.id.path) == [services.path, repo.path, nested.path])   // heaviest first
+    #expect(projects.map(\.id.path) == [services.path, repo.path, configured.path, nested.path])   // heaviest first
+    #expect(projects[2].name == "api")
+    #expect(projects[2].state == .partial)
+    #expect(projects[2].processes.map(\.name) == ["web"])       // folded into one, named after the window
+    #expect(projects[2].processes[0].ports == [5173])
+    #expect(projects[2].processes[0].memoryBytes == 41)
     #expect(projects[0].containers.map(\.id) == ["cache", "old"])
     #expect(projects[1].processes.map(\.id) == [10, 11])
     #expect(projects[1].containers.map(\.id) == ["db"])

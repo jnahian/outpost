@@ -19,7 +19,7 @@ struct MainWindow: View {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
                     Text(section.rawValue).font(.system(size: 22, weight: .semibold))
-                    Text("\(store.projects.count) running, \(store.projects.reduce(0) { $0 + $1.totalRAM }.memoryText), \(totalCPU.formatted(.number.precision(.fractionLength(0))))% CPU")
+                    Text("\(store.projects.filter { $0.state != .stopped }.count) running, \(store.projects.reduce(0) { $0 + $1.totalRAM }.memoryText), \(totalCPU.formatted(.number.precision(.fractionLength(0))))% CPU")
                         .foregroundStyle(Theme.secondary)
                         .monospacedDigit()
                     Spacer()
@@ -34,6 +34,17 @@ struct MainWindow: View {
                 }
                 .frame(minHeight: 30)
                 .padding(.horizontal, 4)
+
+                if let problem = store.configError.map({ "projects.yml: \($0). Using the last good config." }) ?? store.startError {
+                    Text(problem)
+                        .font(Theme.mono)
+                        .foregroundStyle(Theme.danger)
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 10)
+                        .glass(radius: 12)
+                }
 
                 switch section {
                 case .projects:

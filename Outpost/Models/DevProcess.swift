@@ -10,4 +10,5 @@ struct DevProcess: Identifiable, Sendable {
     var memoryBytes: UInt64    // physical footprint, the figure Activity Monitor shows as Memory
     var cpuPercent: Double     // percent of one core since the previous scan
     var startedAt: Date
+    var window: Supervisor.Window?   // set when Outpost runs it in tmux; nil for a process it only observes
 }

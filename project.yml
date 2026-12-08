@@ -7,6 +7,9 @@ packages:
   AsyncHTTPClient:
     url: https://github.com/swift-server/async-http-client
     from: 1.24.0
+  Yams:
+    url: https://github.com/jpsim/Yams
+    from: 5.1.0
 settings:
   base:
     SWIFT_VERSION: "6.0"
@@ -19,6 +22,7 @@ targets:
     sources: [Outpost]
     dependencies:
       - package: AsyncHTTPClient
+      - package: Yams
     settings:
       base:
         ENABLE_APP_SANDBOX: NO

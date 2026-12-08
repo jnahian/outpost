@@ -104,6 +104,32 @@ extension Double {
     var cpuText: String { formatted(.number.precision(.fractionLength(1))) + "%" }
 }
 
+extension AppStore {
+    func dot(_ project: Project) -> Color {
+        if starting.contains(project.id) { return Theme.amber }
+        switch project.state {
+        case .running: return Theme.green
+        case .partial: return Theme.amber
+        case .stopped: return Theme.grey
+        }
+    }
+}
+
+struct StartButton: View {
+    @Environment(AppStore.self) private var store
+    let project: Project
+    var fillsWidth = false
+
+    var body: some View {
+        let starting = store.starting.contains(project.id)
+        Button { store.start(project) } label: {
+            Text(starting ? "Starting" : "Start").frame(maxWidth: fillsWidth ? .infinity : nil)
+        }
+        .buttonStyle(CapButtonStyle(kind: .primary))
+        .disabled(starting)
+    }
+}
+
 /// Asks first, because this stops every process whose working directory is in the repo, shells included,
 /// and the containers of its Compose project.
 struct StopAllButton: View {
@@ -123,7 +149,7 @@ struct StopAllButton: View {
     }
 
     private var question: String {
-        let running = project.containers.filter(\.isRunning).count
+        let running = store.stoppableContainers(of: project).count
         let containers = running == 0 ? "" : " and \(running) containers"
         return "Stop \(project.processes.count) processes\(containers) in \(project.name)?"
     }
