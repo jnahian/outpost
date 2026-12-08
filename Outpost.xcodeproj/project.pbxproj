@@ -1,0 +1,441 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0259DBF4D2D324BBB516BFFD /* ProcessScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E51C552CC35A9C60FAE7B28 /* ProcessScanner.swift */; };
+		4F3343B509FB09C4833A2E74 /* ProcessScannerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10B14DDBF367A77ECAE42B0C /* ProcessScannerTests.swift */; };
+		53E8C0B431AEC6B76CA60532 /* ProjectMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88874E9272B2F2B2E52D57D8 /* ProjectMapper.swift */; };
+		745DDB19C7F582D55E59ACD0 /* DevProcess.swift in Sources */ = {isa = PBXBuildFile; fileRef = F248D4FE644BEA9DC209FCA7 /* DevProcess.swift */; };
+		7763C1BF11FA10068B3B509E /* AppStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8ED80134AC3C342A14819BD8 /* AppStore.swift */; };
+		85BC18D3A94DBEA98B32ED20 /* ProjectMapperTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C551D40FD1B44B7B6594DBE1 /* ProjectMapperTests.swift */; };
+		938691C4D5F974E469200FAF /* OutpostApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 916AB2DDFEBE908DED9F644E /* OutpostApp.swift */; };
+		E837234D8944B0DB32735184 /* PortsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3F8C048120A96410A3F2265 /* PortsView.swift */; };
+		FF4775925D614745B8541A55 /* Project.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBE00A78680FB78800B8C6AD /* Project.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		73082CC11758DA4899892B9B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 849E883A9D4C88B8AC7996C2 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D454E1DF169BB9129734E565;
+			remoteInfo = Outpost;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		10B14DDBF367A77ECAE42B0C /* ProcessScannerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessScannerTests.swift; sourceTree = "<group>"; };
+		385107F4E3CF73079B1997AE /* Outpost.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Outpost.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		5754A1437DE6005D5AFA35A0 /* OutpostTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = OutpostTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		6E51C552CC35A9C60FAE7B28 /* ProcessScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessScanner.swift; sourceTree = "<group>"; };
+		88874E9272B2F2B2E52D57D8 /* ProjectMapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectMapper.swift; sourceTree = "<group>"; };
+		8ED80134AC3C342A14819BD8 /* AppStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStore.swift; sourceTree = "<group>"; };
+		916AB2DDFEBE908DED9F644E /* OutpostApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OutpostApp.swift; sourceTree = "<group>"; };
+		C551D40FD1B44B7B6594DBE1 /* ProjectMapperTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectMapperTests.swift; sourceTree = "<group>"; };
+		CBE00A78680FB78800B8C6AD /* Project.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Project.swift; sourceTree = "<group>"; };
+		D3F8C048120A96410A3F2265 /* PortsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortsView.swift; sourceTree = "<group>"; };
+		F248D4FE644BEA9DC209FCA7 /* DevProcess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DevProcess.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		33CA7634C72E05EF787F8625 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				D3F8C048120A96410A3F2265 /* PortsView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		3EEA444085F102E36E045ECD /* OutpostTests */ = {
+			isa = PBXGroup;
+			children = (
+				10B14DDBF367A77ECAE42B0C /* ProcessScannerTests.swift */,
+				C551D40FD1B44B7B6594DBE1 /* ProjectMapperTests.swift */,
+			);
+			path = OutpostTests;
+			sourceTree = "<group>";
+		};
+		40969DB3EB333D4CCC64FCC4 = {
+			isa = PBXGroup;
+			children = (
+				78875D075B960C317A9AC4D9 /* Outpost */,
+				3EEA444085F102E36E045ECD /* OutpostTests */,
+				420B2A6310B9D85EFC726D31 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		420B2A6310B9D85EFC726D31 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				385107F4E3CF73079B1997AE /* Outpost.app */,
+				5754A1437DE6005D5AFA35A0 /* OutpostTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		78875D075B960C317A9AC4D9 /* Outpost */ = {
+			isa = PBXGroup;
+			children = (
+				837CC8704880FE1518BCDFB4 /* App */,
+				D70B9B7E86EB08A4E56819E1 /* Models */,
+				B746ABC2203030DA92E14DF6 /* Services */,
+				33CA7634C72E05EF787F8625 /* Views */,
+			);
+			path = Outpost;
+			sourceTree = "<group>";
+		};
+		837CC8704880FE1518BCDFB4 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				8ED80134AC3C342A14819BD8 /* AppStore.swift */,
+				916AB2DDFEBE908DED9F644E /* OutpostApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		B746ABC2203030DA92E14DF6 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				6E51C552CC35A9C60FAE7B28 /* ProcessScanner.swift */,
+				88874E9272B2F2B2E52D57D8 /* ProjectMapper.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		D70B9B7E86EB08A4E56819E1 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				F248D4FE644BEA9DC209FCA7 /* DevProcess.swift */,
+				CBE00A78680FB78800B8C6AD /* Project.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		855F41373D49365908D355DC /* OutpostTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 88686DE300BBA1903D4A6BDB /* Build configuration list for PBXNativeTarget "OutpostTests" */;
+			buildPhases = (
+				2424B03D65989D2C1897E678 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				BCBF44AB4A33C28111723423 /* PBXTargetDependency */,
+			);
+			name = OutpostTests;
+			packageProductDependencies = (
+			);
+			productName = OutpostTests;
+			productReference = 5754A1437DE6005D5AFA35A0 /* OutpostTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		D454E1DF169BB9129734E565 /* Outpost */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 68144965FAB71B1208DB0FA8 /* Build configuration list for PBXNativeTarget "Outpost" */;
+			buildPhases = (
+				612DC1F6044100B3F1310774 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Outpost;
+			packageProductDependencies = (
+			);
+			productName = Outpost;
+			productReference = 385107F4E3CF73079B1997AE /* Outpost.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		849E883A9D4C88B8AC7996C2 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = 087B337B106B4FC190DE70C5 /* Build configuration list for PBXProject "Outpost" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 40969DB3EB333D4CCC64FCC4;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 420B2A6310B9D85EFC726D31 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				D454E1DF169BB9129734E565 /* Outpost */,
+				855F41373D49365908D355DC /* OutpostTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		2424B03D65989D2C1897E678 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4F3343B509FB09C4833A2E74 /* ProcessScannerTests.swift in Sources */,
+				85BC18D3A94DBEA98B32ED20 /* ProjectMapperTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		612DC1F6044100B3F1310774 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7763C1BF11FA10068B3B509E /* AppStore.swift in Sources */,
+				745DDB19C7F582D55E59ACD0 /* DevProcess.swift in Sources */,
+				938691C4D5F974E469200FAF /* OutpostApp.swift in Sources */,
+				E837234D8944B0DB32735184 /* PortsView.swift in Sources */,
+				0259DBF4D2D324BBB516BFFD /* ProcessScanner.swift in Sources */,
+				FF4775925D614745B8541A55 /* Project.swift in Sources */,
+				53E8C0B431AEC6B76CA60532 /* ProjectMapper.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		BCBF44AB4A33C28111723423 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = D454E1DF169BB9129734E565 /* Outpost */;
+			targetProxy = 73082CC11758DA4899892B9B /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		1DAACAEAAF016A379FBF2D77 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "-";
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		230D47F23CF3497A29C26CF4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = local.outpost.OutpostTests;
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Outpost.app/Contents/MacOS/Outpost";
+			};
+			name = Release;
+		};
+		469A38C7863D3493767D9A2C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_APP_SANDBOX = NO;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = local.outpost.Outpost;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		69C29AADB1181326B46D995F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = local.outpost.OutpostTests;
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Outpost.app/Contents/MacOS/Outpost";
+			};
+			name = Debug;
+		};
+		6E282FE0353CE6F05F4F7FCE /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_APP_SANDBOX = NO;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = local.outpost.Outpost;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		A7663EA9377D9C4A3DA78733 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "-";
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		087B337B106B4FC190DE70C5 /* Build configuration list for PBXProject "Outpost" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A7663EA9377D9C4A3DA78733 /* Debug */,
+				1DAACAEAAF016A379FBF2D77 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		68144965FAB71B1208DB0FA8 /* Build configuration list for PBXNativeTarget "Outpost" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				469A38C7863D3493767D9A2C /* Debug */,
+				6E282FE0353CE6F05F4F7FCE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		88686DE300BBA1903D4A6BDB /* Build configuration list for PBXNativeTarget "OutpostTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				69C29AADB1181326B46D995F /* Debug */,
+				230D47F23CF3497A29C26CF4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 849E883A9D4C88B8AC7996C2 /* Project object */;
+}
