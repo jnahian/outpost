@@ -1,0 +1,114 @@
+# Outpost design guideline: Glass
+
+Outpost is a dark console: translucent glass panels over a ground that glows, with dense data kept on
+near-opaque panels so it stays readable. Source design: the Glass artboard at
+https://claude.ai/artifact/SyCWwdnFmLxPJ1BhZ9Jn3N#artboard-Glass. Every token below lives in
+`Outpost/Views/Theme.swift`; use those names, never raw values in a view.
+
+## Rules
+
+- **Dark only.** There is no light variant.
+- **Glass for chrome, solid for data.** Navigation, project tiles and status cards are glass. Tables, the
+  project console and the log sit on solid panels.
+- **One pill button for every action.** Blue fill means "start something", red text means "destroy something",
+  plain means everything else.
+- **Colour carries state, never decoration.** Green is running, amber is in transition, grey is stopped.
+- **Numbers and identifiers are monospaced** (ports, paths, commands, images), and digits elsewhere are tabular.
+- **No emoji, no icons standing in for words.** Actions are labelled with text.
+
+## Colour
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `ground` | `#0B0F16` | Window ground, solid panels at 90% |
+| `logGround` | `#05070B` | Log pane |
+| `text` | `#F2F4F8` | Primary text |
+| `secondary` | `#AAB2C0` | Labels, branch, CPU, PID, uptime, disabled navigation |
+| `code` | `#DFE5EE` | Monospaced values on glass (ports on a tile, tunnel URL) |
+| `link` | `#9CC4FF` | Process names, port numbers in the Ports table |
+| `primary` | `#1B66D9` | Fill of a Start button, with white text |
+| `danger` | `#FFB4AB` | Text of Kill and Stop on a row, border `#F87171` at 45% |
+| `green` | `#4ADE80` | Running |
+| `amber` | `#FBBF24` | Starting or stopping |
+| `grey` | `#6B7484` | Stopped |
+
+Lines and fills on top of the ground are white at low opacity: 7% row dividers, 10% solid-panel border and
+pill fill, 14% track of a bar, 16% glass border and selected navigation row, 20% pill border.
+
+## Backdrop
+
+Two radial glows over `ground`, drawn by `Backdrop`:
+
+- Top left, 34% opacity. Teal `rgb(45, 212, 191)` when idle, drifting to orange `rgb(251, 146, 60)` as the
+  total CPU of all projects goes from 0 to 90% of one core. The window itself shows how hard the Mac is working.
+- Bottom right, blue `rgb(84, 120, 255)` at 30%. Constant.
+
+The window has a hidden title bar so the backdrop runs to the top edge. The navigation panel starts 24 pt
+lower than the main column, so it never sits under the close, minimise and zoom buttons.
+
+## Type
+
+System font, 13 pt body. Monospaced is the system monospaced face at 12 pt.
+
+| Role | Size and weight |
+| --- | --- |
+| Section title (Projects, Ports, Docker) | 22 semibold |
+| Console title (the selected project) | 18 semibold |
+| Tile name | 14 bold |
+| Body | 13 regular |
+| Tile detail, navigation counts | 12 regular |
+| Group and column label (`sectionLabel()`) | 11 semibold, uppercase, tracked, `secondary` |
+
+## Surfaces
+
+| Surface | Modifier | Look |
+| --- | --- | --- |
+| Glass | `.glass()` | White 7% fill, white 16% border, radius 18, soft drop shadow |
+| Selected glass tile | `.glass(fill: 0.15, border: 0.5)` | Brighter fill and border |
+| Solid panel | `.solidPanel()` | `ground` at 90%, white 10% border, radius 18 |
+| Navigation row, selected | | White 16% fill, radius 10, 34 pt tall |
+
+Gaps between panels are 12 pt, and the window padding is 12 pt. Padding inside a tile is 12 pt, inside the
+console 16 pt.
+
+## Controls
+
+- **Pill button** (`CapButtonStyle`): 30 pt tall, 12 pt side padding, fully rounded. `compact` is 26 pt tall
+  with 8 pt padding, for buttons inside rows.
+  - `.normal`: white 10% fill, white 20% border. Stop all, Restart, Stop Colima, Copy URL.
+  - `.primary`: `primary` fill, white semibold text. Start, Start Colima, Open Outpost.
+  - `.danger`: normal fill, `danger` text, red border. Kill, and Stop in the Ports table.
+- **Status dot** (`StatusDot`): 8 pt circle. It glows in its own colour on glass (tiles, Colima) and is flat
+  inside tables.
+- **CPU bar**: 4 pt tall, white 14% track, filled in the status colour, full at 40% of one core.
+- **Search field**: the same pill shape as a button, 240 pt wide, in the title row.
+
+## Layout
+
+One window, two columns: a 190 pt glass navigation panel and the main column.
+
+- **Navigation**: Projects, Ports and Docker, each with a live count on the right. Services, Storage and Health
+  are listed in `secondary` with a `v2` tag until they exist. The Colima pill sits at the bottom: dot, state,
+  click to start or stop.
+- **Title row**: section title, then totals in `secondary` ("4 running, 2.3 GB, 7% CPU").
+- **Projects**: a grid of glass tiles (minimum 200 pt wide), heaviest first, then the solid console for the
+  selected tile. With nothing picked, the first tile is selected.
+  - Tile: dot and name, branch, ports as `:3000 :3001` (each opens localhost), RAM and CPU, CPU bar, one button.
+  - Console: name, path, branch and totals; then groups under uppercase labels. A process row is the name in
+    `link`, ports, RAM, CPU, PID, uptime and Kill, with the command in monospace on a second line. A container
+    row is dot, name, ports, RAM, CPU, state and its buttons.
+- **Ports** and the **Docker** container list: a solid panel with an uppercase header row, rows 38 pt tall,
+  a white 7% line above each row, 16 pt side padding.
+- **Docker**: a glass Colima card (dot, state, profile and resources, one button) above the container list.
+
+## Not built yet
+
+These are in the design and arrive with their milestones. Build them from the artboard and the tokens above.
+
+| Piece | Milestone | Notes from the design |
+| --- | --- | --- |
+| Start button, stopped and starting states | 4 | Start is `.primary`. A starting project shows an amber dot and "Starting". A stopped one shows a dashed, centred message in the console |
+| Supervised or observed tag, Adopt, Open in editor | 4, 5 | The tag follows the command, in brackets. Adopt and Open in editor are normal pills in the console header |
+| Log pane | 5 | Right side of the console, `logGround`, radius 12, monospace 12 pt at 1.6 line height. Label "Log: name", with the `tmux attach` command opposite. Clicking a process name selects its log and tints its row white 10% |
+| Tunnel group | 5 | `https://host` in `code`, a Copy URL pill that reads "Copied" after a click, and "forwards to localhost:port" below |
+| Menu bar popover | 6 | Glass, radius 22, 320 pt wide, tinted `rgba(22, 28, 40, 0.78)`. Colima row, two-column project tiles, "Top consumers" list, a full-width `.primary` Open Outpost button. The menu bar item shows the icon and the running count |
