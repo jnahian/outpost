@@ -1,10 +1,12 @@
 import Foundation
 
-/// Assigns each process to the git repo its working directory sits in. Only repos inside `codeDirs` count,
+/// Assigns each process to the git repo its working directory sits in, and each container to the repo its
+/// Compose project was started from. Only repos inside `codeDirs` count,
 /// so /opt/homebrew (a git repo) does not become a project.
 enum ProjectMapper {
-    /// `other` holds the processes outside any repo that listen on a port.
-    static func map(_ processes: [DevProcess], codeDirs: [URL]) -> (projects: [Project], other: [DevProcess]) {
+    /// `other` holds the processes outside any repo that listen on a port. A project is listed while it has a
+    /// process or a running container; its stopped containers are listed with it.
+    static func map(_ processes: [DevProcess], containers: [Container], codeDirs: [URL]) -> (projects: [Project], other: [DevProcess]) {
         let byPID = Dictionary(uniqueKeysWithValues: processes.map { ($0.id, $0) })
         var known: [String: URL?] = [:]
 
@@ -38,16 +40,36 @@ enum ProjectMapper {
             return nil
         }
 
-        var grouped: [URL: [DevProcess]] = [:]
+        var processesByRoot: [URL: [DevProcess]] = [:]
         var other: [DevProcess] = []
         for process in processes {
             if let root = root(of: process) {
-                grouped[root, default: []].append(process)
+                processesByRoot[root, default: []].append(process)
             } else if !process.ports.isEmpty {
                 other.append(process)
             }
         }
-        let projects = grouped.map { Project(id: $0.key, processes: $0.value) }
-        return (projects.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }, other)
+        let containersByRoot = Dictionary(grouping: containers.filter { $0.workingDir.flatMap(gitRoot) != nil }) {
+            gitRoot($0.workingDir!)!
+        }
+        // Heaviest first, as the project list shows them.
+        let roots = Set(processesByRoot.keys).union(containersByRoot.filter { $0.value.contains(where: \.isRunning) }.keys)
+        let projects = roots.map {
+            Project(id: $0, branch: branch(of: $0), processes: processesByRoot[$0] ?? [], containers: containersByRoot[$0] ?? [])
+        }
+        return (projects.sorted { ($0.totalRAM, $0.name) > ($1.totalRAM, $1.name) }, other)
+    }
+
+    /// The checked-out branch, or a short commit hash when HEAD is detached.
+    private static func branch(of root: URL) -> String? {
+        var gitDir = root.appendingPathComponent(".git")
+        // In a worktree .git is a file that points at the real git directory.
+        if let pointer = try? String(contentsOf: gitDir, encoding: .utf8), pointer.hasPrefix("gitdir: ") {
+            let path = pointer.dropFirst(8).trimmingCharacters(in: .whitespacesAndNewlines)
+            gitDir = URL(fileURLWithPath: path, relativeTo: root)
+        }
+        guard let head = try? String(contentsOf: gitDir.appendingPathComponent("HEAD"), encoding: .utf8)
+            .trimmingCharacters(in: .whitespacesAndNewlines) else { return nil }
+        return head.hasPrefix("ref: refs/heads/") ? String(head.dropFirst(16)) : String(head.prefix(7))
     }
 }

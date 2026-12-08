@@ -16,8 +16,19 @@ import Testing
         try fm.createDirectory(at: dir, withIntermediateDirectories: true)
     }
 
+    try "ref: refs/heads/feature/login\n".write(to: repo.appendingPathComponent(".git/HEAD"), atomically: true, encoding: .utf8)
+
     func process(_ pid: pid_t, parent: pid_t = 1, cwd: URL, ports: [UInt16] = []) -> DevProcess {
-        DevProcess(id: pid, parent: parent, name: "p\(pid)", cwd: cwd, ports: ports, startedAt: .now)
+        DevProcess(id: pid, parent: parent, name: "p\(pid)", command: "p\(pid)", cwd: cwd, ports: ports,
+                   memoryBytes: UInt64(pid), cpuPercent: 0, startedAt: .now)
+    }
+    func container(_ id: String, in dir: URL?, state: String) -> Container {
+        Container(id: id, name: id, image: "postgres", state: state, status: state, ports: [], workingDir: dir, memoryBytes: 1000)
+    }
+    let services = base.appendingPathComponent("services")   // a repo with no processes, only containers
+    let idle = base.appendingPathComponent("idle")
+    for dir in [services, idle] {
+        try fm.createDirectory(at: dir.appendingPathComponent(".git"), withIntermediateDirectories: true)
     }
     let (projects, other) = ProjectMapper.map([
         process(10, cwd: repo.appendingPathComponent("apps/web"), ports: [3000]),  // subdirectory of the repo
@@ -26,9 +37,19 @@ import Testing
         process(13, cwd: outside, ports: [5432]),                                  // no repo, has a port
         process(14, cwd: outside),                                                 // no repo, no port: dropped
         process(15, cwd: brew, ports: [3306]),                                     // repo outside the code dirs
+    ], containers: [
+        container("db", in: repo.appendingPathComponent("apps/web"), state: "running"),
+        container("cache", in: services, state: "running"),
+        container("old", in: services, state: "exited"),       // listed with its running project
+        container("gone", in: idle, state: "exited"),          // nothing running: no project
+        container("loose", in: nil, state: "running"),         // no Compose label
     ], codeDirs: [base])
 
-    #expect(projects.map(\.id.path) == [nested.path, repo.path])
+    #expect(projects.map(\.id.path) == [services.path, repo.path, nested.path])   // heaviest first
+    #expect(projects[0].containers.map(\.id) == ["cache", "old"])
     #expect(projects[1].processes.map(\.id) == [10, 11])
+    #expect(projects[1].containers.map(\.id) == ["db"])
+    #expect(projects[1].branch == "feature/login")
+    #expect(projects[1].totalRAM == 1021)
     #expect(other.map(\.id) == [13, 15])
 }

@@ -2,7 +2,7 @@ import Darwin
 import Testing
 @testable import Outpost
 
-@Test func reportsAPortThisProcessListensOn() throws {
+@Test func reportsThisProcess() async throws {
     let fd = socket(AF_INET, SOCK_STREAM, 0)
     defer { close(fd) }
     var address = sockaddr_in()
@@ -18,7 +18,9 @@ import Testing
     try #require(bound)
     let port = UInt16(bigEndian: address.sin_port)
 
-    let me = try #require(ProcessScanner.scan().first { $0.id == getpid() })
+    let me = try #require(await ProcessScanner().scan().first { $0.id == getpid() })
     #expect(me.ports.contains(port))
     #expect(me.cwd != nil)
+    #expect(me.memoryBytes > 0)
+    #expect(me.command.contains("Outpost"))
 }
