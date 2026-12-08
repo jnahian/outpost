@@ -8,13 +8,22 @@
 
 /* Begin PBXBuildFile section */
 		0259DBF4D2D324BBB516BFFD /* ProcessScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E51C552CC35A9C60FAE7B28 /* ProcessScanner.swift */; };
+		037EB3DAE88D36567E308FF2 /* ColimaService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53F669E4E07BD96F401B4518 /* ColimaService.swift */; };
+		23266A317DCE3FD59C282738 /* Container.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CF1C73C1BFFEC5AC945A991 /* Container.swift */; };
+		46695B150B3C670DC5372FD3 /* ProjectDetail.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E4069714848A239B2749456 /* ProjectDetail.swift */; };
 		4D39F016E14CD1166C3FF3A1 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 0712B324924C1DE68D354E1F /* Assets.xcassets */; };
 		4F3343B509FB09C4833A2E74 /* ProcessScannerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10B14DDBF367A77ECAE42B0C /* ProcessScannerTests.swift */; };
 		53E8C0B431AEC6B76CA60532 /* ProjectMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88874E9272B2F2B2E52D57D8 /* ProjectMapper.swift */; };
+		552C680EC3CC53A2497EBD34 /* MainWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5914ABF2BA930290E65C9DA /* MainWindow.swift */; };
 		745DDB19C7F582D55E59ACD0 /* DevProcess.swift in Sources */ = {isa = PBXBuildFile; fileRef = F248D4FE644BEA9DC209FCA7 /* DevProcess.swift */; };
 		7763C1BF11FA10068B3B509E /* AppStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8ED80134AC3C342A14819BD8 /* AppStore.swift */; };
 		85BC18D3A94DBEA98B32ED20 /* ProjectMapperTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C551D40FD1B44B7B6594DBE1 /* ProjectMapperTests.swift */; };
+		876093B737B9706D2E2A015B /* DockerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAB0653B53B05E026540B3B7 /* DockerView.swift */; };
+		89C0D43331A9F77FAC3B6910 /* AsyncHTTPClient in Frameworks */ = {isa = PBXBuildFile; productRef = 13C0AE1832612BE689A0297D /* AsyncHTTPClient */; };
 		938691C4D5F974E469200FAF /* OutpostApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 916AB2DDFEBE908DED9F644E /* OutpostApp.swift */; };
+		A1F6889F60F1349FC259BA01 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD8D12136911207264ADD8E8 /* Theme.swift */; };
+		C5DD07E3C11FD7DC9C1F65B0 /* DockerClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9651E2282DAD7D1FDB8B731C /* DockerClient.swift */; };
+		D6583BBA370C69FCF18FCA16 /* ProjectList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DEBA5498D75EF7B8162C12F /* ProjectList.swift */; };
 		E837234D8944B0DB32735184 /* PortsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3F8C048120A96410A3F2265 /* PortsView.swift */; };
 		FF4775925D614745B8541A55 /* Project.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBE00A78680FB78800B8C6AD /* Project.swift */; };
 /* End PBXBuildFile section */
@@ -32,23 +41,47 @@
 /* Begin PBXFileReference section */
 		0712B324924C1DE68D354E1F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		10B14DDBF367A77ECAE42B0C /* ProcessScannerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessScannerTests.swift; sourceTree = "<group>"; };
+		2DEBA5498D75EF7B8162C12F /* ProjectList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectList.swift; sourceTree = "<group>"; };
 		385107F4E3CF73079B1997AE /* Outpost.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Outpost.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		3CF1C73C1BFFEC5AC945A991 /* Container.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Container.swift; sourceTree = "<group>"; };
+		53F669E4E07BD96F401B4518 /* ColimaService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColimaService.swift; sourceTree = "<group>"; };
 		5754A1437DE6005D5AFA35A0 /* OutpostTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = OutpostTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		5E4069714848A239B2749456 /* ProjectDetail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectDetail.swift; sourceTree = "<group>"; };
 		6E51C552CC35A9C60FAE7B28 /* ProcessScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessScanner.swift; sourceTree = "<group>"; };
 		88874E9272B2F2B2E52D57D8 /* ProjectMapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectMapper.swift; sourceTree = "<group>"; };
 		8ED80134AC3C342A14819BD8 /* AppStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStore.swift; sourceTree = "<group>"; };
 		916AB2DDFEBE908DED9F644E /* OutpostApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OutpostApp.swift; sourceTree = "<group>"; };
+		9651E2282DAD7D1FDB8B731C /* DockerClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DockerClient.swift; sourceTree = "<group>"; };
+		B5914ABF2BA930290E65C9DA /* MainWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainWindow.swift; sourceTree = "<group>"; };
 		C551D40FD1B44B7B6594DBE1 /* ProjectMapperTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectMapperTests.swift; sourceTree = "<group>"; };
 		CBE00A78680FB78800B8C6AD /* Project.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Project.swift; sourceTree = "<group>"; };
 		D3F8C048120A96410A3F2265 /* PortsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortsView.swift; sourceTree = "<group>"; };
+		DAB0653B53B05E026540B3B7 /* DockerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DockerView.swift; sourceTree = "<group>"; };
 		F248D4FE644BEA9DC209FCA7 /* DevProcess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DevProcess.swift; sourceTree = "<group>"; };
+		FD8D12136911207264ADD8E8 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		6427E2983E4B22F58A2F8BE2 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				89C0D43331A9F77FAC3B6910 /* AsyncHTTPClient in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		33CA7634C72E05EF787F8625 /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				DAB0653B53B05E026540B3B7 /* DockerView.swift */,
+				B5914ABF2BA930290E65C9DA /* MainWindow.swift */,
 				D3F8C048120A96410A3F2265 /* PortsView.swift */,
+				5E4069714848A239B2749456 /* ProjectDetail.swift */,
+				2DEBA5498D75EF7B8162C12F /* ProjectList.swift */,
+				FD8D12136911207264ADD8E8 /* Theme.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -104,6 +137,8 @@
 		B746ABC2203030DA92E14DF6 /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				53F669E4E07BD96F401B4518 /* ColimaService.swift */,
+				9651E2282DAD7D1FDB8B731C /* DockerClient.swift */,
 				6E51C552CC35A9C60FAE7B28 /* ProcessScanner.swift */,
 				88874E9272B2F2B2E52D57D8 /* ProjectMapper.swift */,
 			);
@@ -113,6 +148,7 @@
 		D70B9B7E86EB08A4E56819E1 /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				3CF1C73C1BFFEC5AC945A991 /* Container.swift */,
 				F248D4FE644BEA9DC209FCA7 /* DevProcess.swift */,
 				CBE00A78680FB78800B8C6AD /* Project.swift */,
 			);
@@ -146,6 +182,7 @@
 			buildPhases = (
 				612DC1F6044100B3F1310774 /* Sources */,
 				D902473A9872792371C90E9B /* Resources */,
+				6427E2983E4B22F58A2F8BE2 /* Frameworks */,
 			);
 			buildRules = (
 			);
@@ -153,6 +190,7 @@
 			);
 			name = Outpost;
 			packageProductDependencies = (
+				13C0AE1832612BE689A0297D /* AsyncHTTPClient */,
 			);
 			productName = Outpost;
 			productReference = 385107F4E3CF73079B1997AE /* Outpost.app */;
@@ -178,6 +216,9 @@
 			);
 			mainGroup = 40969DB3EB333D4CCC64FCC4;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				98650460A8DB40F12E8D1724 /* XCRemoteSwiftPackageReference "async-http-client" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 420B2A6310B9D85EFC726D31 /* Products */;
 			projectDirPath = "";
@@ -215,12 +256,20 @@
 			buildActionMask = 2147483647;
 			files = (
 				7763C1BF11FA10068B3B509E /* AppStore.swift in Sources */,
+				037EB3DAE88D36567E308FF2 /* ColimaService.swift in Sources */,
+				23266A317DCE3FD59C282738 /* Container.swift in Sources */,
 				745DDB19C7F582D55E59ACD0 /* DevProcess.swift in Sources */,
+				C5DD07E3C11FD7DC9C1F65B0 /* DockerClient.swift in Sources */,
+				876093B737B9706D2E2A015B /* DockerView.swift in Sources */,
+				552C680EC3CC53A2497EBD34 /* MainWindow.swift in Sources */,
 				938691C4D5F974E469200FAF /* OutpostApp.swift in Sources */,
 				E837234D8944B0DB32735184 /* PortsView.swift in Sources */,
 				0259DBF4D2D324BBB516BFFD /* ProcessScanner.swift in Sources */,
 				FF4775925D614745B8541A55 /* Project.swift in Sources */,
+				46695B150B3C670DC5372FD3 /* ProjectDetail.swift in Sources */,
+				D6583BBA370C69FCF18FCA16 /* ProjectList.swift in Sources */,
 				53E8C0B431AEC6B76CA60532 /* ProjectMapper.swift in Sources */,
+				A1F6889F60F1349FC259BA01 /* Theme.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -282,7 +331,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MACOSX_DEPLOYMENT_TARGET = 14.4;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -408,7 +457,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MACOSX_DEPLOYMENT_TARGET = 14.4;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -451,6 +500,25 @@
 			defaultConfigurationName = Debug;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		98650460A8DB40F12E8D1724 /* XCRemoteSwiftPackageReference "async-http-client" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/swift-server/async-http-client";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.24.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		13C0AE1832612BE689A0297D /* AsyncHTTPClient */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 98650460A8DB40F12E8D1724 /* XCRemoteSwiftPackageReference "async-http-client" */;
+			productName = AsyncHTTPClient;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 849E883A9D4C88B8AC7996C2 /* Project object */;
 }
