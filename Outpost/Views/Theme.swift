@@ -73,6 +73,7 @@ struct CapButtonStyle: ButtonStyle {
     enum Kind { case normal, primary, danger }
     var kind = Kind.normal
     var compact = false
+    @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -82,7 +83,7 @@ struct CapButtonStyle: ButtonStyle {
             .frame(minHeight: compact ? 26 : 30)
             .background(kind == .primary ? Theme.primary : Color.white.opacity(0.1), in: Capsule())
             .overlay(Capsule().strokeBorder(kind == .danger ? Theme.dangerBorder : Color.white.opacity(0.2)))
-            .opacity(configuration.isPressed ? 0.7 : 1)
+            .opacity(!isEnabled ? 0.4 : configuration.isPressed ? 0.7 : 1)
             .contentShape(Capsule())
     }
 }

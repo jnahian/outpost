@@ -11,6 +11,7 @@
 
 - A project in `projects.yml` had no Start button while anything else ran in its folder, such as an
   editor's helpers. It now shows amber with Start until Outpost runs all of its processes.
+- A disabled button, such as Move to Trash while its project runs, now looks disabled.
 
 ## 1.0.0-beta.2 - 2026-12-09
 

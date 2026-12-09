@@ -79,6 +79,7 @@ console 16 pt.
   - `.normal`: white 10% fill, white 20% border. Stop all, Restart, Stop Colima, Copy URL.
   - `.primary`: `primary` fill, white semibold text. Start, Start Colima, Open Outpost.
   - `.danger`: normal fill, `danger` text, red border. Kill, and Stop in the Ports table.
+  - Disabled, the whole pill is at 40% opacity.
 - **Status dot** (`StatusDot`): 8 pt circle. It glows in its own colour on glass (tiles, Colima) and is flat
   inside tables.
 - **CPU bar**: 4 pt tall, white 14% track, filled in the status colour, full at 40% of one core.
