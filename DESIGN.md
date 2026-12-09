@@ -25,7 +25,7 @@ https://claude.ai/artifact/SyCWwdnFmLxPJ1BhZ9Jn3N#artboard-Glass. Every token be
 | `text` | `#F2F4F8` | Primary text |
 | `secondary` | `#AAB2C0` | Labels, branch, CPU, PID, uptime, disabled navigation |
 | `code` | `#DFE5EE` | Monospaced values on glass (ports on a tile, tunnel URL) |
-| `link` | `#9CC4FF` | Process names, port numbers in the Ports table |
+| `link` | `#9CC4FF` | Names that open a log, port numbers in the Ports table |
 | `primary` | `#1B66D9` | Fill of a Start button, with white text |
 | `danger` | `#FFB4AB` | Text of Kill and Stop on a row, border `#F87171` at 45%, and the dot of a failing health check |
 | `green` | `#4ADE80` | Running |
@@ -95,13 +95,15 @@ One window, two columns: a 190 pt glass navigation panel and the main column.
 - **Projects**: a grid of glass tiles (minimum 200 pt wide), heaviest first, then the solid console for the
   selected tile. With nothing picked, the first tile is selected.
   - Tile: dot and name, branch, ports as `:3000 :3001` (each opens localhost), RAM and CPU, CPU bar, one button.
-  - Console: name, path, branch and totals; then groups under uppercase labels. A process row is the name in
-    `link`, ports, RAM, CPU, PID, uptime and Kill, with the command in monospace on a second line. A container
-    row is dot, name, ports, RAM, CPU, state and its buttons.
+  - Console: name, path, branch and totals; then groups under uppercase labels. A process row is the name,
+    ports, RAM, CPU, PID, uptime and Kill, with the command in monospace on a second line. A container row is
+    dot, name, ports, RAM, CPU, state and its buttons.
   - A project from `projects.yml` gets a `.primary` Start pill (`StartButton`) while it is stopped or partly
     running, reading "Starting" with an amber dot while it starts. Stopped, its console shows a dashed, centred
     message. A process Outpost runs in tmux has `[supervised]` after its command and Stop in place of Kill.
   - An observed process has a normal Adopt pill before Kill, until its command is in `projects.yml`.
+  - In the console, a supervised process's name and a container's name are `LinkButtonStyle`: `link`,
+    underlined under a pointing hand. An observed process's name is plain `text`, since it has no log.
   - Clicking a supervised process's name opens its log on the right half of the console and tints its row
     white 10%. The log pane is `logGround`, radius 12, monospace 12 pt at 1.6 line height, under a "Log: name"
     label with the `tmux attach` command and a Copy pill opposite, then search, Pause and Clear. While it is

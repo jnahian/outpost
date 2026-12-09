@@ -104,13 +104,13 @@ struct ProjectDetail: View {
                 Group {
                     if let name = process.window?.name {
                         Button(process.name) { logProcess = logProcess == name ? nil : name }
-                            .buttonStyle(.plain)
+                            .buttonStyle(LinkButtonStyle())
                             .accessibilityLabel("Show the log of \(process.name)")
                     } else {
-                        Text(process.name)
+                        Text(process.name).help("Started outside Outpost, which logs only the processes it starts")
                     }
                 }
-                .fontWeight(.semibold).foregroundStyle(Theme.link).lineLimit(1)
+                .fontWeight(.semibold).lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Text(process.ports.isEmpty ? "-" : process.ports.map { ":\($0)" }.joined(separator: " "))
                     .frame(width: logOpen ? 60 : 110, alignment: .leading)

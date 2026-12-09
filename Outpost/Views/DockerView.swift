@@ -66,7 +66,7 @@ struct ContainerRows: View {
                         StatusDot(color: container.isRunning ? Theme.green : Theme.grey)
                         if let logOf {
                             Button(container.service ?? container.name) { logOf.wrappedValue = logOf.wrappedValue == container.id ? nil : container.id }
-                                .buttonStyle(.plain).fontWeight(.bold).help(container.name)
+                                .buttonStyle(LinkButtonStyle()).fontWeight(.bold).help(container.name)
                                 .accessibilityLabel("Show the log of \(container.name)")
                         } else {
                             Text(container.service ?? container.name).fontWeight(.bold).help(container.name)

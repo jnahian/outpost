@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Changed
+
+- A name that opens a log is blue and underlined under the pointer. A process Outpost didn't start has
+  a white name, because Outpost has no log for it.
+
 ## 1.0.0-beta.2 - 2026-12-09
 
 ### Added

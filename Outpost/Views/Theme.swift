@@ -87,6 +87,26 @@ struct CapButtonStyle: ButtonStyle {
     }
 }
 
+/// A name that opens something, such as a log: `link` colour, underlined under the pointer.
+struct LinkButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View { LinkLabel(configuration: configuration) }
+
+    private struct LinkLabel: View {
+        let configuration: ButtonStyleConfiguration
+        @State private var hovering = false
+
+        var body: some View {
+            let label = configuration.label
+                .foregroundStyle(Theme.link)
+                .underline(hovering)
+                .opacity(configuration.isPressed ? 0.7 : 1)
+                .contentShape(Rectangle())
+                .onHover { hovering = $0 }
+            if #available(macOS 15, *) { label.pointerStyle(.link) } else { label }
+        }
+    }
+}
+
 struct StatusDot: View {
     let color: Color
     var glows = false
