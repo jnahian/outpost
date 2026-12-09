@@ -1,0 +1,25 @@
+# Changelog
+
+## Unreleased
+
+## 0.1.0-beta.1 - 2026-12-09
+
+The first beta.
+
+### Added
+
+- Keyboard shortcuts for the sections, the project list, the port search, the shown project and the log
+  pane. `~/.config/outpost/keybindings.json` changes them without a relaunch.
+- Settings window (⌘,) over `settings` in `projects.yml`: code folders, editor, terminal, Colima profile,
+  the two confirmations, what Stop all stops, and the log cap.
+- "Open in terminal" and "Open in editor" for a project.
+- Restart for a started process, logs for containers, and a size cap on log files.
+- Menu bar popover with the running projects, the top consumers, Start and Stop all, and launch at login.
+- Log pane with terminal colours, search, pause and clear.
+- Adopt, which writes an observed process into `projects.yml`.
+- Cloudflare tunnels listed under the project that runs `cloudflared`.
+- `projects.yml`, and Start for a configured project: processes run in tmux and outlive the app.
+- Docker containers under their projects, and start and stop for the Colima VM.
+- Project list and console with RAM and CPU, and Stop all.
+- Ports view: every listening port with its process or container.
+- The Glass design and `DESIGN.md`.
