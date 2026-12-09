@@ -241,6 +241,14 @@ final class AppStore {
         }
     }
 
+    /// Opens the project folder in the app named by settings.terminal, or in Terminal.
+    func openInTerminal(_ project: Project) {
+        let terminal = config.settings?.terminal ?? "Terminal"
+        Task {
+            do { try await Tool.check(["open", "-a", terminal, project.id.path]) } catch { startError = "\(terminal): \(error.localizedDescription)" }
+        }
+    }
+
     func openInEditor(_ project: Project) {
         let editor = config.settings?.editor ?? "code"
         Task {

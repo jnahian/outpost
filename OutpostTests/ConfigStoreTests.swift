@@ -7,6 +7,7 @@ import Testing
     settings:
       code_dirs: [~/code]
       colima_profile: work
+      terminal: iTerm
     projects:
       shop:
         path: /tmp/shop/
@@ -22,6 +23,7 @@ import Testing
     let shop = try #require(config.projects?["shop"])
     #expect(config.settings?.codeDirs == ["~/code"])
     #expect(config.settings?.colimaProfile == "work")
+    #expect(config.settings?.terminal == "iTerm")
     #expect(shop.root.path == "/tmp/shop")
     #expect(shop.processes?["web"]?.cmd == "pnpm dev")
     #expect(shop.processes?["worker"]?.cwd == "apps/worker")

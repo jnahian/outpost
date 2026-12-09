@@ -26,6 +26,7 @@ struct ProjectDetail: View {
                         }
                         Spacer()
                         Button("Open in editor") { store.openInEditor(project) }.buttonStyle(CapButtonStyle())
+                        Button("Open in terminal") { store.openInTerminal(project) }.buttonStyle(CapButtonStyle())
                         if project.config != nil, project.state != .running || store.starting.contains(project.id) {
                             StartButton(project: project)
                         }

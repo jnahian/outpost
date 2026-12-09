@@ -4,11 +4,12 @@ import Foundation
 struct Config: Decodable, Sendable {
     struct Settings: Decodable, Sendable {
         var codeDirs: [String]?
-        var editor: String?
+        var editor: String?            // a command, such as code
+        var terminal: String?          // an app name, such as iTerm
         var colimaProfile: String?
 
         enum CodingKeys: String, CodingKey {
-            case codeDirs = "code_dirs", editor, colimaProfile = "colima_profile"
+            case codeDirs = "code_dirs", editor, terminal, colimaProfile = "colima_profile"
         }
     }
 
