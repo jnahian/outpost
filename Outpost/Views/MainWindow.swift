@@ -7,6 +7,7 @@ struct MainWindow: View {
         case docker = "Docker"
         case services = "Services"
         case storage = "Storage"
+        case health = "Health"
     }
 
     @Environment(AppStore.self) private var store
@@ -67,6 +68,8 @@ struct MainWindow: View {
                     ServicesView()
                 case .storage:
                     StorageView()
+                case .health:
+                    HealthView()
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -106,16 +109,6 @@ struct MainWindow: View {
                 .keyboardShortcut(store.keys.shortcut(key))
                 .help(store.keys.label(key))
             }
-            ForEach(["Health"], id: \.self) { later in
-                HStack {
-                    Text(later)
-                    Spacer()
-                    Text("v2").font(.system(size: 11))
-                }
-                .foregroundStyle(Theme.secondary)
-                .padding(.horizontal, 10)
-                .frame(minHeight: 34)
-            }
             Spacer(minLength: 12)
             Button { store.toggleColima() } label: {
                 HStack(spacing: 8) {
@@ -143,6 +136,7 @@ struct MainWindow: View {
         case .docker: String(store.containers.filter(\.isRunning).count)
         case .services: String(store.services.filter(\.running).count)
         case .storage: ""
+        case .health: store.checks.isEmpty ? "" : String(store.checks.filter { $0.level == .warning || $0.level == .failing }.count)
         }
     }
 }

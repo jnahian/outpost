@@ -7,6 +7,8 @@
 - Services (⌘4): Homebrew's services with their ports, RAM and CPU, and start, stop and restart.
 - Storage (⌘5): free disk, Docker's disk use with prune, and the build folders in your repositories by size,
   with Move to Trash.
+- Health (⌘6): a checklist of the tools Outpost runs, Colima and Docker, `projects.yml`, memory, disk, and a
+  stopped project's ports that something else holds, each with how to fix it.
 
 ## 1.0.0-beta.1 - 2026-12-09
 

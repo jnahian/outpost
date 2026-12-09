@@ -25,6 +25,7 @@ final class AppStore {
     private(set) var measuring = false         // build folders are being found and measured
     private(set) var pruning: Set<String> = []   // the docker system df lines being pruned
     private(set) var storageError: String?     // docker system df, a prune or a move to the Trash failed
+    private(set) var checks: [Health.Check] = []
     private(set) var updating = false
     private(set) var updateError: String?      // the last update check or install failed
     var windowVisible = false                  // the scan slows down while only the menu bar shows
@@ -62,7 +63,91 @@ final class AppStore {
         async let reloading: Void = configLoop()
         async let updating: Void = updateLoop()
         async let listing: Void = servicesLoop()
-        _ = await (scanning, watching, measuring, polling, reloading, updating, listing)
+        async let checking: Void = healthLoop()
+        _ = await (scanning, watching, measuring, polling, reloading, updating, listing, checking)
+    }
+
+    /// Runs the health checks every 30 seconds while the window is open: they start five tools.
+    private func healthLoop() async {
+        while !Task.isCancelled {
+            if windowVisible { await refreshHealth() }
+            try? await Task.sleep(for: .seconds(windowVisible ? 30 : 2))
+        }
+    }
+
+    func refreshHealth() async {
+        typealias Check = Health.Check
+        async let tmux = Health.version(["tmux", "-V"])
+        async let compose = Health.version(["docker", "compose", "version", "--short"])
+        async let colimaVersion = Health.version(["colima", "version"])
+        async let cloudflared = Health.version(["cloudflared", "--version"])
+        async let engine = Health.version(["docker", "info", "--format", "{{.ServerVersion}}"], environment: ["DOCKER_HOST": "unix://" + dockerSocket])
+        if colima == nil, colimaError == nil { await refreshColima() }   // the first check can come before the Colima loop's
+
+        var found = [
+            await tmux.map { Check(name: "tmux", level: .ok, detail: $0) }
+                ?? Check(name: "tmux", level: .failing, detail: "Not found. Start runs a project's processes in tmux.", fix: "brew install tmux"),
+            await compose.map { Check(name: "Docker Compose", level: .ok, detail: "Compose \($0)") }
+                ?? Check(name: "Docker Compose", level: .warning, detail: "Not found. Start needs it for a project's Docker services.", fix: "brew install docker docker-compose"),
+        ]
+        if await colimaVersion == nil {
+            found.append(Check(name: "Colima", level: .warning, detail: "Not found. Outpost runs Docker in Colima.", fix: "brew install colima"))
+        } else if let colima, colima.running {
+            found.append(Check(name: "Colima", level: .ok, detail: "Running, profile \(colima.profile)"))
+        } else if let colimaError {
+            found.append(Check(name: "Colima", level: .failing, detail: colimaError))
+        } else {
+            found.append(Check(name: "Colima", level: .warning, detail: "Stopped. The Colima button starts it."))
+        }
+        if let version = await engine {
+            found.append(Check(name: "Docker", level: .ok, detail: "Docker \(version) answers"))
+        } else {
+            found.append(colima?.running == true
+                ? Check(name: "Docker", level: .failing, detail: "Colima runs, but Docker does not answer on \(dockerSocket).")
+                : Check(name: "Docker", level: .off, detail: "Waits for Colima."))
+        }
+        found.append(await cloudflared.map { Check(name: "cloudflared", level: .ok, detail: $0) }
+            ?? Check(name: "cloudflared", level: .off, detail: "Not installed. Only needed to list tunnels.", fix: "brew install cloudflared"))
+
+        if let configError {
+            found.append(Check(name: "projects.yml", level: .failing, detail: "Does not parse: \(configError). Outpost uses the last good version."))
+        } else if ConfigStore.modified() == nil {
+            found.append(Check(name: "projects.yml", level: .off, detail: "Not created yet. A project gets a Start button from an entry in it."))
+        } else {
+            found.append(Check(name: "projects.yml", level: .ok, detail: config.projects?.count == 1 ? "1 project" : "\(config.projects?.count ?? 0) projects"))
+        }
+
+        let memory = Health.memory()
+        let swap = Int64(memory.swapUsed).formatted(.byteCount(style: .memory))
+        let memoryCheck = switch memory.pressure {
+        case ...1: Check(name: "Memory", level: .ok, detail: "Normal pressure, \(swap) of swap in use")
+        case 2: Check(name: "Memory", level: .warning, detail: "High pressure, \(swap) of swap in use. Quitting what you do not need frees it.")
+        default: Check(name: "Memory", level: .failing, detail: "Critical pressure, \(swap) of swap in use. Quitting what you do not need frees it.")
+        }
+        found.append(memoryCheck)
+
+        if let disk = Health.freeDisk() {
+            let free = "\(disk.available.formatted(.byteCount(style: .file))) free of \(disk.total.formatted(.byteCount(style: .file)))"
+            found.append(disk.available < 10_000_000_000 ? Check(name: "Disk", level: .failing, detail: free + ". The Storage section shows what can go.")
+                : disk.available * 100 < disk.total * 15 ? Check(name: "Disk", level: .warning, detail: free + ". The Storage section shows what can go.")
+                : Check(name: "Disk", level: .ok, detail: free))
+        }
+
+        // A stopped project's ports, from its env and its Compose file, that something else holds now.
+        var conflicts: [Check] = []
+        for project in projects where project.state == .stopped {
+            guard let config = project.config else { continue }
+            var wanted = Health.envPorts(config.env)
+            if let docker = config.docker, let yaml = try? String(contentsOf: project.id.appendingPathComponent(docker.compose), encoding: .utf8) {
+                wanted += Health.composePorts(yaml, services: docker.services)
+            }
+            for port in Set(wanted).sorted() {
+                guard let holder = portRows.first(where: { $0.port == port }) else { continue }
+                conflicts.append(Check(name: "Port \(port)", level: .warning, detail: "\(project.name) needs it, and \(holder.name) (\(holder.project)) holds it."))
+            }
+        }
+        found += conflicts.isEmpty ? [Check(name: "Ports", level: .ok, detail: "No stopped project's port is taken.")] : conflicts
+        checks = found
     }
 
     /// Lists Homebrew's services every 10 seconds while the window is open: brew takes about a second.

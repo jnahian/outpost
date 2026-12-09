@@ -27,7 +27,7 @@ https://claude.ai/artifact/SyCWwdnFmLxPJ1BhZ9Jn3N#artboard-Glass. Every token be
 | `code` | `#DFE5EE` | Monospaced values on glass (ports on a tile, tunnel URL) |
 | `link` | `#9CC4FF` | Process names, port numbers in the Ports table |
 | `primary` | `#1B66D9` | Fill of a Start button, with white text |
-| `danger` | `#FFB4AB` | Text of Kill and Stop on a row, border `#F87171` at 45% |
+| `danger` | `#FFB4AB` | Text of Kill and Stop on a row, border `#F87171` at 45%, and the dot of a failing health check |
 | `green` | `#4ADE80` | Running |
 | `amber` | `#FBBF24` | Starting or stopping, or partly running (a configured process is down) |
 | `grey` | `#6B7484` | Stopped |
@@ -88,8 +88,8 @@ console 16 pt.
 
 One window, two columns: a 190 pt glass navigation panel and the main column.
 
-- **Navigation**: Projects, Ports, Docker, Services and Storage, each but Storage with a live count on the
-  right. Health is listed in `secondary` with a `v2` tag until it exists. The Colima pill sits at the bottom: dot, state,
+- **Navigation**: Projects, Ports, Docker, Services, Storage and Health, each but Storage with a live count on
+  the right. Health's count is the checks that need attention. The Colima pill sits at the bottom: dot, state,
   click to start or stop.
 - **Title row**: section title, then totals in `secondary` ("4 running, 2.3 GB, 7% CPU").
 - **Projects**: a grid of glass tiles (minimum 200 pt wide), heaviest first, then the solid console for the
@@ -124,6 +124,9 @@ One window, two columns: a 190 pt glass navigation panel and the main column.
   reclaimable, a `.danger` Prune), then a solid panel of build folders, largest first: project in bold, the
   folder's path in monospace `code`, size, when it changed, and a `.danger` Move to Trash, disabled while the
   project runs.
+- **Health**: a glass card with how many checks need attention and a Check again pill, above a solid panel with a
+  row per check: status dot (green passes, amber needs attention, `danger` fails, grey is not set up and not
+  needed), the check's name in bold, what it found, and under that the command that fixes it in monospace `code`.
 
 ## Menu bar
 

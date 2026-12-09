@@ -11,6 +11,8 @@ click. It is a personal tool for one Mac: no accounts, no network service, no sa
   and start, stop and restart.
 - **Storage**: free disk, Docker's disk use with prune, and the build folders in your repositories
   (node_modules, dist, target and the like) by size, with Move to Trash.
+- **Health**: a checklist of the tools Outpost runs, Colima and Docker, `projects.yml`, memory, disk, and ports
+  that a stopped project needs but something else holds, each with how to fix it.
 - **Menu bar**: a popover with the running projects, the top consumers, and Start and Stop all.
 
 ## Install
@@ -81,6 +83,8 @@ tmux server on the socket `outpost-test` and leaves `~/Library/Logs/Outpost/outp
   `node_modules`, `vendor`, `.next`, `.nuxt`, `.svelte-kit`, `.turbo`, `.parcel-cache`, `dist`, `build`, `out`,
   `target`, `coverage`, `.venv` or `Pods`. Outpost looks in each repository in your code folders, three levels
   down, and measures the folders the first time Storage opens. Move to Trash is off while the project runs.
+- **Health.** The checks run every 30 seconds while the window is open. A stopped project's ports are the
+  numbers in env keys ending in `PORT` and the host ports its Compose file publishes as `"5434:5432"`.
 - **Stop all** sends Ctrl-C to the processes Outpost started, SIGTERM then SIGKILL to the rest, and stops the
   project's containers. A container that another running project names in its config is left alone.
 
@@ -154,7 +158,7 @@ A key is zero or more of `cmd`, `shift`, `opt` and `ctrl`, then one character or
 
 | Action | Default | What it does |
 |---|---|---|
-| `projects`, `ports`, `docker`, `services`, `storage` | `cmd+1` to `cmd+5` | Show that section. |
+| `projects`, `ports`, `docker`, `services`, `storage`, `health` | `cmd+1` to `cmd+6` | Show that section. |
 | `previous_project`, `next_project` | `left`, `right` | Move through the project tiles. |
 | `search_ports` | `cmd+f` | Show Ports and focus the search. |
 | `start` | `cmd+r` | Start the shown project. |

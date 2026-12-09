@@ -72,9 +72,8 @@ struct StorageView: View {
     }
 
     private var free: String {
-        let volume = try? URL(fileURLWithPath: "/").resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey, .volumeTotalCapacityKey])
-        guard let available = volume?.volumeAvailableCapacityForImportantUsage, let total = volume?.volumeTotalCapacity else { return "Disk" }
-        return "\(available.formatted(.byteCount(style: .file))) free of \(Int64(total).formatted(.byteCount(style: .file)))"
+        guard let disk = Health.freeDisk() else { return "Disk" }
+        return "\(disk.available.formatted(.byteCount(style: .file))) free of \(disk.total.formatted(.byteCount(style: .file)))"
     }
 
     private var summary: String {
