@@ -88,8 +88,8 @@ console 16 pt.
 
 One window, two columns: a 190 pt glass navigation panel and the main column.
 
-- **Navigation**: Projects, Ports, Docker and Services, each with a live count on the right. Storage and Health
-  are listed in `secondary` with a `v2` tag until they exist. The Colima pill sits at the bottom: dot, state,
+- **Navigation**: Projects, Ports, Docker, Services and Storage, each but Storage with a live count on the
+  right. Health is listed in `secondary` with a `v2` tag until it exists. The Colima pill sits at the bottom: dot, state,
   click to start or stop.
 - **Title row**: section title, then totals in `secondary` ("4 running, 2.3 GB, 7% CPU").
 - **Projects**: a grid of glass tiles (minimum 200 pt wide), heaviest first, then the solid console for the
@@ -119,6 +119,11 @@ One window, two columns: a 190 pt glass navigation panel and the main column.
   (the service's process and those under it), status, then Stop and Restart or Start. A service that runs as
   root has no buttons. Under the panel, a 12 pt `secondary` line says that Start and Stop also change the start
   at login.
+- **Storage**: a glass card with the free disk in bold, the build folders' total below in `secondary`, and a
+  Measure again pill. Under it a solid panel of Docker's four `docker system df` lines (type, count, size,
+  reclaimable, a `.danger` Prune), then a solid panel of build folders, largest first: project in bold, the
+  folder's path in monospace `code`, size, when it changed, and a `.danger` Move to Trash, disabled while the
+  project runs.
 
 ## Menu bar
 

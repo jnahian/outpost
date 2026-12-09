@@ -20,6 +20,11 @@ final class AppStore {
     private(set) var services: [BrewServices.Service] = []
     private(set) var servicesBusy: Set<String> = []   // the services with a start, stop or restart under way
     private(set) var servicesError: String?   // what brew printed when listing or changing a service failed
+    private(set) var dockerDisk: [DiskUsage.Docker] = []
+    private(set) var buildFolders: [DiskUsage.Folder] = []
+    private(set) var measuring = false         // build folders are being found and measured
+    private(set) var pruning: Set<String> = []   // the docker system df lines being pruned
+    private(set) var storageError: String?     // docker system df, a prune or a move to the Trash failed
     private(set) var updating = false
     private(set) var updateError: String?      // the last update check or install failed
     var windowVisible = false                  // the scan slows down while only the menu bar shows
@@ -88,6 +93,62 @@ final class AppStore {
             await refreshServices()
             if let failure { servicesError = failure }   // shown until the next listing
             servicesBusy.remove(service.name)
+        }
+    }
+
+    /// Docker's disk use, and the build folders when they have not been measured yet.
+    func refreshStorage() async {
+        if buildFolders.isEmpty { measureBuildFolders() }
+        do {
+            dockerDisk = try await DiskUsage.docker(socket: dockerSocket)
+            storageError = nil
+        } catch {
+            storageError = error.localizedDescription
+        }
+    }
+
+    /// Finds the build folders in the code folders, then measures them one by one: a node_modules takes about a second.
+    func measureBuildFolders() {
+        guard !measuring else { return }
+        measuring = true
+        let codeDirs = codeDirs
+        Task {
+            var found: [DiskUsage.Folder] = []
+            let repositories = await Task.detached { DiskUsage.repositories(in: codeDirs) }.value
+            for repository in repositories { found += await DiskUsage.folders(in: repository) }
+            buildFolders = found
+            for folder in found {
+                let bytes = await DiskUsage.size(of: folder.url)
+                if let index = buildFolders.firstIndex(where: { $0.id == folder.id }) { buildFolders[index].bytes = bytes }
+            }
+            measuring = false
+        }
+    }
+
+    func prune(_ line: DiskUsage.Docker) {
+        let effect = switch line.type {
+        case "Images": "Removes every image no container uses. A project downloads its images again when it starts."
+        case "Containers": "Removes every stopped container. A project's Start creates its containers again."
+        case "Local Volumes": "Deletes every volume no container uses, and the data in it, such as the database of a project whose containers were removed. This cannot be undone."
+        default: "Removes Docker's build cache. The next image build takes longer."
+        }
+        guard alert("Prune \(line.type.lowercased())?", "\(effect)\n\nFrees \(line.reclaimable).", buttons: ["Prune", "Cancel"]),
+              pruning.insert(line.type).inserted else { return }
+        Task {
+            var failure: String?
+            do { try await DiskUsage.prune(line.type, socket: dockerSocket) } catch { failure = error.localizedDescription }
+            await refreshStorage()
+            if let failure { storageError = failure }   // shown until the next refresh
+            pruning.remove(line.type)
+        }
+    }
+
+    func moveToTrash(_ folder: DiskUsage.Folder) {
+        do {
+            try FileManager.default.trashItem(at: folder.url, resultingItemURL: nil)
+            buildFolders.removeAll { $0.id == folder.id }
+        } catch {
+            storageError = "\(folder.url.path): \(error.localizedDescription)"
         }
     }
 
@@ -250,11 +311,14 @@ final class AppStore {
         }
     }
 
-    private func remap() async {
-        let (processes, containers, windows, configured) = (processes, containers, windows, config.projects ?? [:])
-        // Without settings.code_dirs, any repo in the home folder counts.
-        let codeDirs = config.settings?.codeDirs?.map { URL(fileURLWithPath: ($0 as NSString).expandingTildeInPath).standardizedFileURL }
+    /// Without settings.code_dirs, any repo in the home folder counts.
+    private var codeDirs: [URL] {
+        config.settings?.codeDirs?.map { URL(fileURLWithPath: ($0 as NSString).expandingTildeInPath).standardizedFileURL }
             ?? [FileManager.default.homeDirectoryForCurrentUser]
+    }
+
+    private func remap() async {
+        let (processes, containers, windows, configured, codeDirs) = (processes, containers, windows, config.projects ?? [:], codeDirs)
         (projects, other) = await Task.detached {
             ProjectMapper.map(processes, containers: containers, codeDirs: codeDirs, config: configured, windows: windows)
         }.value

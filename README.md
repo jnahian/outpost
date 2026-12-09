@@ -9,6 +9,8 @@ click. It is a personal tool for one Mac: no accounts, no network service, no sa
 - **Docker**: the Colima VM and its containers, with start, stop and restart.
 - **Services**: Homebrew's services (`brew services`), such as MySQL or Redis, with their ports, RAM and CPU,
   and start, stop and restart.
+- **Storage**: free disk, Docker's disk use with prune, and the build folders in your repositories
+  (node_modules, dist, target and the like) by size, with Move to Trash.
 - **Menu bar**: a popover with the running projects, the top consumers, and Start and Stop all.
 
 ## Install
@@ -74,6 +76,11 @@ tmux server on the socket `outpost-test` and leaves `~/Library/Logs/Outpost/outp
   run `brew services start` and `stop`, which also turn the service's start at login on and off. A service
   that runs as root needs `sudo brew services`, so it has no buttons. Stopping the `colima` service asks first,
   like the Colima button.
+- **Storage.** Docker's lines are `docker system df`, and Prune runs `docker image`, `container`, `volume` or
+  `builder prune` after asking. A build folder is a folder git ignores whose name says it holds build output:
+  `node_modules`, `vendor`, `.next`, `.nuxt`, `.svelte-kit`, `.turbo`, `.parcel-cache`, `dist`, `build`, `out`,
+  `target`, `coverage`, `.venv` or `Pods`. Outpost looks in each repository in your code folders, three levels
+  down, and measures the folders the first time Storage opens. Move to Trash is off while the project runs.
 - **Stop all** sends Ctrl-C to the processes Outpost started, SIGTERM then SIGKILL to the rest, and stops the
   project's containers. A container that another running project names in its config is left alone.
 
@@ -147,7 +154,7 @@ A key is zero or more of `cmd`, `shift`, `opt` and `ctrl`, then one character or
 
 | Action | Default | What it does |
 |---|---|---|
-| `projects`, `ports`, `docker`, `services` | `cmd+1` to `cmd+4` | Show that section. |
+| `projects`, `ports`, `docker`, `services`, `storage` | `cmd+1` to `cmd+5` | Show that section. |
 | `previous_project`, `next_project` | `left`, `right` | Move through the project tiles. |
 | `search_ports` | `cmd+f` | Show Ports and focus the search. |
 | `start` | `cmd+r` | Start the shown project. |

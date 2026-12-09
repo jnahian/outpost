@@ -6,6 +6,7 @@ struct MainWindow: View {
         case ports = "Ports"
         case docker = "Docker"
         case services = "Services"
+        case storage = "Storage"
     }
 
     @Environment(AppStore.self) private var store
@@ -64,6 +65,8 @@ struct MainWindow: View {
                     DockerView()
                 case .services:
                     ServicesView()
+                case .storage:
+                    StorageView()
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -92,7 +95,7 @@ struct MainWindow: View {
                     HStack {
                         Text(item.rawValue)
                         Spacer()
-                        Text(String(count(item))).font(.system(size: 12)).foregroundStyle(Theme.secondary).monospacedDigit()
+                        Text(count(item)).font(.system(size: 12)).foregroundStyle(Theme.secondary).monospacedDigit()
                     }
                     .padding(.horizontal, 10)
                     .frame(minHeight: 34)
@@ -103,7 +106,7 @@ struct MainWindow: View {
                 .keyboardShortcut(store.keys.shortcut(key))
                 .help(store.keys.label(key))
             }
-            ForEach(["Storage", "Health"], id: \.self) { later in
+            ForEach(["Health"], id: \.self) { later in
                 HStack {
                     Text(later)
                     Spacer()
@@ -133,12 +136,13 @@ struct MainWindow: View {
         .background(WindowButtons())
     }
 
-    private func count(_ section: Section) -> Int {
+    private func count(_ section: Section) -> String {
         switch section {
-        case .projects: store.projects.count
-        case .ports: store.portRows.count
-        case .docker: store.containers.filter(\.isRunning).count
-        case .services: store.services.filter(\.running).count
+        case .projects: String(store.projects.count)
+        case .ports: String(store.portRows.count)
+        case .docker: String(store.containers.filter(\.isRunning).count)
+        case .services: String(store.services.filter(\.running).count)
+        case .storage: ""
         }
     }
 }

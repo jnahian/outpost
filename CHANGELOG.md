@@ -5,6 +5,8 @@
 ### Added
 
 - Services (⌘4): Homebrew's services with their ports, RAM and CPU, and start, stop and restart.
+- Storage (⌘5): free disk, Docker's disk use with prune, and the build folders in your repositories by size,
+  with Move to Trash.
 
 ## 1.0.0-beta.1 - 2026-12-09
 
