@@ -4,6 +4,7 @@ import SwiftUI
 /// The project console: one project's processes and Docker services.
 struct ProjectDetail: View {
     @Environment(AppStore.self) private var store
+    @Environment(\.openURL) private var openURL
     let project: Project?
     @State private var logProcess: String?     // the supervised process whose log is open
     @State private var logContainer: String?   // or the container, by id
@@ -26,11 +27,13 @@ struct ProjectDetail: View {
                         }
                         Spacer()
                         Button("Open in editor") { store.openInEditor(project) }.buttonStyle(CapButtonStyle())
+                            .keyboardShortcut(store.keys.shortcut(.openEditor)).help(store.keys.label(.openEditor))
                         Button("Open in terminal") { store.openInTerminal(project) }.buttonStyle(CapButtonStyle())
+                            .keyboardShortcut(store.keys.shortcut(.openTerminal)).help(store.keys.label(.openTerminal))
                         if project.config != nil, project.state != .running || store.starting.contains(project.id) {
-                            StartButton(project: project)
+                            StartButton(project: project, shortcut: store.keys.shortcut(.start)).help(store.keys.label(.start))
                         }
-                        if project.state != .stopped { StopAllButton(project: project) }
+                        if project.state != .stopped { StopAllButton(project: project, shortcut: store.keys.shortcut(.stopAll)).help(store.keys.label(.stopAll)) }
                     }
                     if project.state == .stopped {
                         Text("Stopped. Start runs \(project.config?.processes?.count ?? 0) processes\(project.config?.docker == nil ? "" : " and its Docker services").")
@@ -73,6 +76,14 @@ struct ProjectDetail: View {
                     }
                 }
                 .padding(16)
+                .background {
+                    if let port = project.ports.first {
+                        KeyCommand(shortcut: store.keys.shortcut(.openPort)) { openURL(URL(string: "http://localhost:\(port)")!) }
+                    }
+                    if logOpen {
+                        KeyCommand(shortcut: store.keys.shortcut(.closeLog)) { (logProcess, logContainer) = (nil, nil) }
+                    }
+                }
                 .onChange(of: logProcess) { _, opened in if opened != nil { logContainer = nil } }
                 .onChange(of: logContainer) { _, opened in if opened != nil { logProcess = nil } }
             } else {

@@ -64,3 +64,22 @@ import Testing
     #expect(try ConfigStore.parse(removed).settings == nil)
     #expect(try ConfigStore.parse(removed).projects?.count == 1)
 }
+
+@Test func parsesKeys() {
+    #expect(Keybindings.parse("cmd+shift+c")?.label == "⇧⌘C")
+    #expect(Keybindings.parse("Shift + Cmd + C")?.label == "⇧⌘C")
+    #expect(Keybindings.parse("space")?.label == "Space")
+    #expect(Keybindings.parse("opt+left")?.label == "⌥←")
+    #expect(Keybindings.parse("cmd+.")?.label == "⌘.")
+    #expect(Keybindings.parse("") == nil)
+    #expect(Keybindings.parse("cmd+") == nil)
+    #expect(Keybindings.parse("hyper+k") == nil)
+    #expect(Keybindings.parse("cmd+foo") == nil)
+
+    let keys = Keybindings(custom: ["start": "cmd+b", "stop_all": "", "open_port": "cmd+oops", "launch": "cmd+l"])
+    #expect(keys.label(.start) == "⌘B")
+    #expect(keys.label(.stopAll) == "none")
+    #expect(keys.label(.openEditor) == "⌘E")
+    #expect(keys.problems == ["launch is not an action", "open_port: \"cmd+oops\" is not a key"])
+    #expect((try? JSONDecoder().decode([String: String].self, from: Keybindings.template))?.count == KeyAction.allCases.count)
+}

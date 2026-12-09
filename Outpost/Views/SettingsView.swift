@@ -101,6 +101,20 @@ struct SettingsView: View {
                 Stepper("Keep each log under \(settings.logCapMB ?? 10) MB",
                         value: Binding { settings.logCapMB ?? 10 } set: { store.set("log_cap_mb", to: $0) }, in: 5...500, step: 5)
             }
+
+            Section {
+                ForEach(KeyAction.allCases, id: \.self) { action in
+                    LabeledContent(action.title) { Text(store.keys.label(action)).monospaced() }
+                }
+                ForEach(store.keysError.map { [$0] } ?? store.keys.problems, id: \.self) {
+                    Text("keybindings.json: \($0)").foregroundStyle(.red)
+                }
+                Button("Edit keybindings.json") { store.editKeys() }
+            } header: {
+                Text("Keyboard shortcuts")
+            } footer: {
+                Text("A key is written like cmd+shift+c, space or left. Set an action to \"\" to give it no key. Saving the file applies it.")
+            }
         }
         .formStyle(.grouped)
         .disabled(store.configError != nil)

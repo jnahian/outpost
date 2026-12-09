@@ -13,6 +13,15 @@ struct ProjectList: View {
                 tile(project)
             }
         }
+        .background {
+            KeyCommand(shortcut: store.keys.shortcut(.previousProject)) { step(-1) }
+            KeyCommand(shortcut: store.keys.shortcut(.nextProject)) { step(1) }
+        }
+    }
+
+    private func step(_ by: Int) {
+        guard let index = store.projects.firstIndex(where: { $0.id == current }) else { return }
+        selection = store.projects[min(max(index + by, 0), store.projects.count - 1)].id
     }
 
     private func tile(_ project: Project) -> some View {

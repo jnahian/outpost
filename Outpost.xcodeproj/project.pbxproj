@@ -35,6 +35,7 @@
 		D6583BBA370C69FCF18FCA16 /* ProjectList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DEBA5498D75EF7B8162C12F /* ProjectList.swift */; };
 		DCEA654EC735CF4C933AD26E /* Supervisor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03D1C3F71D2C9F0962288B5B /* Supervisor.swift */; };
 		E837234D8944B0DB32735184 /* PortsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3F8C048120A96410A3F2265 /* PortsView.swift */; };
+		F44062814B5F1A0E3BCF5AE5 /* Keybindings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2466516717D89BCDF57A1860 /* Keybindings.swift */; };
 		FF4775925D614745B8541A55 /* Project.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBE00A78680FB78800B8C6AD /* Project.swift */; };
 		FF8DC38B0193E0E29F4AEAED /* Yams in Frameworks */ = {isa = PBXBuildFile; productRef = FD888C4941135E109C69430C /* Yams */; };
 /* End PBXBuildFile section */
@@ -53,6 +54,7 @@
 		03D1C3F71D2C9F0962288B5B /* Supervisor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Supervisor.swift; sourceTree = "<group>"; };
 		0712B324924C1DE68D354E1F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		10B14DDBF367A77ECAE42B0C /* ProcessScannerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessScannerTests.swift; sourceTree = "<group>"; };
+		2466516717D89BCDF57A1860 /* Keybindings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keybindings.swift; sourceTree = "<group>"; };
 		2DEBA5498D75EF7B8162C12F /* ProjectList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectList.swift; sourceTree = "<group>"; };
 		385107F4E3CF73079B1997AE /* Outpost.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Outpost.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		3CF1C73C1BFFEC5AC945A991 /* Container.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Container.swift; sourceTree = "<group>"; };
@@ -181,6 +183,7 @@
 			children = (
 				3CF1C73C1BFFEC5AC945A991 /* Container.swift */,
 				F248D4FE644BEA9DC209FCA7 /* DevProcess.swift */,
+				2466516717D89BCDF57A1860 /* Keybindings.swift */,
 				CBE00A78680FB78800B8C6AD /* Project.swift */,
 				7B5F84300C45E32C350F064B /* ProjectConfig.swift */,
 			);
@@ -298,6 +301,7 @@
 				745DDB19C7F582D55E59ACD0 /* DevProcess.swift in Sources */,
 				C5DD07E3C11FD7DC9C1F65B0 /* DockerClient.swift in Sources */,
 				876093B737B9706D2E2A015B /* DockerView.swift in Sources */,
+				F44062814B5F1A0E3BCF5AE5 /* Keybindings.swift in Sources */,
 				C13A44B1D9520DB31EA865A5 /* LogView.swift in Sources */,
 				552C680EC3CC53A2497EBD34 /* MainWindow.swift in Sources */,
 				9B5FE1BFE20FCF4AF330A7D9 /* MenuBarView.swift in Sources */,

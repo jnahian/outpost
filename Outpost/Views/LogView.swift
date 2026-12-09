@@ -42,9 +42,17 @@ struct LogView: View {
                     .background(Color.white.opacity(0.1), in: Capsule())
                     .overlay(Capsule().strokeBorder(Color.white.opacity(0.2)))
                 Button(paused ? "Resume" : "Pause") { paused.toggle() }
+                    .keyboardShortcut(store.keys.shortcut(.pauseLog)).help(store.keys.label(.pauseLog))
                 Button("Clear") { (text, since) = ("", Int(Date.now.timeIntervalSince1970)) }
+                    .keyboardShortcut(store.keys.shortcut(.clearLog)).help(store.keys.label(.clearLog))
             }
             .buttonStyle(CapButtonStyle(compact: true))
+            .background {
+                KeyCommand(shortcut: store.keys.shortcut(.copyLog)) {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(String(ANSI.attributed(shown).characters), forType: .string)
+                }
+            }
 
             ScrollView {
                 Text(ANSI.attributed(shown))

@@ -115,10 +115,21 @@ extension AppStore {
     }
 }
 
+/// A key with no button to put it on. Used in a `.background`.
+struct KeyCommand: View {
+    let shortcut: KeyboardShortcut?
+    let action: () -> Void
+
+    var body: some View {
+        Button("", action: action).keyboardShortcut(shortcut).opacity(0).accessibilityHidden(true)
+    }
+}
+
 struct StartButton: View {
     @Environment(AppStore.self) private var store
     let project: Project
     var fillsWidth = false
+    var shortcut: KeyboardShortcut?   // only the console's button has one: there is a button per tile
 
     var body: some View {
         let starting = store.starting.contains(project.id)
@@ -126,6 +137,7 @@ struct StartButton: View {
             Text(starting ? "Starting" : "Start").frame(maxWidth: fillsWidth ? .infinity : nil)
         }
         .buttonStyle(CapButtonStyle(kind: .primary))
+        .keyboardShortcut(shortcut)
         .disabled(starting)
     }
 }
@@ -136,6 +148,7 @@ struct StopAllButton: View {
     @Environment(AppStore.self) private var store
     let project: Project
     var fillsWidth = false
+    var shortcut: KeyboardShortcut?
     @State private var confirming = false
 
     var body: some View {
@@ -145,6 +158,7 @@ struct StopAllButton: View {
             Text("Stop all").fontWeight(.semibold).frame(maxWidth: fillsWidth ? .infinity : nil)
         }
         .buttonStyle(CapButtonStyle())
+        .keyboardShortcut(shortcut)
         .confirmationDialog(question, isPresented: $confirming) {
             Button("Stop All", role: .destructive) { store.stopAll(project) }
         }

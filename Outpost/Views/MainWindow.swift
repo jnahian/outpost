@@ -11,6 +11,7 @@ struct MainWindow: View {
     @State private var section = Section.projects
     @State private var selectedProject: Project.ID?
     @State private var portSearch = ""
+    @FocusState private var searchFocused: Bool
 
     var body: some View {
         let totalCPU = store.projects.reduce(0) { $0 + $1.totalCPU }
@@ -26,6 +27,8 @@ struct MainWindow: View {
                     if section == .ports {
                         TextField("Port, process or project", text: $portSearch)
                             .textFieldStyle(.plain)
+                            .focused($searchFocused)
+                            .onExitCommand { portSearch = "" }
                             .padding(.horizontal, 12)
                             .frame(width: 240, height: 30)
                             .background(Color.white.opacity(0.1), in: Capsule())
@@ -64,6 +67,12 @@ struct MainWindow: View {
         .frame(minWidth: 940, minHeight: 600)
         .font(.system(size: 13))
         .foregroundStyle(Theme.text)
+        .background {
+            KeyCommand(shortcut: store.keys.shortcut(.searchPorts)) {
+                section = .ports
+                Task { searchFocused = true }   // after the field is on screen
+            }
+        }
         .background(Backdrop(load: min(1, totalCPU / 90)))
         .ignoresSafeArea()
         .preferredColorScheme(.dark)
@@ -73,6 +82,7 @@ struct MainWindow: View {
     private var navigation: some View {
         VStack(alignment: .leading, spacing: 2) {
             ForEach(Section.allCases, id: \.self) { item in
+                let key = KeyAction(rawValue: item.rawValue.lowercased())!
                 Button { section = item } label: {
                     HStack {
                         Text(item.rawValue)
@@ -85,6 +95,8 @@ struct MainWindow: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .keyboardShortcut(store.keys.shortcut(key))
+                .help(store.keys.label(key))
             }
             ForEach(["Services", "Storage", "Health"], id: \.self) { later in
                 HStack {

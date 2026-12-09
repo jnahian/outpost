@@ -13,6 +13,8 @@ final class AppStore {
     private(set) var colimaBusy = false
     private(set) var config = Config()
     private(set) var configError: String?      // projects.yml does not parse; the last good config stays in use
+    private(set) var keys = Keybindings()
+    private(set) var keysError: String?        // keybindings.json does not parse; the last good keys stay in use
     private(set) var startError: String?       // what tmux or docker printed when the last start failed
     private(set) var starting: Set<Project.ID> = []
     var windowVisible = false                  // the scan slows down while only the menu bar shows
@@ -21,6 +23,7 @@ final class AppStore {
     private var stats: [String: (memoryBytes: UInt64, cpuPercent: Double)] = [:]
     private var windows: [Supervisor.Window] = []
     private var configModified: Date?
+    private var keysModified: Date?
     private let scanner = ProcessScanner()
     private let supervisor = Supervisor()
     private let colimaService: ColimaService
@@ -37,6 +40,7 @@ final class AppStore {
         dockerSocket = NSHomeDirectory() + "/.colima/\(profile)/docker.sock"
         colimaService = ColimaService(profile: profile)
         docker = DockerClient(socketPath: dockerSocket)
+        reloadKeys()
     }
 
     /// Keeps everything fresh until the calling task is cancelled.
@@ -53,6 +57,7 @@ final class AppStore {
     private func configLoop() async {
         while !Task.isCancelled {
             try? await Task.sleep(for: .seconds(1))
+            if Keybindings.modified() != keysModified { reloadKeys() }
             let modified = ConfigStore.modified()
             guard modified != configModified else { continue }
             configModified = modified
@@ -64,6 +69,25 @@ final class AppStore {
                 configError = ConfigStore.describe(error)
             }
         }
+    }
+
+    private func reloadKeys() {
+        keysModified = Keybindings.modified()
+        do {
+            keys = try Keybindings.load()
+            keysError = nil
+        } catch {
+            keysError = "not a JSON object of names and keys"
+        }
+    }
+
+    /// Opens keybindings.json in the default app, written with the defaults first when it does not exist.
+    func editKeys() {
+        if !FileManager.default.fileExists(atPath: Keybindings.url.path) {
+            try? FileManager.default.createDirectory(at: Keybindings.url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try? Keybindings.template.write(to: Keybindings.url)
+        }
+        NSWorkspace.shared.open(Keybindings.url)
     }
 
     private func scanLoop() async {
