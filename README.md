@@ -7,6 +7,8 @@ click. It is a personal tool for one Mac: no accounts, no network service, no sa
   services and Cloudflare tunnels, and a live log for each started process and each container.
 - **Ports**: every listening port, the process or container behind it, and a Kill or Stop button.
 - **Docker**: the Colima VM and its containers, with start, stop and restart.
+- **Services**: Homebrew's services (`brew services`), such as MySQL or Redis, with their ports, RAM and CPU,
+  and start, stop and restart.
 - **Menu bar**: a popover with the running projects, the top consumers, and Start and Stop all.
 
 ## Install
@@ -68,6 +70,10 @@ tmux server on the socket `outpost-test` and leaves `~/Library/Logs/Outpost/outp
   one is newer than itself, it downloads the DMG, replaces the app and relaunches. Started projects keep running
   in tmux. "Check for Updates…" in the Outpost menu and in Settings checks now and asks first. A copy outside
   an Applications folder, such as a build from Xcode, never replaces itself.
+- **Services.** Outpost lists Homebrew's services every 10 seconds while its window is open. Start and Stop
+  run `brew services start` and `stop`, which also turn the service's start at login on and off. A service
+  that runs as root needs `sudo brew services`, so it has no buttons. Stopping the `colima` service asks first,
+  like the Colima button.
 - **Stop all** sends Ctrl-C to the processes Outpost started, SIGTERM then SIGKILL to the rest, and stops the
   project's containers. A container that another running project names in its config is left alone.
 
@@ -141,7 +147,7 @@ A key is zero or more of `cmd`, `shift`, `opt` and `ctrl`, then one character or
 
 | Action | Default | What it does |
 |---|---|---|
-| `projects`, `ports`, `docker` | `cmd+1`, `cmd+2`, `cmd+3` | Show that section. |
+| `projects`, `ports`, `docker`, `services` | `cmd+1` to `cmd+4` | Show that section. |
 | `previous_project`, `next_project` | `left`, `right` | Move through the project tiles. |
 | `search_ports` | `cmd+f` | Show Ports and focus the search. |
 | `start` | `cmd+r` | Start the shown project. |
@@ -161,7 +167,7 @@ A key without a modifier, such as `space`, types into a text field while one has
 |---|---|
 | `Outpost/App` | The app entry point and `AppStore`, the one store every view reads. |
 | `Outpost/Models` | Projects, processes, containers, and the two config files' types. |
-| `Outpost/Services` | Process scanning, the tmux supervisor, Docker, Colima, tunnels, `projects.yml`. |
+| `Outpost/Services` | Process scanning, the tmux supervisor, Docker, Colima, Homebrew services, tunnels, `projects.yml`, updates. |
 | `Outpost/Views` | The window, the popover, Settings, and `Theme.swift`. |
 | `OutpostTests` | Unit tests. |
 | `project.yml` | The XcodeGen definition of `Outpost.xcodeproj`. |

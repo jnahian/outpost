@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- Services (⌘4): Homebrew's services with their ports, RAM and CPU, and start, stop and restart.
+
 ## 1.0.0-beta.1 - 2026-12-09
 
 The first 1.0 beta. From this one on, Outpost updates itself.

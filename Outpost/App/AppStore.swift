@@ -17,6 +17,9 @@ final class AppStore {
     private(set) var keysError: String?        // keybindings.json does not parse; the last good keys stay in use
     private(set) var startError: String?       // what tmux or docker printed when the last start failed
     private(set) var starting: Set<Project.ID> = []
+    private(set) var services: [BrewServices.Service] = []
+    private(set) var servicesBusy: Set<String> = []   // the services with a start, stop or restart under way
+    private(set) var servicesError: String?   // what brew printed when listing or changing a service failed
     private(set) var updating = false
     private(set) var updateError: String?      // the last update check or install failed
     var windowVisible = false                  // the scan slows down while only the menu bar shows
@@ -53,7 +56,50 @@ final class AppStore {
         async let polling: Void = colimaLoop()
         async let reloading: Void = configLoop()
         async let updating: Void = updateLoop()
-        _ = await (scanning, watching, measuring, polling, reloading, updating)
+        async let listing: Void = servicesLoop()
+        _ = await (scanning, watching, measuring, polling, reloading, updating, listing)
+    }
+
+    /// Lists Homebrew's services every 10 seconds while the window is open: brew takes about a second.
+    private func servicesLoop() async {
+        while !Task.isCancelled {
+            if windowVisible { await refreshServices() }
+            try? await Task.sleep(for: .seconds(windowVisible ? 10 : 2))
+        }
+    }
+
+    private func refreshServices() async {
+        do {
+            services = try await BrewServices.list()
+            servicesError = nil
+        } catch {
+            servicesError = error.localizedDescription
+        }
+    }
+
+    func perform(_ action: ContainerAction, on service: BrewServices.Service) {
+        // Stopping the colima service stops the VM, as the Colima button does, so it asks the same way.
+        if service.name == "colima", action != .start, config.settings?.confirmColimaStop ?? true,
+           !alert("Stop Colima?", "Every container stops with it.", buttons: ["Stop Colima", "Cancel"]) { return }
+        guard servicesBusy.insert(service.name).inserted else { return }
+        Task {
+            var failure: String?
+            do { try await BrewServices.perform(action, on: service.name) } catch { failure = "\(service.name): \(error.localizedDescription)" }
+            await refreshServices()
+            if let failure { servicesError = failure }   // shown until the next listing
+            servicesBusy.remove(service.name)
+        }
+    }
+
+    /// A process and every process under it: a Homebrew service's wrapper starts the process that holds its port.
+    func processTree(of pid: pid_t) -> [DevProcess] {
+        var tree = processes.filter { $0.id == pid }
+        var index = 0
+        while index < tree.count {
+            tree += processes.filter { $0.parent == tree[index].id }
+            index += 1
+        }
+        return tree
     }
 
     private func updateLoop() async {

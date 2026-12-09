@@ -88,7 +88,7 @@ console 16 pt.
 
 One window, two columns: a 190 pt glass navigation panel and the main column.
 
-- **Navigation**: Projects, Ports and Docker, each with a live count on the right. Services, Storage and Health
+- **Navigation**: Projects, Ports, Docker and Services, each with a live count on the right. Storage and Health
   are listed in `secondary` with a `v2` tag until they exist. The Colima pill sits at the bottom: dot, state,
   click to start or stop.
 - **Title row**: section title, then totals in `secondary` ("4 running, 2.3 GB, 7% CPU").
@@ -115,6 +115,10 @@ One window, two columns: a 190 pt glass navigation panel and the main column.
 - **Ports** and the **Docker** container list: a solid panel with an uppercase header row, rows 38 pt tall,
   a white 7% line above each row, 16 pt side padding.
 - **Docker**: a glass Colima card (dot, state, profile and resources, one button) above the container list.
+- **Services**: Homebrew's services in a solid panel, like the container list: dot and name, ports, RAM, CPU
+  (the service's process and those under it), status, then Stop and Restart or Start. A service that runs as
+  root has no buttons. Under the panel, a 12 pt `secondary` line says that Start and Stop also change the start
+  at login.
 
 ## Menu bar
 

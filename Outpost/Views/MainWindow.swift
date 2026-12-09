@@ -5,6 +5,7 @@ struct MainWindow: View {
         case projects = "Projects"
         case ports = "Ports"
         case docker = "Docker"
+        case services = "Services"
     }
 
     @Environment(AppStore.self) private var store
@@ -61,6 +62,8 @@ struct MainWindow: View {
                     PortsView(search: portSearch)
                 case .docker:
                     DockerView()
+                case .services:
+                    ServicesView()
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -100,7 +103,7 @@ struct MainWindow: View {
                 .keyboardShortcut(store.keys.shortcut(key))
                 .help(store.keys.label(key))
             }
-            ForEach(["Services", "Storage", "Health"], id: \.self) { later in
+            ForEach(["Storage", "Health"], id: \.self) { later in
                 HStack {
                     Text(later)
                     Spacer()
@@ -135,6 +138,7 @@ struct MainWindow: View {
         case .projects: store.projects.count
         case .ports: store.portRows.count
         case .docker: store.containers.filter(\.isRunning).count
+        case .services: store.services.filter(\.running).count
         }
     }
 }
