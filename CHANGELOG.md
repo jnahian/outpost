@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Added
+
+- Health checks each configured project's Node version: what `.nvmrc`, `.node-version`, `.tool-versions` or
+  `engines` in `package.json` asks for, against the Node a login shell runs in that folder.
+- Health lists the keys `.env.example` has that `.env` and `.env.local` lack, per configured project. Only key
+  names are shown.
+
 ### Changed
 
 - Settings is split into pages, listed on the left of the Settings panel: General, Code folders, Tools,

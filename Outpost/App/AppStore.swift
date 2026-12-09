@@ -71,7 +71,8 @@ final class AppStore {
         _ = await (scanning, watching, measuring, polling, reloading, updating, listing, checking)
     }
 
-    /// Runs the health checks every 30 seconds while the window is open: they start five tools.
+    /// Runs the health checks every 30 seconds while the window is open: they start five tools, and a login shell
+    /// in each project folder that asks for a Node version.
     private func healthLoop() async {
         while !Task.isCancelled {
             if windowVisible { await refreshHealth() }
@@ -81,6 +82,16 @@ final class AppStore {
 
     func refreshHealth() async {
         typealias Check = Health.Check
+        // Each configured project's root, and the folders its processes run in.
+        let places = (config.projects ?? [:]).flatMap { name, project in
+            let root = project.root.path
+            let folders = Set([root] + (project.processes ?? [:]).values.compactMap { $0.cwd.map { project.root.appendingPathComponent($0).standardizedFileURL.path } })
+            return folders.map { folder in
+                let url = URL(fileURLWithPath: folder, isDirectory: true)
+                return (project: name, folder: url, prefix: folder == root ? "" : String(folder.dropFirst(root.count + 1)) + "/", node: Health.nodeWanted(in: url))
+            }
+        }.sorted { ($0.project, $0.prefix) < ($1.project, $1.prefix) }
+        async let nodes = Health.nodes(in: places.filter { !$0.node.isEmpty }.map(\.folder))
         async let tmux = Health.version(["tmux", "-V"])
         async let compose = Health.version(["docker", "compose", "version", "--short"])
         async let colimaVersion = Health.version(["colima", "version"])
@@ -151,6 +162,45 @@ final class AppStore {
             }
         }
         found += conflicts.isEmpty ? [Check(name: "Ports", level: .ok, detail: "No stopped project's port is taken.")] : conflicts
+
+        // A Node version a project's files ask for that a login shell there does not run. A range Health cannot read is skipped.
+        let running = await nodes
+        var versions: [Check] = []
+        for place in places where !place.node.isEmpty {
+            guard let node = running[place.folder] else {
+                let files = place.node.map { place.prefix + $0.file }.joined(separator: ", ")
+                versions.append(Check(name: "Node", level: .warning, detail: "\(place.project) asks for Node in \(files), and a login shell there finds none."))
+                continue
+            }
+            for wanted in place.node where Health.satisfies(node, wanted.range) == false {
+                let active = node.map(String.init).joined(separator: ".")
+                versions.append(Check(name: "Node", level: .warning, detail: "\(place.project) asks for Node \(wanted.range) in \(place.prefix)\(wanted.file), and a login shell there runs \(active)."))
+            }
+        }
+        found += !versions.isEmpty ? versions
+            : places.contains { !$0.node.isEmpty } ? [Check(name: "Node", level: .ok, detail: "Each project runs the Node version it asks for.")]
+            : [Check(name: "Node", level: .off, detail: "No project in projects.yml asks for a Node version.")]
+
+        // The keys .env.example lists that neither .env nor .env.local sets. Only names are read out, never values.
+        let examples = places.compactMap { place in
+            (try? String(contentsOf: place.folder.appendingPathComponent(".env.example"), encoding: .utf8)).map { (place, $0) }
+        }
+        var drift: [Check] = []
+        for (place, example) in examples {
+            let local = [".env", ".env.local"].compactMap { try? String(contentsOf: place.folder.appendingPathComponent($0), encoding: .utf8) }
+            let missing = Health.envKeys(example).subtracting(local.flatMap(Health.envKeys)).sorted()
+            if local.isEmpty {
+                let folder = (place.folder.path as NSString).abbreviatingWithTildeInPath
+                drift.append(Check(name: ".env", level: .warning, detail: "\(place.project) has \(place.prefix).env.example but no .env.",
+                                   fix: "cp \(folder)/.env.example \(folder)/.env"))
+            } else if !missing.isEmpty {
+                let names = missing.count > 5 ? missing.prefix(4).joined(separator: ", ") + " and \(missing.count - 4) more" : missing.joined(separator: ", ")
+                drift.append(Check(name: ".env", level: .warning, detail: "\(place.project)'s \(place.prefix).env lacks \(names), which .env.example lists."))
+            }
+        }
+        found += !drift.isEmpty ? drift
+            : !examples.isEmpty ? [Check(name: ".env", level: .ok, detail: "Each project's .env has the keys its .env.example lists.")]
+            : [Check(name: ".env", level: .off, detail: "No project in projects.yml has a .env.example.")]
         checks = found
     }
 
