@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Changed
+
+- Settings is split into pages, listed on the left of the Settings panel: General, Code folders, Tools,
+  Docker, Stopping, Logs, Updates and Keyboard shortcuts.
+
 ## 1.0.0-beta.3 - 2026-12-09
 
 ### Added
