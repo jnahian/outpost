@@ -10,12 +10,12 @@ struct Project: Identifiable, Sendable {
     var processes: [DevProcess]
     var containers: [Container]
 
-    /// Partial means some, but not all, of the configured processes are up under tmux.
+    /// Partial means something runs, but a configured process is not up under tmux, so Start is offered.
     var state: RunState {
         if processes.isEmpty && !containers.contains(where: \.isRunning) { return .stopped }
         let expected = (config?.processes ?? [:]).keys
         let up = Set(processes.compactMap(\.window?.name))
-        return up.isEmpty || expected.allSatisfy(up.contains) ? .running : .partial
+        return expected.allSatisfy(up.contains) ? .running : .partial
     }
     var ports: [UInt16] { (processes.flatMap(\.ports) + containers.flatMap(\.ports)).sorted() }
     var tunnels: [Tunnel] { processes.flatMap(\.tunnels) }

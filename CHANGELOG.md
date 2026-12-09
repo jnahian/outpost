@@ -7,6 +7,11 @@
 - A name that opens a log is blue and underlined under the pointer. A process Outpost didn't start has
   a white name, because Outpost has no log for it.
 
+### Fixed
+
+- A project in `projects.yml` had no Start button while anything else ran in its folder, such as an
+  editor's helpers. It now shows amber with Start until Outpost runs all of its processes.
+
 ## 1.0.0-beta.2 - 2026-12-09
 
 ### Added

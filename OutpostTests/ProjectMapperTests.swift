@@ -63,3 +63,12 @@ import Testing
     #expect(projects[1].totalRAM == 1021)
     #expect(other.map(\.id) == [13, 15])
 }
+
+@Test func aConfiguredProjectWithOnlyItsEditorRunningCanStart() throws {
+    let root = URL(fileURLWithPath: "/tmp/api")
+    let config = try ConfigStore.parse("projects: { api: { path: /tmp/api, processes: { web: x } } }").projects?["api"]
+    let editor = DevProcess(id: 1, parent: 1, name: "Code Helper", command: "code", cwd: root, ports: [],
+                            memoryBytes: 1, cpuPercent: 0, startedAt: .now)
+    #expect(Project(id: root, name: "api", config: config, processes: [editor], containers: []).state == .partial)
+    #expect(Project(id: root, name: "api", config: nil, processes: [editor], containers: []).state == .running)
+}
