@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.0.0-beta.1 - 2026-12-09
+
+The first 1.0 beta. From this one on, Outpost updates itself.
+
 ### Added
 
 - Updates: Outpost installs a newer GitHub release and relaunches, checking every 6 hours. "Check for
@@ -11,7 +15,6 @@
 ### Changed
 
 - The version is `1.0.0-beta.1`, and the app reports it in full, beta included, in place of `0.1.0`.
-
 - The window's close, minimise and zoom buttons sit inside the navigation panel, and its rows line up with the
   content beside them.
 
