@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.0.0-beta.2 - 2026-12-09
+
 ### Added
 
 - Services (⌘4): Homebrew's services with their ports, RAM and CPU, and start, stop and restart.
