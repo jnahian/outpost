@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.0.0-beta.3 - 2026-12-09
+
 ### Added
 
 - Docker's images, volumes, networks and build cache, as tabs in the Docker section, with their sizes, the
