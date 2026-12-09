@@ -1,12 +1,10 @@
-import ServiceManagement
 import SwiftUI
 
 /// The menu bar popover: start and stop projects without opening the window.
 struct MenuBarView: View {
     @Environment(AppStore.self) private var store
     @Environment(\.openWindow) private var openWindow
-    @State private var launchesAtLogin = SMAppService.mainApp.status == .enabled
-    @State private var loginError: String?
+    @Environment(\.openSettings) private var openSettings
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -64,30 +62,22 @@ struct MenuBarView: View {
                 }
             }
 
-            Toggle("Launch at login", isOn: $launchesAtLogin)
-                .toggleStyle(.switch)
-                .controlSize(.small)
-                .onChange(of: launchesAtLogin) { _, wanted in
-                    guard wanted != (SMAppService.mainApp.status == .enabled) else { return }
-                    do {
-                        if wanted { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
-                        loginError = nil
-                    } catch {
-                        loginError = error.localizedDescription
-                        launchesAtLogin = !wanted
-                    }
+            HStack(spacing: 8) {
+                Button {
+                    openSettings()
+                    NSApp.activate(ignoringOtherApps: true)
+                } label: {
+                    Text("Settings").frame(maxWidth: .infinity)
                 }
-            if let loginError {
-                Text(loginError).font(.system(size: 12)).foregroundStyle(Theme.danger)
+                .buttonStyle(CapButtonStyle())
+                Button {
+                    openWindow(id: "main")
+                    NSApp.activate(ignoringOtherApps: true)
+                } label: {
+                    Text("Open Outpost").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(CapButtonStyle(kind: .primary))
             }
-
-            Button {
-                openWindow(id: "main")
-                NSApp.activate(ignoringOtherApps: true)
-            } label: {
-                Text("Open Outpost").frame(maxWidth: .infinity)
-            }
-            .buttonStyle(CapButtonStyle(kind: .primary))
         }
         .padding(14)
         .frame(width: 320)

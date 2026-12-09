@@ -50,3 +50,17 @@ import Testing
     for window in windows { await supervisor.stop(window) }
     #expect(await supervisor.windows().isEmpty)
 }
+
+@Test func setsAndRemovesASetting() throws {
+    let yaml = "settings:\n  code_dirs: [~/code]\nprojects:\n  shop:\n    path: /tmp/shop\n"
+    let changed = try ConfigStore.setting("confirm_stop_all", to: "false", in: yaml)
+    let config = try ConfigStore.parse(changed)
+    #expect(config.settings?.confirmStopAll == false)
+    #expect(config.settings?.codeDirs == ["~/code"])
+    #expect(config.projects?["shop"]?.path == "/tmp/shop")
+    #expect(try ConfigStore.parse(ConfigStore.setting("log_cap_mb", to: "20", in: "")).settings?.logCapMB == 20)
+
+    let removed = try ConfigStore.setting("code_dirs", to: nil, in: yaml)
+    #expect(try ConfigStore.parse(removed).settings == nil)
+    #expect(try ConfigStore.parse(removed).projects?.count == 1)
+}

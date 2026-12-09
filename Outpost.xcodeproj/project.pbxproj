@@ -31,6 +31,7 @@
 		C13A44B1D9520DB31EA865A5 /* LogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF4E043E9A4596BB073FB0B8 /* LogView.swift */; };
 		C1DD35585D1D604634B5B4F5 /* Tool.swift in Sources */ = {isa = PBXBuildFile; fileRef = 418F0BBCE4BACC8A240CC7ED /* Tool.swift */; };
 		C5DD07E3C11FD7DC9C1F65B0 /* DockerClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9651E2282DAD7D1FDB8B731C /* DockerClient.swift */; };
+		D5A31D6F93859F0E5F807A28 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E4C36018E252550BD9E8845 /* SettingsView.swift */; };
 		D6583BBA370C69FCF18FCA16 /* ProjectList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DEBA5498D75EF7B8162C12F /* ProjectList.swift */; };
 		DCEA654EC735CF4C933AD26E /* Supervisor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03D1C3F71D2C9F0962288B5B /* Supervisor.swift */; };
 		E837234D8944B0DB32735184 /* PortsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3F8C048120A96410A3F2265 /* PortsView.swift */; };
@@ -61,6 +62,7 @@
 		53F669E4E07BD96F401B4518 /* ColimaService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColimaService.swift; sourceTree = "<group>"; };
 		5754A1437DE6005D5AFA35A0 /* OutpostTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = OutpostTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		5E4069714848A239B2749456 /* ProjectDetail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectDetail.swift; sourceTree = "<group>"; };
+		6E4C36018E252550BD9E8845 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		6E51C552CC35A9C60FAE7B28 /* ProcessScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessScanner.swift; sourceTree = "<group>"; };
 		7B5F84300C45E32C350F064B /* ProjectConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectConfig.swift; sourceTree = "<group>"; };
 		88874E9272B2F2B2E52D57D8 /* ProjectMapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectMapper.swift; sourceTree = "<group>"; };
@@ -103,6 +105,7 @@
 				D3F8C048120A96410A3F2265 /* PortsView.swift */,
 				5E4069714848A239B2749456 /* ProjectDetail.swift */,
 				2DEBA5498D75EF7B8162C12F /* ProjectList.swift */,
+				6E4C36018E252550BD9E8845 /* SettingsView.swift */,
 				FD8D12136911207264ADD8E8 /* Theme.swift */,
 			);
 			path = Views;
@@ -306,6 +309,7 @@
 				46695B150B3C670DC5372FD3 /* ProjectDetail.swift in Sources */,
 				D6583BBA370C69FCF18FCA16 /* ProjectList.swift in Sources */,
 				53E8C0B431AEC6B76CA60532 /* ProjectMapper.swift in Sources */,
+				D5A31D6F93859F0E5F807A28 /* SettingsView.swift in Sources */,
 				DCEA654EC735CF4C933AD26E /* Supervisor.swift in Sources */,
 				A1F6889F60F1349FC259BA01 /* Theme.swift in Sources */,
 				C1DD35585D1D604634B5B4F5 /* Tool.swift in Sources */,

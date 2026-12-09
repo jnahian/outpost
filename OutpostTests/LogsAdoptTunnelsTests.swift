@@ -56,6 +56,6 @@ import Testing
     try FileManager.default.createDirectory(at: log.deletingLastPathComponent(), withIntermediateDirectories: true)
     defer { try? FileManager.default.removeItem(at: log.deletingLastPathComponent()) }
     try (Data(repeating: 65, count: 6 << 20) + Data(repeating: 66, count: 5 << 20)).write(to: log)
-    Supervisor().trimLogs(of: [window])
+    Supervisor().trimLogs(of: [window], cap: 10 << 20)
     #expect(try Data(contentsOf: log) == Data(repeating: 66, count: 5 << 20))
 }

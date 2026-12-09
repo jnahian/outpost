@@ -7,9 +7,16 @@ struct Config: Decodable, Sendable {
         var editor: String?            // a command, such as code
         var terminal: String?          // an app name, such as iTerm
         var colimaProfile: String?
+        var openWindowAtLaunch: Bool?  // default true
+        var confirmColimaStop: Bool?   // default true
+        var confirmStopAll: Bool?      // default true
+        var stopAll: String?           // supervised spares what Outpost did not start; default everything
+        var logCapMB: Int?             // default 10
 
         enum CodingKeys: String, CodingKey {
             case codeDirs = "code_dirs", editor, terminal, colimaProfile = "colima_profile"
+            case openWindowAtLaunch = "open_window_at_launch", confirmColimaStop = "confirm_colima_stop"
+            case confirmStopAll = "confirm_stop_all", stopAll = "stop_all", logCapMB = "log_cap_mb"
         }
     }
 

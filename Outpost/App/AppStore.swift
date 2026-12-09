@@ -1,6 +1,7 @@
+import AppKit
 import Darwin
-import Foundation
 import Observation
+import Yams
 
 @MainActor @Observable
 final class AppStore {
@@ -70,7 +71,8 @@ final class AppStore {
             processes = await scanner.scan()
             windows = await supervisor.windows()
             let (supervisor, supervised) = (supervisor, windows)
-            await Task.detached { supervisor.trimLogs(of: supervised) }.value
+            let cap = UInt64(max(1, config.settings?.logCapMB ?? 10)) << 20
+            await Task.detached { supervisor.trimLogs(of: supervised, cap: cap) }.value
             await remap()
             try? await Task.sleep(for: .seconds(windowVisible ? 2 : 5))
         }
@@ -203,9 +205,15 @@ final class AppStore {
     }
 
     func stopAll(_ project: Project) {
-        for process in project.processes { stop(process) }
-        kill(project.processes.filter { $0.window == nil }.map(\.id))
+        let processes = stoppableProcesses(of: project)
+        for process in processes { stop(process) }
+        kill(processes.filter { $0.window == nil }.map(\.id))
         for container in stoppableContainers(of: project) { perform(.stop, on: container) }
+    }
+
+    /// Every process of the project, or only the ones Outpost started when settings.stop_all is supervised.
+    func stoppableProcesses(of project: Project) -> [DevProcess] {
+        config.settings?.stopAll == "supervised" ? project.processes.filter { $0.window != nil } : project.processes
     }
 
     /// The project's running containers, minus the services another running project names in its config.
@@ -241,6 +249,22 @@ final class AppStore {
         }
     }
 
+    /// Changes one key under settings in projects.yml, or removes it when the value is nil.
+    func set(_ key: String, to value: (any NodeRepresentable)?) {
+        do {
+            let yaml = (try? String(contentsOf: ConfigStore.url, encoding: .utf8)) ?? ""
+            let updated = try ConfigStore.setting(key, to: value?.represented(), in: yaml)
+            try FileManager.default.createDirectory(at: ConfigStore.url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try updated.write(to: ConfigStore.url, atomically: true, encoding: .utf8)
+            // Loaded here, not by the config loop a second later, so the control that changed it does not jump back.
+            config = try ConfigStore.parse(updated)
+            configModified = ConfigStore.modified()
+            Task { await remap() }
+        } catch {
+            startError = "projects.yml: \(ConfigStore.describe(error))"
+        }
+    }
+
     /// Opens the project folder in the app named by settings.terminal, or in Terminal.
     func openInTerminal(_ project: Project) {
         let terminal = config.settings?.terminal ?? "Terminal"
@@ -258,6 +282,16 @@ final class AppStore {
 
     func toggleColima() {
         guard let colima, !colimaBusy else { return }
+        if colima.running, config.settings?.confirmColimaStop ?? true {
+            // An alert, not a dialog on a view: the button is in the window, the Docker page and the popover.
+            let alert = NSAlert()
+            alert.messageText = "Stop Colima?"
+            alert.informativeText = "Every container stops with it."
+            alert.addButton(withTitle: "Stop Colima")
+            alert.addButton(withTitle: "Cancel")
+            NSApp.activate(ignoringOtherApps: true)
+            guard alert.runModal() == .alertFirstButtonReturn else { return }
+        }
         colimaBusy = true
         Task {
             do {

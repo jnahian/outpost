@@ -8,6 +8,8 @@ struct OutpostApp: App {
         // Started here, not by the window, so the menu bar stays live while the window is closed.
         let store = AppStore()
         _store = State(initialValue: store)
+        // macOS brings back the windows of the last run, so a quit with the window closed would launch without one.
+        UserDefaults.standard.set(store.config.settings?.openWindowAtLaunch ?? true, forKey: "ApplePersistenceIgnoreState")
         Task { await store.run() }
     }
 
@@ -20,6 +22,10 @@ struct OutpostApp: App {
         }
         .windowStyle(.hiddenTitleBar)   // the backdrop runs under the title bar
         .defaultSize(width: 1280, height: 800)
+
+        Settings {
+            SettingsView().environment(store)
+        }
 
         MenuBarExtra {
             MenuBarView().environment(store)

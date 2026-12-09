@@ -130,8 +130,8 @@ struct StartButton: View {
     }
 }
 
-/// Asks first, because this stops every process whose working directory is in the repo, shells included,
-/// and the containers of its Compose project.
+/// Asks first unless settings.confirm_stop_all is false, because by default this stops every process whose
+/// working directory is in the repo, shells included, and the containers of its Compose project.
 struct StopAllButton: View {
     @Environment(AppStore.self) private var store
     let project: Project
@@ -139,7 +139,9 @@ struct StopAllButton: View {
     @State private var confirming = false
 
     var body: some View {
-        Button { confirming = true } label: {
+        Button {
+            if store.config.settings?.confirmStopAll ?? true { confirming = true } else { store.stopAll(project) }
+        } label: {
             Text("Stop all").fontWeight(.semibold).frame(maxWidth: fillsWidth ? .infinity : nil)
         }
         .buttonStyle(CapButtonStyle())
@@ -151,6 +153,6 @@ struct StopAllButton: View {
     private var question: String {
         let running = store.stoppableContainers(of: project).count
         let containers = running == 0 ? "" : " and \(running) containers"
-        return "Stop \(project.processes.count) processes\(containers) in \(project.name)?"
+        return "Stop \(store.stoppableProcesses(of: project).count) processes\(containers) in \(project.name)?"
     }
 }

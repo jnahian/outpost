@@ -38,6 +38,15 @@ enum ConfigStore {
         return try Yams.serialize(node: root)
     }
 
+    /// The file with one setting changed, or removed when the value is nil. Rewritten by Yams, like `adding`.
+    static func setting(_ key: String, to value: Node?, in yaml: String) throws -> String {
+        var root = try Yams.compose(yaml: yaml)?.mapping ?? Node.Mapping([])
+        var settings = root["settings"]?.mapping ?? Node.Mapping([])
+        settings[key] = value
+        root["settings"] = settings.isEmpty ? nil : .mapping(settings)
+        return try Yams.serialize(node: .mapping(root))
+    }
+
     /// One line for the banner. Yams puts the line number in its syntax errors.
     static func describe(_ error: Error) -> String {
         if case DecodingError.keyNotFound(let key, let context) = error {
