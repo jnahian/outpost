@@ -113,10 +113,10 @@ One window, two columns: a 190 pt glass navigation panel and the main column.
   a white 7% line above each row, 16 pt side padding.
 - **Docker**: a glass Colima card (dot, state, profile and resources, one button) above the container list.
 
-## Not built yet
+## Menu bar
 
-These are in the design and arrive with their milestones. Build them from the artboard and the tokens above.
-
-| Piece | Milestone | Notes from the design |
-| --- | --- | --- |
-| Menu bar popover | 6 | Glass, radius 22, 320 pt wide, tinted `rgba(22, 28, 40, 0.78)`. Colima row, two-column project tiles, "Top consumers" list, a full-width `.primary` Open Outpost button. The menu bar item shows the icon and the running count |
+The menu bar item is the icon and the count of running projects. Its popover (`MenuBarView`) is 320 pt wide,
+tinted `rgba(22, 28, 40, 0.78)`, with 14 pt padding and 12 pt gaps: a Colima row with a compact button,
+two-column glass project tiles (radius 14: dot and name, RAM, Start or Stop all), a "Top consumers" list of the
+five heaviest processes with RAM and CPU, a Launch at login switch, and a full-width `.primary` Open Outpost
+button.

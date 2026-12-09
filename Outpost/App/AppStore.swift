@@ -14,6 +14,7 @@ final class AppStore {
     private(set) var configError: String?      // projects.yml does not parse; the last good config stays in use
     private(set) var startError: String?       // what tmux or docker printed when the last start failed
     private(set) var starting: Set<Project.ID> = []
+    var windowVisible = false                  // the scan slows down while only the menu bar shows
 
     private var processes: [DevProcess] = []
     private var stats: [String: (memoryBytes: UInt64, cpuPercent: Double)] = [:]
@@ -69,7 +70,7 @@ final class AppStore {
             processes = await scanner.scan()
             windows = await supervisor.windows()
             await remap()
-            try? await Task.sleep(for: .seconds(2))
+            try? await Task.sleep(for: .seconds(windowVisible ? 2 : 5))
         }
     }
 
