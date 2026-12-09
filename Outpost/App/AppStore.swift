@@ -32,6 +32,7 @@ final class AppStore {
     private(set) var updating = false
     private(set) var updateError: String?      // the last update check or install failed
     var windowVisible = false                  // the scan slows down while only the menu bar shows
+    var section = WindowSection.projects       // what the window shows; the menu and the popover can open Settings
 
     private var processes: [DevProcess] = []
     private var stats: [String: (memoryBytes: UInt64, cpuPercent: Double)] = [:]

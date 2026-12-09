@@ -71,6 +71,7 @@ import Testing
     #expect(Keybindings.parse("space")?.label == "Space")
     #expect(Keybindings.parse("opt+left")?.label == "⌥←")
     #expect(Keybindings.parse("cmd+.")?.label == "⌘.")
+    #expect(Keybindings.parse("cmd+,")?.label == "⌘,")
     #expect(Keybindings.parse("") == nil)
     #expect(Keybindings.parse("cmd+") == nil)
     #expect(Keybindings.parse("hyper+k") == nil)

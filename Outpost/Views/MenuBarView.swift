@@ -4,7 +4,6 @@ import SwiftUI
 struct MenuBarView: View {
     @Environment(AppStore.self) private var store
     @Environment(\.openWindow) private var openWindow
-    @Environment(\.openSettings) private var openSettings
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -64,7 +63,8 @@ struct MenuBarView: View {
 
             HStack(spacing: 8) {
                 Button {
-                    openSettings()
+                    store.section = .settings
+                    openWindow(id: "main")
                     NSApp.activate(ignoringOtherApps: true)
                 } label: {
                     Text("Settings").frame(maxWidth: .infinity)

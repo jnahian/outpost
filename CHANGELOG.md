@@ -10,6 +10,8 @@
 
 ### Changed
 
+- Settings is a section of the main window, opened from the row at the bottom of the sidebar, ⌘, or the
+  popover, instead of a window of its own. Its key is `settings` in `keybindings.json`.
 - A name that opens a log is blue and underlined under the pointer. A process Outpost didn't start has
   a white name, because Outpost has no log for it.
 

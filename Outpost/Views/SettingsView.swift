@@ -132,8 +132,11 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
+        .scrollContentBackground(.hidden)
         .disabled(store.configError != nil)
-        .frame(width: 480, height: 620)   // the form scrolls: at its full height it would not fit a 14-inch screen
+        .frame(maxWidth: 680)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .solidPanel()
         .fileImporter(isPresented: $pickingFolder, allowedContentTypes: [.folder]) { result in
             guard let folder = try? result.get() else { return }
             let path = (folder.path as NSString).abbreviatingWithTildeInPath

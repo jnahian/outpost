@@ -1,23 +1,25 @@
 import SwiftUI
 
-struct MainWindow: View {
-    private enum Section: String, CaseIterable {
-        case projects = "Projects"
-        case ports = "Ports"
-        case docker = "Docker"
-        case services = "Services"
-        case storage = "Storage"
-        case health = "Health"
-    }
+/// What the main column shows. Settings is the row at the bottom of the navigation, not one of the sections above it.
+enum WindowSection: String, CaseIterable {
+    case projects = "Projects"
+    case ports = "Ports"
+    case docker = "Docker"
+    case services = "Services"
+    case storage = "Storage"
+    case health = "Health"
+    case settings = "Settings"
+}
 
+struct MainWindow: View {
     @Environment(AppStore.self) private var store
-    @State private var section = Section.projects
     @State private var selectedProject: Project.ID?
     @State private var portSearch = ""
     @FocusState private var searchFocused: Bool
 
     var body: some View {
         let totalCPU = store.projects.reduce(0) { $0 + $1.totalCPU }
+        let section = store.section
         HStack(alignment: .top, spacing: 12) {
             navigation
             VStack(alignment: .leading, spacing: 12) {
@@ -70,6 +72,8 @@ struct MainWindow: View {
                     StorageView()
                 case .health:
                     HealthView()
+                case .settings:
+                    SettingsView()
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -80,7 +84,7 @@ struct MainWindow: View {
         .foregroundStyle(Theme.text)
         .background {
             KeyCommand(shortcut: store.keys.shortcut(.searchPorts)) {
-                section = .ports
+                store.section = .ports
                 Task { searchFocused = true }   // after the field is on screen
             }
         }
@@ -92,24 +96,13 @@ struct MainWindow: View {
 
     private var navigation: some View {
         VStack(alignment: .leading, spacing: 2) {
-            ForEach(Section.allCases, id: \.self) { item in
+            ForEach(WindowSection.allCases.filter { $0 != .settings }, id: \.self) { item in
                 let key = KeyAction(rawValue: item.rawValue.lowercased())!
-                Button { section = item } label: {
-                    HStack {
-                        Text(item.rawValue)
-                        Spacer()
-                        Text(count(item)).font(.system(size: 12)).foregroundStyle(Theme.secondary).monospacedDigit()
-                    }
-                    .padding(.horizontal, 10)
-                    .frame(minHeight: 34)
-                    .background(Color.white.opacity(section == item ? 0.16 : 0), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .keyboardShortcut(store.keys.shortcut(key))
-                .help(store.keys.label(key))
+                row(item).keyboardShortcut(store.keys.shortcut(key)).help(store.keys.label(key))
             }
             Spacer(minLength: 12)
+            row(.settings).help(store.keys.label(.settings))   // its key is on Outpost › Settings…, which works with the window closed
+                .padding(.bottom, 6)
             Button { store.toggleColima() } label: {
                 HStack(spacing: 8) {
                     StatusDot(color: store.colimaDot, glows: true)
@@ -129,7 +122,22 @@ struct MainWindow: View {
         .background(WindowButtons())
     }
 
-    private func count(_ section: Section) -> String {
+    private func row(_ item: WindowSection) -> some View {
+        Button { store.section = item } label: {
+            HStack {
+                Text(item.rawValue)
+                Spacer()
+                Text(count(item)).font(.system(size: 12)).foregroundStyle(Theme.secondary).monospacedDigit()
+            }
+            .padding(.horizontal, 10)
+            .frame(minHeight: 34)
+            .background(Color.white.opacity(store.section == item ? 0.16 : 0), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func count(_ section: WindowSection) -> String {
         switch section {
         case .projects: String(store.projects.count)
         case .ports: String(store.portRows.count)
@@ -137,6 +145,7 @@ struct MainWindow: View {
         case .services: String(store.services.filter(\.running).count)
         case .storage: ""
         case .health: store.checks.isEmpty ? "" : String(store.checks.filter { $0.level == .warning || $0.level == .failing }.count)
+        case .settings: ""
         }
     }
 }

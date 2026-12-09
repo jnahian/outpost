@@ -90,8 +90,9 @@ console 16 pt.
 One window, two columns: a 190 pt glass navigation panel and the main column.
 
 - **Navigation**: Projects, Ports, Docker, Services, Storage and Health, each but Storage with a live count on
-  the right. Health's count is the checks that need attention. The Colima pill sits at the bottom: dot, state,
-  click to start or stop.
+  the right. Health's count is the checks that need attention. At the bottom, a Settings row like the others, then
+  the Colima pill: dot, state, click to start or stop.
+- **Settings**: the system grouped form with its background hidden, at most 680 pt wide, centred in a solid panel.
 - **Title row**: section title, then totals in `secondary` ("4 running, 2.3 GB, 7% CPU").
 - **Projects**: a grid of glass tiles (minimum 200 pt wide), heaviest first, then the solid console for the
   selected tile. With nothing picked, the first tile is selected.

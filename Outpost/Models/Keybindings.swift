@@ -2,7 +2,7 @@ import SwiftUI
 
 /// What a key can do. The raw value is the action's name in keybindings.json.
 enum KeyAction: String, CaseIterable {
-    case projects, ports, docker, services, storage, health
+    case projects, ports, docker, services, storage, health, settings
     case previousProject = "previous_project", nextProject = "next_project", searchPorts = "search_ports"
     case start, stopAll = "stop_all", openEditor = "open_editor", openTerminal = "open_terminal", openPort = "open_port"
     case clearLog = "clear_log", pauseLog = "pause_log", copyLog = "copy_log", closeLog = "close_log"
@@ -15,6 +15,7 @@ enum KeyAction: String, CaseIterable {
         case .services: "Services"
         case .storage: "Storage"
         case .health: "Health"
+        case .settings: "Settings"
         case .previousProject: "Previous project"
         case .nextProject: "Next project"
         case .searchPorts: "Search ports"
@@ -38,6 +39,7 @@ enum KeyAction: String, CaseIterable {
         case .services: "cmd+4"
         case .storage: "cmd+5"
         case .health: "cmd+6"
+        case .settings: "cmd+,"
         case .previousProject: "left"
         case .nextProject: "right"
         case .searchPorts: "cmd+f"

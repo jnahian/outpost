@@ -128,7 +128,7 @@ A project:
 
 Commands run in your login shell (`$SHELL -lic`), so version managers and `PATH` behave as in a terminal.
 
-Settings, all optional. The Settings window (⌘,) edits the same keys.
+Settings, all optional. Settings in the window (the row at the bottom of the sidebar, or ⌘,) edits the same keys.
 
 | Key | Default | Meaning |
 |---|---|---|
@@ -143,8 +143,8 @@ Settings, all optional. The Settings window (⌘,) edits the same keys.
 | `log_cap_mb` | `10` | The size a log is cut back at. |
 | `auto_update` | `true` | Check for a newer release every 6 hours, install it and relaunch. |
 
-A file that does not parse shows a banner and the last good config stays in use. The Settings window and the
-Adopt button rewrite the file, which drops its comments.
+A file that does not parse shows a banner and the last good config stays in use. Settings and the Adopt button
+rewrite the file, which drops its comments.
 
 ### keybindings.json
 
@@ -166,6 +166,7 @@ A key is zero or more of `cmd`, `shift`, `opt` and `ctrl`, then one character or
 | `projects`, `ports`, `docker`, `services`, `storage`, `health` | `cmd+1` to `cmd+6` | Show that section. |
 | `previous_project`, `next_project` | `left`, `right` | Move through the project tiles. |
 | `search_ports` | `cmd+f` | Show Ports and focus the search. |
+| `settings` | `cmd+,` | Show Settings, opening the window if it is closed. |
 | `start` | `cmd+r` | Start the shown project. |
 | `stop_all` | `cmd+.` | Stop all in the shown project. |
 | `open_editor`, `open_terminal` | `cmd+e`, `cmd+t` | Open the shown project's folder. |

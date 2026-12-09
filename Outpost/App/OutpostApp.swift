@@ -27,10 +27,9 @@ struct OutpostApp: App {
                 Button("Check for Updates…") { store.checkForUpdates() }
                     .disabled(store.updating)
             }
-        }
-
-        Settings {
-            SettingsView().environment(store)
+            CommandGroup(replacing: .appSettings) {
+                SettingsMenuItem(store: store)
+            }
         }
 
         MenuBarExtra {
@@ -40,5 +39,19 @@ struct OutpostApp: App {
             Text(String(store.projects.filter { $0.state != .stopped }.count))
         }
         .menuBarExtraStyle(.window)
+    }
+}
+
+/// Outpost › Settings…: Settings is a section of the main window, which this opens when it is closed.
+private struct SettingsMenuItem: View {
+    @Environment(\.openWindow) private var openWindow
+    let store: AppStore
+
+    var body: some View {
+        Button("Settings…") {
+            store.section = .settings
+            openWindow(id: "main")
+        }
+        .keyboardShortcut(store.keys.shortcut(.settings))
     }
 }
