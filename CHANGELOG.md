@@ -8,6 +8,7 @@
   `engines` in `package.json` asks for, against the Node a login shell runs in that folder.
 - Health lists the keys `.env.example` has that `.env` and `.env.local` lack, per configured project. Only key
   names are shown.
+- Health lists the Homebrew packages with a newer version, from `brew outdated` once a day.
 
 ### Changed
 

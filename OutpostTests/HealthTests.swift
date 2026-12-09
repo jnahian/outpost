@@ -79,3 +79,12 @@ import Testing
     """
     #expect(Health.envKeys(env) == ["DATABASE_URL", "API_KEY", "PRIVATE_KEY", "EMPTY"])
 }
+
+@Test func readsBrewOutdated() throws {
+    let json = """
+    {"formulae": [{"name": "age", "installed_versions": ["1.3.2"], "current_version": "1.4.0", "pinned": false, "pinned_version": null}],
+     "casks": [{"name": "tabularis", "installed_versions": ["0.9"], "current_version": "1.0", "pinned": false, "pinned_version": null}]}
+    """
+    #expect(try Health.outdated(json) == ["age", "tabularis"])
+    #expect(throws: (any Error).self) { try Health.outdated("Warning: not json") }
+}

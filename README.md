@@ -13,8 +13,8 @@ click. It is a personal tool for one Mac: no accounts, no network service, no sa
 - **Storage**: free disk, Docker's disk use with prune, and the build folders in your repositories
   (node_modules, dist, target and the like) by size, with Move to Trash.
 - **Health**: a checklist of the tools Outpost runs, Colima and Docker, `projects.yml`, memory, disk, ports
-  that a stopped project needs but something else holds, the Node version each project asks for, and the keys
-  its `.env` lacks, each with how to fix it.
+  that a stopped project needs but something else holds, the Node version each project asks for, the keys
+  its `.env` lacks, and outdated Homebrew packages, each with how to fix it.
 - **Menu bar**: a popover with the running projects, the top consumers, and Start and Stop all.
 
 ## Install
@@ -95,7 +95,7 @@ tmux server on the socket `outpost-test` and leaves `~/Library/Logs/Outpost/outp
   `.nvmrc`, `.node-version`, `.tool-versions` and `engines.node` in `package.json` ask for with what
   `node --version` prints in a login shell there, as Start runs it; a version alias such as `lts/iron` is
   skipped. `.env` lists the keys `.env.example` has that neither `.env` nor `.env.local` sets; values are never
-  shown.
+  shown. `brew outdated` runs at most once a day, without updating Homebrew's index, and is never a warning.
 - **Stop all** sends Ctrl-C to the processes Outpost started, SIGTERM then SIGKILL to the rest, and stops the
   project's containers. A container that another running project names in its config is left alone.
 

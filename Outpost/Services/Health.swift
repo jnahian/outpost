@@ -53,6 +53,22 @@ enum Health {
         (env ?? [:]).filter { $0.key.uppercased().hasSuffix("PORT") }.compactMap { UInt16($0.value) }
     }
 
+    /// The formulae and casks with a newer version, by name; nil when brew does not run. Homebrew's index is read
+    /// as the last brew command left it: updating it would go to the network and change it.
+    static func outdated() async -> [String]? {
+        // Homebrew prints tap deprecation warnings on stderr, which would break the JSON.
+        let run = try? await Tool.run(["sh", "-c", "brew outdated --json=v2 2>/dev/null"], environment: ["HOMEBREW_NO_AUTO_UPDATE": "1"])
+        guard let run, run.code == 0 else { return nil }
+        return try? outdated(run.output)
+    }
+
+    static func outdated(_ json: String) throws -> [String] {
+        struct Package: Decodable { let name: String }
+        struct Outdated: Decodable { let formulae: [Package], casks: [Package] }
+        let list = try JSONDecoder().decode(Outdated.self, from: Data(json.utf8))
+        return (list.formulae + list.casks).map(\.name)
+    }
+
     /// The Node versions a folder's files ask for: .nvmrc, .node-version, .tool-versions and engines in package.json.
     static func nodeWanted(in folder: URL) -> [(file: String, range: String)] {
         func lines(_ name: String) -> [String] {

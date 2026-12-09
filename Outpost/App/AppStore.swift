@@ -36,6 +36,7 @@ final class AppStore {
 
     private var processes: [DevProcess] = []
     private var stats: [String: (memoryBytes: UInt64, cpuPercent: Double)] = [:]
+    private var brewOutdated: (checked: Date, names: [String]?)?   // brew outdated runs at most once a day
     private var windows: [Supervisor.Window] = []
     private var configModified: Date?
     private var keysModified: Date?
@@ -71,8 +72,8 @@ final class AppStore {
         _ = await (scanning, watching, measuring, polling, reloading, updating, listing, checking)
     }
 
-    /// Runs the health checks every 30 seconds while the window is open: they start five tools, and a login shell
-    /// in each project folder that asks for a Node version.
+    /// Runs the health checks every 30 seconds while the window is open: they start five tools, a login shell in
+    /// each project folder that asks for a Node version, and brew once a day.
     private func healthLoop() async {
         while !Task.isCancelled {
             if windowVisible { await refreshHealth() }
@@ -82,6 +83,10 @@ final class AppStore {
 
     func refreshHealth() async {
         typealias Check = Health.Check
+        // Four names and a count of the rest, when there are more than five.
+        func list(_ names: [String]) -> String {
+            names.count > 5 ? names.prefix(4).joined(separator: ", ") + " and \(names.count - 4) more" : names.joined(separator: ", ")
+        }
         // Each configured project's root, and the folders its processes run in.
         let places = (config.projects ?? [:]).flatMap { name, project in
             let root = project.root.path
@@ -92,6 +97,8 @@ final class AppStore {
             }
         }.sorted { ($0.project, $0.prefix) < ($1.project, $1.prefix) }
         async let nodes = Health.nodes(in: places.filter { !$0.node.isEmpty }.map(\.folder))
+        let brewDue = brewOutdated.map { $0.checked.timeIntervalSinceNow < -86_400 } ?? true
+        async let outdated = brewDue ? Health.outdated() : nil
         async let tmux = Health.version(["tmux", "-V"])
         async let compose = Health.version(["docker", "compose", "version", "--short"])
         async let colimaVersion = Health.version(["colima", "version"])
@@ -194,13 +201,21 @@ final class AppStore {
                 drift.append(Check(name: ".env", level: .warning, detail: "\(place.project) has \(place.prefix).env.example but no .env.",
                                    fix: "cp \(folder)/.env.example \(folder)/.env"))
             } else if !missing.isEmpty {
-                let names = missing.count > 5 ? missing.prefix(4).joined(separator: ", ") + " and \(missing.count - 4) more" : missing.joined(separator: ", ")
-                drift.append(Check(name: ".env", level: .warning, detail: "\(place.project)'s \(place.prefix).env lacks \(names), which .env.example lists."))
+                drift.append(Check(name: ".env", level: .warning, detail: "\(place.project)'s \(place.prefix).env lacks \(list(missing)), which .env.example lists."))
             }
         }
         found += !drift.isEmpty ? drift
             : !examples.isEmpty ? [Check(name: ".env", level: .ok, detail: "Each project's .env has the keys its .env.example lists.")]
             : [Check(name: ".env", level: .off, detail: "No project in projects.yml has a .env.example.")]
+
+        // Outdated packages are listed, never warned about.
+        if brewDue { brewOutdated = (.now, await outdated) }
+        if let names = brewOutdated?.names {
+            found.append(names.isEmpty ? Check(name: "Homebrew", level: .ok, detail: "Every package is up to date.")
+                : Check(name: "Homebrew", level: .ok, detail: "\(names.count == 1 ? "1 package has" : "\(names.count) packages have") a newer version: \(list(names)).", fix: "brew upgrade"))
+        } else {
+            found.append(Check(name: "Homebrew", level: .off, detail: "brew outdated did not run. The Services section needs Homebrew too."))
+        }
         checks = found
     }
 
