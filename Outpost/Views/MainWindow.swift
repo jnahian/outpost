@@ -24,6 +24,9 @@ struct MainWindow: View {
                         .foregroundStyle(Theme.secondary)
                         .monospacedDigit()
                     Spacer()
+                }
+                .frame(minHeight: 30)
+                .overlay(alignment: .trailing) {   // an overlay, so the field does not make this row taller than the others
                     if section == .ports {
                         TextField("Port, process or project", text: $portSearch)
                             .textFieldStyle(.plain)
@@ -35,7 +38,6 @@ struct MainWindow: View {
                             .overlay(Capsule().strokeBorder(Color.white.opacity(0.2)))
                     }
                 }
-                .frame(minHeight: 30)
                 .padding(.horizontal, 4)
 
                 if let problem = store.configError.map({ "projects.yml: \($0). Using the last good config." }) ?? store.startError {
@@ -120,11 +122,12 @@ struct MainWindow: View {
             .buttonStyle(CapButtonStyle())
             .disabled(store.colima == nil || store.colimaBusy)
         }
-        .padding(10)
+        .padding([.horizontal, .bottom], 10)
+        .padding(.top, 42)   // the title row and the gap under it: the window buttons sit here, and the rows start level with the body
         .frame(width: 190)
         .frame(maxHeight: .infinity)
         .glass()
-        .padding(.top, 24)   // the panel starts below the window's close, minimise and zoom buttons
+        .background(WindowButtons())
     }
 
     private func count(_ section: Section) -> Int {
@@ -132,6 +135,44 @@ struct MainWindow: View {
         case .projects: store.projects.count
         case .ports: store.portRows.count
         case .docker: store.containers.filter(\.isRunning).count
+        }
+    }
+}
+
+/// Moves the window's close, minimise and zoom buttons into the navigation panel, centred on the title row and
+/// in line with the panel's rows. AppKit puts them back whenever the window changes size, and ignores a move made
+/// while it does, so they move again once the window has resized. Full screen keeps AppKit's own place.
+private struct WindowButtons: NSViewRepresentable {
+    func makeNSView(context: Context) -> NSView { Mover() }
+    func updateNSView(_ nsView: NSView, context: Context) {}
+
+    final class Mover: NSView {
+        private let left: CGFloat = 12 + 10   // window padding, then the panel's
+        private let middle: CGFloat = 12 + 30 / 2   // the middle of the title row
+
+        override func viewDidMoveToWindow() {
+            guard let window else { return }
+            for name in [NSWindow.didResizeNotification, NSWindow.didExitFullScreenNotification] {
+                NotificationCenter.default.addObserver(self, selector: #selector(move), name: name, object: window)
+            }
+            move()
+        }
+
+        @objc private func move() {
+            guard let window, !window.styleMask.contains(.fullScreen), let frameView = window.contentView?.superview else { return }
+            let buttons = [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton].compactMap(window.standardWindowButton)
+            guard let close = buttons.first, let holder = close.superview,
+                  let bar = sequence(first: close as NSView, next: \.superview).first(where: { $0.superview === frameView }) else { return }
+            let height = window.frame.height
+
+            // The title bar grows to hold the buttons: the part of a button below its edge would not take clicks.
+            bar.frame = NSRect(x: bar.frame.minX, y: height - 2 * middle, width: bar.frame.width, height: 2 * middle)
+            let start = close.frame.minX
+            for button in buttons {
+                let inWindow = NSRect(x: left + button.frame.minX - start, y: height - middle - button.frame.height / 2,
+                                      width: button.frame.width, height: button.frame.height)
+                button.setFrameOrigin(holder.convert(inWindow, from: nil).origin)
+            }
         }
     }
 }

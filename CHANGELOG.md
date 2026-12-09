@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Changed
+
+- The window's close, minimise and zoom buttons sit inside the navigation panel, and its rows line up with the
+  content beside them.
+
 ## 0.1.0-beta.1 - 2026-12-09
 
 The first beta.

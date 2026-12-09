@@ -43,8 +43,9 @@ Two radial glows over `ground`, drawn by `Backdrop`:
   total CPU of all projects goes from 0 to 90% of one core. The window itself shows how hard the Mac is working.
 - Bottom right, blue `rgb(84, 120, 255)` at 30%. Constant.
 
-The window has a hidden title bar so the backdrop runs to the top edge. The navigation panel starts 24 pt
-lower than the main column, so it never sits under the close, minimise and zoom buttons.
+The window has a hidden title bar so the backdrop runs to the top edge. The close, minimise and zoom buttons
+sit inside the navigation panel, centred on the title row and in line with the panel's rows, and the first row
+starts level with the content under the title row.
 
 ## Type
 
