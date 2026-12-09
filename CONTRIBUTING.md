@@ -43,7 +43,7 @@ The build has no warnings; keep it that way.
 
 A release is a GitHub release tagged `v<version>`, with a DMG that has `Outpost.app` at its root.
 `MARKETING_VERSION` in `project.yml` must be the same `<version>`: the updater compares the two, and it refuses
-a download whose version differs from its tag. Betas are versions such as `0.1.0-beta.2`.
+a download whose version differs from its tag. Betas are versions such as `1.0.0-beta.2`.
 
 ## Commits
 

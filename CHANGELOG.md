@@ -10,7 +10,7 @@
 
 ### Changed
 
-- The app's version is the release's full version, such as `0.1.0-beta.2`, in place of `0.1.0`.
+- The version is `1.0.0-beta.1`, and the app reports it in full, beta included, in place of `0.1.0`.
 
 - The window's close, minimise and zoom buttons sit inside the navigation panel, and its rows line up with the
   content beside them.
