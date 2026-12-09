@@ -32,6 +32,7 @@ It runs on macOS 14.4 or later, on Apple silicon or Intel. tmux is needed to sta
 - [tmux](https://github.com/tmux/tmux), which runs the processes Outpost starts
 - [Colima](https://github.com/abiosoft/colima) and the `docker` CLI, for the Docker features
 - `cloudflared`, only if you want tunnels listed
+- [Homebrew](https://brew.sh), for the Services section; Health's fixes are `brew install` commands
 
 Outpost looks for these tools in `/opt/homebrew/bin` and `/usr/local/bin` first, then in its own `PATH`.
 
