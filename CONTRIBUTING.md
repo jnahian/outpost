@@ -41,9 +41,21 @@ The build has no warnings; keep it that way.
 
 ## Releases
 
-A release is a GitHub release tagged `v<version>`, with a DMG that has `Outpost.app` at its root.
-`MARKETING_VERSION` in `project.yml` must be the same `<version>`: the updater compares the two, and it refuses
-a download whose version differs from its tag. Betas are versions such as `1.0.0-beta.2`.
+With the changes under Unreleased in `CHANGELOG.md`, committed and pushed, run:
+
+```sh
+scripts/release.sh 1.0.0-beta.2
+```
+
+It sets `MARKETING_VERSION` and the build number, dates the changelog, runs the tests, and builds a universal
+DMG. Then it commits "Release <version>", tags `v<version>`, pushes both, and publishes the GitHub release with
+the changelog section and install steps as its notes. A version with a `-` is a prerelease. It refuses to start
+off `main`, with uncommitted changes, with `main` not pushed, or with nothing under Unreleased. If it stops
+before the commit, `git checkout .` undoes its edits.
+
+Every Outpost with "Update automatically" on installs the new release within 6 hours, prereleases included.
+The updater refuses a DMG whose app version differs from its tag, which is why the script sets both from the
+one argument.
 
 ## Commits
 

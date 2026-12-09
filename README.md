@@ -9,6 +9,16 @@ click. It is a personal tool for one Mac: no accounts, no network service, no sa
 - **Docker**: the Colima VM and its containers, with start, stop and restart.
 - **Menu bar**: a popover with the running projects, the top consumers, and Start and Stop all.
 
+## Install
+
+Download the DMG of the newest release from [Releases](https://github.com/jnahian/outpost/releases), open it
+and drag Outpost to Applications. Outpost is not notarized, so macOS blocks the first launch: open System
+Settings, Privacy & Security, and choose "Open Anyway", or run
+`xattr -dr com.apple.quarantine /Applications/Outpost.app`. From then on Outpost updates itself.
+
+It runs on macOS 14.4 or later, on Apple silicon or Intel. tmux is needed to start projects; Colima and the
+`docker` CLI for the Docker features.
+
 ## Requirements
 
 - macOS 14.4 or later, Xcode 16 or later
@@ -155,6 +165,7 @@ A key without a modifier, such as `space`, types into a text field while one has
 | `Outpost/Views` | The window, the popover, Settings, and `Theme.swift`. |
 | `OutpostTests` | Unit tests. |
 | `project.yml` | The XcodeGen definition of `Outpost.xcodeproj`. |
+| `scripts/release.sh` | Cuts a release. See `CONTRIBUTING.md`. |
 | `DESIGN.md` | The visual guideline. Read it before changing a view. |
 
 ## License
