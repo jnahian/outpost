@@ -42,3 +42,20 @@ import Testing
     #expect(config.projects?["blog"]?.processes?["node"]?.cmd == "node server.js")
     #expect(try ConfigStore.parse(ConfigStore.adding(process: "a", cmd: "b", cwd: nil, to: "p", at: "/p", in: "")).projects?["p"]?.path == "/p")
 }
+
+@Test func readsFramedAndPlainDockerLogs() {
+    let framed: [UInt8] = [1, 0, 0, 0, 0, 0, 0, 3] + Array("ok\n".utf8) + [2, 0, 0, 0, 0, 0, 0, 4] + Array("err\n".utf8)
+    #expect(DockerClient.logText(framed) == "ok\nerr\n")
+    #expect(DockerClient.logText(Array("from a tty\n".utf8)) == "from a tty\n")
+    #expect(DockerClient.logText([]) == "")
+}
+
+@Test func capsALogAtItsLastFiveMegabytes() throws {
+    let window = Supervisor.Window(session: "outpost-test", sessionID: "$0", name: "big", id: "@0", panePID: 0)
+    let log = Supervisor.logURL(project: window.session, process: window.name)
+    try FileManager.default.createDirectory(at: log.deletingLastPathComponent(), withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: log.deletingLastPathComponent()) }
+    try (Data(repeating: 65, count: 6 << 20) + Data(repeating: 66, count: 5 << 20)).write(to: log)
+    Supervisor().trimLogs(of: [window])
+    #expect(try Data(contentsOf: log) == Data(repeating: 66, count: 5 << 20))
+}

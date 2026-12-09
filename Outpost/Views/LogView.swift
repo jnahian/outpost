@@ -1,32 +1,38 @@
 import AppKit
 import SwiftUI
 
-/// The live log of one supervised process, read from the file tmux pipes its output to.
+/// A live log: a supervised process's, read from the file tmux pipes its output to, or a container's, from Docker.
 struct LogView: View {
-    let project: String
-    let process: String
+    enum Source: Equatable {
+        case file(URL)
+        case container(String)
+    }
+
+    @Environment(AppStore.self) private var store
+    let name: String
+    let command: String   // what gives the same output in a terminal
+    let source: Source
 
     @State private var text = ""
-    @State private var offset: UInt64 = 0
+    @State private var offset: UInt64 = 0      // how much of the file has been read
+    @State private var since = 0               // a container's log is asked for from this time on
     @State private var paused = false
     @State private var search = ""
     @State private var copied = false
 
-    private var attach: String { "tmux -L outpost attach -t \(project)" }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
-                Text("Log: \(process)").sectionLabel()
+                Text("Log: \(name)").sectionLabel()
                 Spacer()
-                Text(attach).font(Theme.mono).foregroundStyle(Theme.secondary).lineLimit(1).textSelection(.enabled)
+                Text(command).font(Theme.mono).foregroundStyle(Theme.secondary).lineLimit(1).textSelection(.enabled)
                 Button(copied ? "Copied" : "Copy") {
                     NSPasteboard.general.clearContents()
-                    NSPasteboard.general.setString(attach, forType: .string)
+                    NSPasteboard.general.setString(command, forType: .string)
                     copied = true
                 }
                 .buttonStyle(CapButtonStyle(compact: true))
-                .accessibilityLabel("Copy the tmux attach command")
+                .accessibilityLabel("Copy the command")
             }
             HStack(spacing: 8) {
                 TextField("Search the log", text: $search)
@@ -36,7 +42,7 @@ struct LogView: View {
                     .background(Color.white.opacity(0.1), in: Capsule())
                     .overlay(Capsule().strokeBorder(Color.white.opacity(0.2)))
                 Button(paused ? "Resume" : "Pause") { paused.toggle() }
-                Button("Clear") { text = "" }
+                Button("Clear") { (text, since) = ("", Int(Date.now.timeIntervalSince1970)) }
             }
             .buttonStyle(CapButtonStyle(compact: true))
 
@@ -51,11 +57,18 @@ struct LogView: View {
             .defaultScrollAnchor(.bottom)
             .background(Theme.logGround, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
-        .task(id: project + "/" + process) {
-            (text, offset) = ("", 0)
+        .task(id: source) {
+            (text, offset, since) = ("", 0, 0)
             while !Task.isCancelled {
-                if !paused { readMore() }
-                try? await Task.sleep(for: .milliseconds(500))
+                switch source {
+                case .file(let url):
+                    if !paused { readMore(of: url) }
+                    try? await Task.sleep(for: .milliseconds(500))
+                case .container(let id):
+                    // Asked for whole each time: the daemon keeps the lines, and 1,000 of them are a small answer.
+                    if !paused, let latest = await store.containerLog(id, since: since) { text = latest.replacingOccurrences(of: "\r\n", with: "\n") }
+                    try? await Task.sleep(for: .seconds(1))
+                }
             }
         }
     }
@@ -66,11 +79,11 @@ struct LogView: View {
         return (search.isEmpty ? Array(lines) : lines.filter { $0.localizedCaseInsensitiveContains(search) }).joined(separator: "\n")
     }
 
-    private func readMore() {
-        guard let file = try? FileHandle(forReadingFrom: Supervisor.logURL(project: project, process: process)) else { return }
+    private func readMore(of url: URL) {
+        guard let file = try? FileHandle(forReadingFrom: url) else { return }
         defer { try? file.close() }
         let size = (try? file.seekToEnd()) ?? 0
-        if size < offset { (text, offset) = ("", 0) }   // truncated by a new start
+        if size < offset { (text, offset) = ("", 0) }   // truncated by a new start or by the 10 MB cap
         guard size > offset, (try? file.seek(toOffset: offset)) != nil, let data = try? file.readToEnd() else { return }
         offset = size
         text = String((text + String(decoding: data, as: UTF8.self).replacingOccurrences(of: "\r\n", with: "\n")).suffix(400_000))

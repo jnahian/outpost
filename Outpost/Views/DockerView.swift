@@ -49,6 +49,8 @@ struct ContainerRows: View {
     @Environment(AppStore.self) private var store
     let containers: [Container]
     var wide = false
+    var compact = false                  // beside an open log: no state column
+    var logOf: Binding<String?>?         // set in the project console, where a name opens the container's log
 
     var body: some View {
         VStack(spacing: 0) {
@@ -62,7 +64,13 @@ struct ContainerRows: View {
                 columns(
                     name: HStack(spacing: 8) {
                         StatusDot(color: container.isRunning ? Theme.green : Theme.grey)
-                        Text(container.service ?? container.name).fontWeight(.bold).help(container.name)
+                        if let logOf {
+                            Button(container.service ?? container.name) { logOf.wrappedValue = logOf.wrappedValue == container.id ? nil : container.id }
+                                .buttonStyle(.plain).fontWeight(.bold).help(container.name)
+                                .accessibilityLabel("Show the log of \(container.name)")
+                        } else {
+                            Text(container.service ?? container.name).fontWeight(.bold).help(container.name)
+                        }
                     },
                     image: container.image,
                     project: store.projects.first { $0.containers.contains { $0.id == container.id } }?.name ?? "Other",
@@ -81,6 +89,7 @@ struct ContainerRows: View {
                     .buttonStyle(CapButtonStyle(compact: true))
                 )
                 .frame(minHeight: wide ? 38 : 30)
+                .background(Color.white.opacity(logOf?.wrappedValue == container.id ? 0.1 : 0), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                 .rowDivider()
             }
         }
@@ -95,10 +104,10 @@ struct ContainerRows: View {
                 Text(image).font(Theme.mono).foregroundStyle(Theme.secondary).frame(maxWidth: .infinity, alignment: .leading)
                 Text(project).frame(maxWidth: .infinity, alignment: .leading)
             }
-            Text(ports).frame(width: 110, alignment: .leading)
+            Text(ports).frame(width: compact ? 60 : 110, alignment: .leading)
             Text(ram).frame(width: 76, alignment: .leading)
             Text(cpu).foregroundStyle(Theme.secondary).frame(width: 56, alignment: .leading)
-            state.frame(width: 150, alignment: .leading)
+            if !compact { state.frame(width: 150, alignment: .leading) }
             actions.frame(width: 130, alignment: .trailing)
         }
         .lineLimit(1)

@@ -69,6 +69,8 @@ final class AppStore {
         while !Task.isCancelled {
             processes = await scanner.scan()
             windows = await supervisor.windows()
+            let (supervisor, supervised) = (supervisor, windows)
+            await Task.detached { supervisor.trimLogs(of: supervised) }.value
             await remap()
             try? await Task.sleep(for: .seconds(windowVisible ? 2 : 5))
         }
@@ -180,6 +182,24 @@ final class AppStore {
     func stop(_ process: DevProcess) {
         guard let window = process.window else { return }
         Task { await supervisor.stop(window) }
+    }
+
+    /// Stops a supervised process and starts it again from its entry in projects.yml.
+    func restart(_ process: DevProcess, in project: Project) {
+        guard let window = process.window, let spec = project.config?.processes?[window.name] else { return }
+        Task {
+            await supervisor.stop(window)
+            do {
+                try await supervisor.start(window.name, command: spec.cmd, in: spec.cwd.map { URL(fileURLWithPath: $0, relativeTo: project.id) } ?? project.id,
+                                           environment: project.config?.env ?? [:], project: project.name)
+            } catch {
+                startError = "\(project.name): \(error.localizedDescription)"
+            }
+        }
+    }
+
+    func containerLog(_ id: String, since: Int) async -> String? {
+        try? await docker.logs(id, since: since)
     }
 
     func stopAll(_ project: Project) {

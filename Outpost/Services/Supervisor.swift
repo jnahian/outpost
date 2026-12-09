@@ -43,6 +43,19 @@ struct Supervisor: Sendable {
         try await tmux(["pipe-pane", "-t", window, "-o", "cat >> '\(log.path.replacingOccurrences(of: "'", with: "'\\''"))'"])
     }
 
+    /// Keeps each log under 10 MB by dropping all but its last 5 MB. tmux appends, so it carries on after the cut.
+    func trimLogs(of windows: [Window]) {
+        for window in windows {
+            let log = Self.logURL(project: window.session, process: window.name)
+            guard let size = (try? FileManager.default.attributesOfItem(atPath: log.path))?[.size] as? UInt64, size > 10 << 20,
+                  let file = try? FileHandle(forUpdating: log) else { continue }
+            defer { try? file.close() }
+            guard (try? file.seek(toOffset: size - 5 << 20)) != nil, let tail = try? file.readToEnd() else { continue }
+            try? file.truncate(atOffset: 0)
+            try? file.write(contentsOf: tail)
+        }
+    }
+
     /// Ctrl-C, then the window is killed if the process is still there 5 seconds later.
     func stop(_ window: Window) async {
         _ = try? await tmux(["send-keys", "-t", window.id, "C-c"])

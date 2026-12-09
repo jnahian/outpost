@@ -104,7 +104,9 @@ One window, two columns: a 190 pt glass navigation panel and the main column.
   - Clicking a supervised process's name opens its log on the right half of the console and tints its row
     white 10%. The log pane is `logGround`, radius 12, monospace 12 pt at 1.6 line height, under a "Log: name"
     label with the `tmux attach` command and a Copy pill opposite, then search, Pause and Clear. While it is
-    open, process rows drop PID and uptime.
+    open, process rows drop PID and uptime, and container rows drop the state. A container's name opens its
+    log the same way, with `docker logs -f name` as the command. A supervised process that is in
+    `projects.yml` has a normal Restart pill before Stop.
   - Tunnels are a group of their own: `https://host` in `code`, "forwards to localhost:port" below, and a
     Copy URL pill that reads "Copied" after a click. The hostname also follows the ports on the tile.
   - A problem (`projects.yml` does not parse, a start failed) is a glass banner under the title row, monospaced,

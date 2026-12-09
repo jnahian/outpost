@@ -5,7 +5,8 @@ import SwiftUI
 struct ProjectDetail: View {
     @Environment(AppStore.self) private var store
     let project: Project?
-    @State private var logProcess: String?   // the supervised process whose log is open
+    @State private var logProcess: String?     // the supervised process whose log is open
+    @State private var logContainer: String?   // or the container, by id
     @State private var copiedTunnel: Tunnel?
 
     var body: some View {
@@ -51,7 +52,7 @@ struct ProjectDetail: View {
                             if !project.containers.isEmpty {
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text("Docker services").sectionLabel()
-                                    ContainerRows(containers: project.containers)
+                                    ContainerRows(containers: project.containers, compact: logOpen, logOf: $logContainer)
                                 }
                             }
                             if !project.tunnels.isEmpty {
@@ -63,11 +64,16 @@ struct ProjectDetail: View {
                         }
                     }
                     if let name = logProcess, project.processes.contains(where: { $0.window?.name == name }) {
-                        LogView(project: project.name, process: name)
+                        LogView(name: name, command: "tmux -L outpost attach -t \(project.name)",
+                                source: .file(Supervisor.logURL(project: project.name, process: name)))
+                    } else if let container = project.containers.first(where: { $0.id == logContainer }) {
+                        LogView(name: container.service ?? container.name, command: "docker logs -f \(container.name)", source: .container(container.id))
                     }
                     }
                 }
                 .padding(16)
+                .onChange(of: logProcess) { _, opened in if opened != nil { logContainer = nil } }
+                .onChange(of: logContainer) { _, opened in if opened != nil { logProcess = nil } }
             } else {
                 Text("Nothing is running in your code folders.")
                     .foregroundStyle(Theme.secondary)
@@ -76,6 +82,9 @@ struct ProjectDetail: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: project == nil ? .center : .topLeading)
         .solidPanel()
     }
+
+    /// The log takes half the console, so rows keep only what fits beside it.
+    private var logOpen: Bool { logProcess != nil || logContainer != nil }
 
     private func row(_ process: DevProcess) -> some View {
         VStack(alignment: .leading, spacing: 2) {
@@ -92,11 +101,11 @@ struct ProjectDetail: View {
                 .fontWeight(.semibold).foregroundStyle(Theme.link).lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Text(process.ports.isEmpty ? "-" : process.ports.map { ":\($0)" }.joined(separator: " "))
-                    .frame(width: logProcess == nil ? 110 : 60, alignment: .leading)
+                    .frame(width: logOpen ? 60 : 110, alignment: .leading)
                 Text(process.memoryBytes.memoryText).frame(width: 76, alignment: .leading)
                 Group {
                     Text(process.cpuPercent.cpuText).frame(width: 56, alignment: .leading)
-                    if logProcess == nil {   // the log takes half the console, so the row keeps only what fits
+                    if !logOpen {
                         Text("pid \(String(process.id))").frame(width: 80, alignment: .leading)
                         Text(process.startedAt, style: .relative).frame(width: 110, alignment: .leading)
                     }
@@ -112,6 +121,11 @@ struct ProjectDetail: View {
                         .buttonStyle(CapButtonStyle(kind: .danger, compact: true))
                         .accessibilityLabel("Kill \(process.name)")
                 } else {
+                    if let project, project.config?.processes?[process.name] != nil {
+                        Button("Restart") { store.restart(process, in: project) }
+                            .buttonStyle(CapButtonStyle(compact: true))
+                            .accessibilityLabel("Restart \(process.name)")
+                    }
                     Button("Stop") { store.stop(process) }
                         .buttonStyle(CapButtonStyle(kind: .danger, compact: true))
                         .accessibilityLabel("Stop \(process.name)")

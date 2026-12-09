@@ -83,6 +83,25 @@ struct DockerClient: Sendable {
         return (memory, cpu)
     }
 
+    /// The last 1,000 lines a container printed at or after `since` (Unix seconds), stdout and stderr together.
+    func logs(_ id: String, since: Int) async throws -> String {
+        let body = try await send("/containers/\(id)/logs?stdout=1&stderr=1&tail=1000&since=\(since)").body.collect(upTo: 16 << 20)
+        return Self.logText(Array(body.readableBytesView))
+    }
+
+    /// Without a TTY the daemon sends frames: stream (1 byte), three zero bytes, payload length (4 bytes), payload.
+    /// With a TTY it sends the text as is.
+    static func logText(_ bytes: [UInt8]) -> String {
+        var text = [UInt8]()
+        var index = 0
+        while index + 8 <= bytes.count, bytes[index] <= 2, bytes[index + 1...index + 3].allSatisfy({ $0 == 0 }) {
+            let length = bytes[index + 4..<index + 8].reduce(0) { $0 << 8 | Int($1) }
+            text += bytes[index + 8..<min(index + 8 + length, bytes.count)]
+            index += 8 + length
+        }
+        return String(decoding: index >= bytes.count ? text : bytes, as: UTF8.self)
+    }
+
     func perform(_ action: ContainerAction, on id: String) async throws {
         _ = try await send("/containers/\(id)/\(action.rawValue)", post: true)
     }
