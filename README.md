@@ -1,0 +1,157 @@
+# Outpost
+
+A macOS app that shows what every local project is running and starts or stops a project's stack in one
+click. It is a personal tool for one Mac: no accounts, no network service, no sandbox.
+
+- **Projects**: each git repository with something running, with its processes, RAM, CPU, ports, Docker
+  services and Cloudflare tunnels, and a live log for each started process and each container.
+- **Ports**: every listening port, the process or container behind it, and a Kill or Stop button.
+- **Docker**: the Colima VM and its containers, with start, stop and restart.
+- **Menu bar**: a popover with the running projects, the top consumers, and Start and Stop all.
+
+## Requirements
+
+- macOS 14.4 or later, Xcode 16 or later
+- [XcodeGen](https://github.com/yonaskolb/XcodeGen), to regenerate the Xcode project
+- [tmux](https://github.com/tmux/tmux), which runs the processes Outpost starts
+- [Colima](https://github.com/abiosoft/colima) and the `docker` CLI, for the Docker features
+- `cloudflared`, only if you want tunnels listed
+
+Outpost looks for these tools in `/opt/homebrew/bin` and `/usr/local/bin` first, then in its own `PATH`.
+
+## Build and run
+
+```sh
+xcodegen generate   # only after adding or removing source files, or changing project.yml
+open Outpost.xcodeproj
+```
+
+Run the `Outpost` scheme. From a terminal:
+
+```sh
+xcodebuild build -project Outpost.xcodeproj -scheme Outpost -destination 'platform=macOS' -derivedDataPath build
+open build/Build/Products/Debug/Outpost.app
+```
+
+Tests:
+
+```sh
+xcodebuild test -project Outpost.xcodeproj -scheme Outpost -destination 'platform=macOS' -derivedDataPath build
+```
+
+The tests use Swift Testing, so the XCTest line "Executed 0 tests" is normal. The supervisor test starts a
+tmux server on the socket `outpost-test` and leaves `~/Library/Logs/Outpost/outpost-test` behind.
+
+## How it works
+
+- **Observed projects.** Outpost scans processes every 2 seconds (5 with the window closed). A process belongs
+  to the git repository its working directory is in, if that repository is inside one of your code folders.
+  A container belongs to the repository its Compose project was started from. Nothing has to be configured
+  for a project to show up.
+- **Configured projects.** A project listed in `projects.yml` gets a Start button. Outpost runs each of its
+  processes in tmux, on its own socket, with one session per project and one window per process. They keep
+  running when Outpost quits, and Outpost finds them again at the next launch.
+- **Logs.** Each started process writes to `~/Library/Logs/Outpost/<project>/<process>.log`. A start begins a
+  fresh log. While Outpost runs it keeps each log under the cap in Settings.
+- **A real terminal on a started process:** `tmux -L outpost attach -t <project>`.
+- **Stop all** sends Ctrl-C to the processes Outpost started, SIGTERM then SIGKILL to the rest, and stops the
+  project's containers. A container that another running project names in its config is left alone.
+
+## Configuration
+
+Both files are in `~/.config/outpost/` and are optional. Outpost reloads them when they are saved.
+
+### projects.yml
+
+```yaml
+settings:
+  code_dirs: [~/Projects, ~/work]
+
+projects:
+  shop:
+    path: ~/Projects/shop
+    processes:
+      web: pnpm dev
+      worker: { cmd: pnpm worker, cwd: apps/worker }
+    docker:
+      compose: docker-compose.yml
+      services: [postgres, redis]
+    env:
+      PORT: "3000"
+```
+
+A project:
+
+| Key | Meaning |
+|---|---|
+| `path` | The project's git root. Required. |
+| `processes` | Name to command. Use `{ cmd, cwd }` to run from a subdirectory of the project. |
+| `docker.compose` | A Compose file, relative to `path`. Start runs `docker compose up -d` on it. |
+| `docker.services` | The services to start. Leave out for all of them. |
+| `env` | Environment variables for the project's processes. |
+
+Commands run in your login shell (`$SHELL -lic`), so version managers and `PATH` behave as in a terminal.
+
+Settings, all optional. The Settings window (⌘,) edits the same keys.
+
+| Key | Default | Meaning |
+|---|---|---|
+| `code_dirs` | your home folder | Where repositories count as projects. |
+| `editor` | `code` | The command "Open in editor" runs with the project folder. |
+| `terminal` | `Terminal` | The app "Open in terminal" opens the project folder in. |
+| `colima_profile` | `default` | Read once at launch. |
+| `open_window_at_launch` | `true` | Open the window at launch even if it was closed at the last quit. |
+| `confirm_colima_stop` | `true` | Ask before stopping the VM. |
+| `confirm_stop_all` | `true` | Ask before Stop all. |
+| `stop_all` | `everything` | `supervised` stops only the processes Outpost started, plus the containers. |
+| `log_cap_mb` | `10` | The size a log is cut back at. |
+
+A file that does not parse shows a banner and the last good config stays in use. The Settings window and the
+Adopt button rewrite the file, which drops its comments.
+
+### keybindings.json
+
+"Edit keybindings.json" in Settings creates the file with the defaults. An action left out keeps its
+default, and an action set to `""` has no key.
+
+```json
+{
+  "start": "cmd+b",
+  "stop_all": ""
+}
+```
+
+A key is zero or more of `cmd`, `shift`, `opt` and `ctrl`, then one character or one of `space`, `left`,
+`right`, `up`, `down`, `esc`, `return`, `tab` and `delete`, joined with `+`.
+
+| Action | Default | What it does |
+|---|---|---|
+| `projects`, `ports`, `docker` | `cmd+1`, `cmd+2`, `cmd+3` | Show that section. |
+| `previous_project`, `next_project` | `left`, `right` | Move through the project tiles. |
+| `search_ports` | `cmd+f` | Show Ports and focus the search. |
+| `start` | `cmd+r` | Start the shown project. |
+| `stop_all` | `cmd+.` | Stop all in the shown project. |
+| `open_editor`, `open_terminal` | `cmd+e`, `cmd+t` | Open the shown project's folder. |
+| `open_port` | `cmd+o` | Open the shown project's first port in the browser. |
+| `clear_log` | `cmd+k` | Clear the log pane. |
+| `pause_log` | `space` | Pause or resume the log pane. |
+| `copy_log` | `cmd+shift+c` | Copy the whole log. |
+| `close_log` | `esc` | Close the log pane. |
+
+A key without a modifier, such as `space`, types into a text field while one has focus.
+
+## Source layout
+
+| Path | Contents |
+|---|---|
+| `Outpost/App` | The app entry point and `AppStore`, the one store every view reads. |
+| `Outpost/Models` | Projects, processes, containers, and the two config files' types. |
+| `Outpost/Services` | Process scanning, the tmux supervisor, Docker, Colima, tunnels, `projects.yml`. |
+| `Outpost/Views` | The window, the popover, Settings, and `Theme.swift`. |
+| `OutpostTests` | Unit tests. |
+| `project.yml` | The XcodeGen definition of `Outpost.xcodeproj`. |
+| `DESIGN.md` | The visual guideline. Read it before changing a view. |
+
+## License
+
+Apache License 2.0. See `LICENSE`.
