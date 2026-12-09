@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.0.0-beta.4 - 2026-12-09
+
 ### Added
 
 - Health checks each configured project's Node version: what `.nvmrc`, `.node-version`, `.tool-versions` or
