@@ -161,7 +161,7 @@ final class AppStore {
         Task {
             do {
                 for (name, spec) in (config.processes ?? [:]).sorted(by: { $0.key < $1.key }) where !up.contains(name) {
-                    try await supervisor.start(name, command: spec.cmd, in: spec.cwd.map { project.id.appendingPathComponent($0) } ?? project.id,
+                    try await supervisor.start(name, command: spec.cmd, in: spec.cwd.map { URL(fileURLWithPath: $0, relativeTo: project.id) } ?? project.id,
                                                environment: config.env ?? [:], project: project.name)
                 }
                 if let docker = config.docker {
@@ -196,6 +196,27 @@ final class AppStore {
             container.isRunning && !claims.contains {
                 $0.directory == container.workingDir?.standardizedFileURL.path && ($0.services?.contains(container.service ?? "") ?? true)
             }
+        }
+    }
+
+    /// Whether projects.yml already has this observed process's command.
+    func isAdopted(_ process: DevProcess, in project: Project) -> Bool {
+        project.config?.processes?.values.contains { $0.cmd == process.command } ?? false
+    }
+
+    /// Writes an observed process into projects.yml, so the project can be started from Outpost next time.
+    func adopt(_ process: DevProcess, in project: Project) {
+        let root = project.id.path
+        var cwd = process.cwd?.path
+        if cwd == root { cwd = nil } else if let path = cwd, path.hasPrefix(root + "/") { cwd = String(path.dropFirst(root.count + 1)) }
+        do {
+            let yaml = (try? String(contentsOf: ConfigStore.url, encoding: .utf8)) ?? ""
+            let updated = try ConfigStore.adding(process: process.name, cmd: process.command, cwd: cwd, to: project.name,
+                                                 at: (root as NSString).abbreviatingWithTildeInPath, in: yaml)
+            try FileManager.default.createDirectory(at: ConfigStore.url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try updated.write(to: ConfigStore.url, atomically: true, encoding: .utf8)   // the config loop reloads it
+        } catch {
+            startError = "projects.yml: \(ConfigStore.describe(error))"
         }
     }
 

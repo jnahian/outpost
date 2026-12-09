@@ -59,8 +59,13 @@ enum ProjectMapper {
         var processesByRoot: [URL: [DevProcess]] = [:]
         var supervised: [pid_t: [DevProcess]] = [:]
         var other: [DevProcess] = []
-        for process in processes {
-            if let window = window(of: process) {
+        for var process in processes {
+            let window = window(of: process)
+            if process.name == "cloudflared" {
+                process.tunnels = TunnelFinder.tunnels(command: process.command,
+                                                       log: window.map { Supervisor.logURL(project: $0.session, process: $0.name) })
+            }
+            if let window {
                 supervised[window.panePID, default: []].append(process)
             } else if let root = root(of: process) {
                 processesByRoot[root, default: []].append(process)
@@ -73,6 +78,7 @@ enum ProjectMapper {
                   let root = config[window.session]?.root ?? root(of: folded) else { continue }
             folded.name = window.name
             folded.window = window
+            folded.tunnels = tree.flatMap(\.tunnels)
             folded.ports = tree.flatMap(\.ports).sorted()
             folded.memoryBytes = tree.reduce(0) { $0 + $1.memoryBytes }
             folded.cpuPercent = tree.reduce(0) { $0 + $1.cpuPercent }

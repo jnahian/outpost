@@ -20,6 +20,24 @@ enum ConfigStore {
         return try YAMLDecoder().decode(Config.self, from: yaml)
     }
 
+    /// The file with one more process under a project, which is added when it is new.
+    /// The file is rewritten by Yams, so comments in it are lost.
+    static func adding(process: String, cmd: String, cwd: String?, to project: String, at path: String, in yaml: String) throws -> String {
+        func map(_ node: Node?) -> Node { node?.mapping == nil ? Node([(Node, Node)]()) : node! }
+        var root = map(try Yams.compose(yaml: yaml))
+        var projects = map(root["projects"])
+        var entry = projects[project] ?? Node([(Node("path"), Node(path))])
+        var processes = map(entry["processes"])
+        var name = process
+        var copy = 2
+        while processes[name] != nil { (name, copy) = ("\(process)-\(copy)", copy + 1) }
+        processes[name] = cwd.map { Node([(Node("cmd"), Node(cmd)), (Node("cwd"), Node($0))], .implicit, .flow) } ?? Node(cmd)
+        entry["processes"] = processes
+        projects[project] = entry
+        root["projects"] = projects
+        return try Yams.serialize(node: root)
+    }
+
     /// One line for the banner. Yams puts the line number in its syntax errors.
     static func describe(_ error: Error) -> String {
         if case DecodingError.keyNotFound(let key, let context) = error {

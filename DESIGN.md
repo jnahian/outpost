@@ -100,6 +100,13 @@ One window, two columns: a 190 pt glass navigation panel and the main column.
   - A project from `projects.yml` gets a `.primary` Start pill (`StartButton`) while it is stopped or partly
     running, reading "Starting" with an amber dot while it starts. Stopped, its console shows a dashed, centred
     message. A process Outpost runs in tmux has `[supervised]` after its command and Stop in place of Kill.
+  - An observed process has a normal Adopt pill before Kill, until its command is in `projects.yml`.
+  - Clicking a supervised process's name opens its log on the right half of the console and tints its row
+    white 10%. The log pane is `logGround`, radius 12, monospace 12 pt at 1.6 line height, under a "Log: name"
+    label with the `tmux attach` command and a Copy pill opposite, then search, Pause and Clear. While it is
+    open, process rows drop PID and uptime.
+  - Tunnels are a group of their own: `https://host` in `code`, "forwards to localhost:port" below, and a
+    Copy URL pill that reads "Copied" after a click. The hostname also follows the ports on the tile.
   - A problem (`projects.yml` does not parse, a start failed) is a glass banner under the title row, monospaced,
     in `danger`.
 - **Ports** and the **Docker** container list: a solid panel with an uppercase header row, rows 38 pt tall,
@@ -112,7 +119,4 @@ These are in the design and arrive with their milestones. Build them from the ar
 
 | Piece | Milestone | Notes from the design |
 | --- | --- | --- |
-| Adopt | 5 | A normal pill in the console header, beside Open in editor |
-| Log pane | 5 | Right side of the console, `logGround`, radius 12, monospace 12 pt at 1.6 line height. Label "Log: name", with the `tmux attach` command opposite. Clicking a process name selects its log and tints its row white 10% |
-| Tunnel group | 5 | `https://host` in `code`, a Copy URL pill that reads "Copied" after a click, and "forwards to localhost:port" below |
 | Menu bar popover | 6 | Glass, radius 22, 320 pt wide, tinted `rgba(22, 28, 40, 0.78)`. Colima row, two-column project tiles, "Top consumers" list, a full-width `.primary` Open Outpost button. The menu bar item shows the icon and the running count |

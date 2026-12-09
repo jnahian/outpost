@@ -18,6 +18,7 @@ struct Project: Identifiable, Sendable {
         return up.isEmpty || expected.allSatisfy(up.contains) ? .running : .partial
     }
     var ports: [UInt16] { (processes.flatMap(\.ports) + containers.flatMap(\.ports)).sorted() }
+    var tunnels: [Tunnel] { processes.flatMap(\.tunnels) }
     var totalRAM: UInt64 {
         processes.reduce(0) { $0 + $1.memoryBytes } + containers.reduce(0) { $0 + ($1.memoryBytes ?? 0) }
     }

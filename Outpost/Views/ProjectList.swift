@@ -40,6 +40,7 @@ struct ProjectList: View {
                         Button(":\(String(port))") { openURL(URL(string: "http://localhost:\(port)")!) }
                             .buttonStyle(.plain)
                     }
+                    ForEach(project.tunnels.compactMap(\.hostname), id: \.self) { Text($0) }
                 }
                 .font(Theme.mono)
                 .foregroundStyle(Theme.code)

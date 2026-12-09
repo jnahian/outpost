@@ -1,9 +1,12 @@
+import AppKit
 import SwiftUI
 
 /// The project console: one project's processes and Docker services.
 struct ProjectDetail: View {
     @Environment(AppStore.self) private var store
     let project: Project?
+    @State private var logProcess: String?   // the supervised process whose log is open
+    @State private var copiedTunnel: Tunnel?
 
     var body: some View {
         Group {
@@ -34,6 +37,7 @@ struct ProjectDetail: View {
                             .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
                                 .strokeBorder(Color.white.opacity(0.2), style: StrokeStyle(lineWidth: 1, dash: [5, 4])))
                     }
+                    HStack(alignment: .top, spacing: 16) {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 14) {
                             if !project.processes.isEmpty {
@@ -50,7 +54,17 @@ struct ProjectDetail: View {
                                     ContainerRows(containers: project.containers)
                                 }
                             }
+                            if !project.tunnels.isEmpty {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text("Tunnels").sectionLabel()
+                                    ForEach(project.tunnels, id: \.self) { tunnel($0) }
+                                }
+                            }
                         }
+                    }
+                    if let name = logProcess, project.processes.contains(where: { $0.window?.name == name }) {
+                        LogView(project: project.name, process: name)
+                    }
                     }
                 }
                 .padding(16)
@@ -66,17 +80,33 @@ struct ProjectDetail: View {
     private func row(_ process: DevProcess) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 8) {
-                Text(process.name).fontWeight(.semibold).foregroundStyle(Theme.link).lineLimit(1)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                Group {
+                    if let name = process.window?.name {
+                        Button(process.name) { logProcess = logProcess == name ? nil : name }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Show the log of \(process.name)")
+                    } else {
+                        Text(process.name)
+                    }
+                }
+                .fontWeight(.semibold).foregroundStyle(Theme.link).lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 Text(process.ports.isEmpty ? "-" : process.ports.map { ":\($0)" }.joined(separator: " "))
-                    .frame(width: 110, alignment: .leading)
+                    .frame(width: logProcess == nil ? 110 : 60, alignment: .leading)
                 Text(process.memoryBytes.memoryText).frame(width: 76, alignment: .leading)
                 Group {
                     Text(process.cpuPercent.cpuText).frame(width: 56, alignment: .leading)
-                    Text("pid \(String(process.id))").frame(width: 80, alignment: .leading)
-                    Text(process.startedAt, style: .relative).frame(width: 110, alignment: .leading)
+                    if logProcess == nil {   // the log takes half the console, so the row keeps only what fits
+                        Text("pid \(String(process.id))").frame(width: 80, alignment: .leading)
+                        Text(process.startedAt, style: .relative).frame(width: 110, alignment: .leading)
+                    }
                 }
                 .foregroundStyle(Theme.secondary)
+                if process.window == nil, let project, !store.isAdopted(process, in: project) {
+                    Button("Adopt") { store.adopt(process, in: project) }
+                        .buttonStyle(CapButtonStyle(compact: true))
+                        .accessibilityLabel("Add \(process.name) to projects.yml")
+                }
                 if process.window == nil {
                     Button("Kill") { store.kill([process.id]) }
                         .buttonStyle(CapButtonStyle(kind: .danger, compact: true))
@@ -96,6 +126,30 @@ struct ProjectDetail: View {
             .font(Theme.mono)
             .foregroundStyle(Theme.secondary)
         }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 6)
+        .background(Color.white.opacity(process.window != nil && process.window?.name == logProcess ? 0.1 : 0),
+                    in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+    }
+
+    private func tunnel(_ tunnel: Tunnel) -> some View {
+        HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(tunnel.hostname.map { "https://" + $0 } ?? "address not known").font(Theme.mono).foregroundStyle(Theme.code)
+                    .textSelection(.enabled)
+                Text(tunnel.localPort.map { "forwards to localhost:\(String($0))" } ?? "local port not known").foregroundStyle(Theme.secondary)
+            }
+            Spacer()
+            if let hostname = tunnel.hostname {
+                Button(copiedTunnel == tunnel ? "Copied" : "Copy URL") {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString("https://" + hostname, forType: .string)
+                    copiedTunnel = tunnel
+                }
+                .buttonStyle(CapButtonStyle(compact: true))
+            }
+        }
+        .lineLimit(1)
         .padding(.horizontal, 8)
         .padding(.vertical, 6)
     }
