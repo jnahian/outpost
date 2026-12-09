@@ -25,6 +25,9 @@ final class AppStore {
     private(set) var measuring = false         // build folders are being found and measured
     private(set) var pruning: Set<String> = []   // the docker system df lines being pruned
     private(set) var storageError: String?     // docker system df, a prune or a move to the Trash failed
+    private(set) var inventory: DockerInventory?    // nil until the Docker section shows more than containers
+    private(set) var inventoryError: String?   // listing, or removing an image or a volume, failed
+    private(set) var removing: Set<String> = []   // the images and volumes being removed
     private(set) var checks: [Health.Check] = []
     private(set) var updating = false
     private(set) var updateError: String?      // the last update check or install failed
@@ -225,6 +228,40 @@ final class AppStore {
             await refreshStorage()
             if let failure { storageError = failure }   // shown until the next refresh
             pruning.remove(line.type)
+        }
+    }
+
+    func refreshInventory() async {
+        do {
+            inventory = try await docker.inventory()
+            inventoryError = nil
+        } catch is CancellationError {   // the tab changed or the window closed mid-request
+        } catch {
+            inventoryError = error.localizedDescription
+        }
+    }
+
+    /// Removes the tag, and the image with its last tag, as `docker image rm` does.
+    func remove(_ image: DockerInventory.Image) {
+        remove(image.id, ["image", "rm", image.id])
+    }
+
+    func remove(_ volume: DockerInventory.Volume) {
+        let frees = volume.size.map { "\n\nFrees \($0.formatted(.byteCount(style: .file)))." } ?? ""
+        guard alert("Remove volume \(volume.anonymous ? String(volume.name.prefix(12)) : volume.name)?",
+                    "Deletes the data in it, such as a project's database. This cannot be undone.\(frees)",
+                    buttons: ["Remove", "Cancel"]) else { return }
+        remove(volume.name, ["volume", "rm", volume.name])
+    }
+
+    private func remove(_ id: String, _ command: [String]) {
+        guard removing.insert(id).inserted else { return }
+        Task {
+            var failure: String?
+            do { try await Tool.check(["docker"] + command, environment: ["DOCKER_HOST": "unix://" + dockerSocket]) } catch { failure = error.localizedDescription }
+            await refreshInventory()
+            if let failure { inventoryError = failure }   // shown until the next refresh
+            removing.remove(id)
         }
     }
 

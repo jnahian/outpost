@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Added
+
+- Docker's images, volumes, networks and build cache, as tabs in the Docker section, with their sizes, the
+  containers that use each and their project. An image or volume no container uses has Remove; removing a
+  volume asks first.
+
 ### Changed
 
 - A name that opens a log is blue and underlined under the pointer. A process Outpost didn't start has

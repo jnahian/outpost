@@ -1,7 +1,12 @@
 import SwiftUI
 
 struct DockerView: View {
+    enum Tab: String, CaseIterable {
+        case containers = "Containers", images = "Images", volumes = "Volumes", networks = "Networks", buildCache = "Build cache"
+    }
+
     @Environment(AppStore.self) private var store
+    @State private var tab = Tab.containers
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -27,13 +32,40 @@ struct DockerView: View {
             .padding(.vertical, 14)
             .glass()
 
-            ScrollView {
-                ContainerRows(containers: store.containers, wide: true)
+            tabs
+            if tab == .containers {
+                ScrollView {
+                    ContainerRows(containers: store.containers, wide: true)
+                }
+                .padding(.vertical, 6)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                .solidPanel()
+            } else {
+                DockerInventoryView(tab: tab)
             }
-            .padding(.vertical, 6)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .solidPanel()
         }
+        .task(id: tab) {
+            while tab != .containers, !Task.isCancelled {   // every 10 seconds while one of the other lists shows
+                await store.refreshInventory()
+                try? await Task.sleep(for: .seconds(10))
+            }
+        }
+    }
+
+    /// Pills in a track; the selected one is filled like a selected navigation row.
+    private var tabs: some View {
+        HStack(spacing: 2) {
+            ForEach(Tab.allCases, id: \.self) { item in
+                Button { tab = item } label: {
+                    Text(item.rawValue).padding(.horizontal, 12).frame(height: 26).contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .background(Color.white.opacity(tab == item ? 0.16 : 0), in: Capsule())
+            }
+        }
+        .padding(2)
+        .background(Color.white.opacity(0.1), in: Capsule())
+        .overlay(Capsule().strokeBorder(Color.white.opacity(0.2)))
     }
 
     private var summary: String {

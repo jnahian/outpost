@@ -6,7 +6,8 @@ click. It is a personal tool for one Mac: no accounts, no network service, no sa
 - **Projects**: each git repository with something running, with its processes, RAM, CPU, ports, Docker
   services and Cloudflare tunnels, and a live log for each started process and each container.
 - **Ports**: every listening port, the process or container behind it, and a Kill or Stop button.
-- **Docker**: the Colima VM and its containers, with start, stop and restart.
+- **Docker**: the Colima VM and its containers, with start, stop and restart, and Docker's images, volumes,
+  networks and build cache with their sizes and the containers that use them.
 - **Services**: Homebrew's services (`brew services`), such as MySQL or Redis, with their ports, RAM and CPU,
   and start, stop and restart.
 - **Storage**: free disk, Docker's disk use with prune, and the build folders in your repositories
@@ -79,6 +80,9 @@ tmux server on the socket `outpost-test` and leaves `~/Library/Logs/Outpost/outp
   run `brew services start` and `stop`, which also turn the service's start at login on and off. A service
   that runs as root needs `sudo brew services`, so it has no buttons. Stopping the `colima` service asks first,
   like the Colima button.
+- **Docker lists.** Images, Volumes, Networks and Build cache read Docker's `/system/df` and network list every
+  10 seconds while one is shown. Remove runs `docker image rm` or `docker volume rm`. It is off while a
+  container uses the item, a stopped one included, since Docker refuses then. Removing a volume asks first.
 - **Storage.** Docker's lines are `docker system df`, and Prune runs `docker image`, `container`, `volume` or
   `builder prune` after asking. A build folder is a folder git ignores whose name says it holds build output:
   `node_modules`, `vendor`, `.next`, `.nuxt`, `.svelte-kit`, `.turbo`, `.parcel-cache`, `dist`, `build`, `out`,
@@ -178,7 +182,7 @@ A key without a modifier, such as `space`, types into a text field while one has
 | Path | Contents |
 |---|---|
 | `Outpost/App` | The app entry point and `AppStore`, the one store every view reads. |
-| `Outpost/Models` | Projects, processes, containers, and the two config files' types. |
+| `Outpost/Models` | Projects, processes, containers, Docker's images, volumes and networks, and the two config files' types. |
 | `Outpost/Services` | Process scanning, the tmux supervisor, Docker, Colima, Homebrew services, tunnels, `projects.yml`, updates. |
 | `Outpost/Views` | The window, the popover, Settings, and `Theme.swift`. |
 | `OutpostTests` | Unit tests. |

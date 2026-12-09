@@ -117,7 +117,13 @@ One window, two columns: a 190 pt glass navigation panel and the main column.
     in `danger`.
 - **Ports** and the **Docker** container list: a solid panel with an uppercase header row, rows 38 pt tall,
   a white 7% line above each row, 16 pt side padding.
-- **Docker**: a glass Colima card (dot, state, profile and resources, one button) above the container list.
+- **Docker**: a glass Colima card (dot, state, profile and resources, one button), then a tab switch (Containers,
+  Images, Volumes, Networks, Build cache) above a solid panel with the chosen list. The switch is a white 10%
+  capsule track with 2 pt padding holding 26 pt pills; the selected pill is filled white 16%. Images, volumes,
+  networks and build cache share one column layout, networks by name and the rest largest first: the name in bold
+  (an untagged image or anonymous volume: its short ID in monospace and a `secondary` word), project, the
+  containers using it in `secondary` ("(stopped)" after a stopped one), size or driver, a relative date, then a
+  `.danger` Remove pill on images and volumes, disabled while any container uses it.
 - **Services**: Homebrew's services in a solid panel, like the container list: dot and name, ports, RAM, CPU
   (the service's process and those under it), status, then Stop and Restart or Start. A service that runs as
   root has no buttons. Under the panel, a 12 pt `secondary` line says that Start and Stop also change the start

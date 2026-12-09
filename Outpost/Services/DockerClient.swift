@@ -39,6 +39,13 @@ struct DockerClient: Sendable {
         }
     }
 
+    /// Images, volumes, networks and build cache. `/system/df` also measures each volume.
+    func inventory() async throws -> DockerInventory {
+        let df = try await send("/system/df").body.collect(upTo: 1 << 24)
+        let networks = try await send("/networks").body.collect(upTo: 1 << 22)
+        return try DockerInventory.parse(df: Data(df.readableBytesView), networks: Data(networks.readableBytesView))
+    }
+
     /// Calls `onChange` each time any container changes state, until the daemon closes the stream.
     func watch(onChange: @Sendable () async -> Void) async throws {
         let filters = #"{"type":["container"]}"#.addingPercentEncoding(withAllowedCharacters: .alphanumerics)!
