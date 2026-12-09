@@ -2,7 +2,15 @@
 
 ## Unreleased
 
+### Added
+
+- Updates: Outpost installs a newer GitHub release and relaunches, checking every 6 hours. "Check for
+  Updates…" in the Outpost menu and in Settings checks now. Turn it off with "Update automatically" in Settings.
+  Updates from 0.1.0-beta.1 need one manual install, since that version has no updater.
+
 ### Changed
+
+- The app's version is the release's full version, such as `0.1.0-beta.2`, in place of `0.1.0`.
 
 - The window's close, minimise and zoom buttons sit inside the navigation panel, and its rows line up with the
   content beside them.

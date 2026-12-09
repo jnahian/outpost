@@ -39,6 +39,12 @@ The build has no warnings; keep it that way.
 - **Tests** cover parsing, mapping and the supervisor. Add one for new logic of that kind. Views are checked
   by running the app.
 
+## Releases
+
+A release is a GitHub release tagged `v<version>`, with a DMG that has `Outpost.app` at its root.
+`MARKETING_VERSION` in `project.yml` must be the same `<version>`: the updater compares the two, and it refuses
+a download whose version differs from its tag. Betas are versions such as `0.1.0-beta.2`.
+
 ## Commits
 
 One commit per piece of work, with a subject in the imperative ("Add the settings window") and a body when

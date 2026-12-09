@@ -54,6 +54,10 @@ tmux server on the socket `outpost-test` and leaves `~/Library/Logs/Outpost/outp
 - **Logs.** Each started process writes to `~/Library/Logs/Outpost/<project>/<process>.log`. A start begins a
   fresh log. While Outpost runs it keeps each log under the cap in Settings.
 - **A real terminal on a started process:** `tmux -L outpost attach -t <project>`.
+- **Updates.** With `auto_update` on, every 6 hours Outpost reads the releases of `jnahian/outpost` on GitHub, betas included. When
+  one is newer than itself, it downloads the DMG, replaces the app and relaunches. Started projects keep running
+  in tmux. "Check for Updates…" in the Outpost menu and in Settings checks now and asks first. A copy outside
+  an Applications folder, such as a build from Xcode, never replaces itself.
 - **Stop all** sends Ctrl-C to the processes Outpost started, SIGTERM then SIGKILL to the rest, and stops the
   project's containers. A container that another running project names in its config is left alone.
 
@@ -105,6 +109,7 @@ Settings, all optional. The Settings window (⌘,) edits the same keys.
 | `confirm_stop_all` | `true` | Ask before Stop all. |
 | `stop_all` | `everything` | `supervised` stops only the processes Outpost started, plus the containers. |
 | `log_cap_mb` | `10` | The size a log is cut back at. |
+| `auto_update` | `true` | Check for a newer release every 6 hours, install it and relaunch. |
 
 A file that does not parse shows a banner and the last good config stays in use. The Settings window and the
 Adopt button rewrite the file, which drops its comments.

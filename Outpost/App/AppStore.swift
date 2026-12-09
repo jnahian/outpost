@@ -17,6 +17,8 @@ final class AppStore {
     private(set) var keysError: String?        // keybindings.json does not parse; the last good keys stay in use
     private(set) var startError: String?       // what tmux or docker printed when the last start failed
     private(set) var starting: Set<Project.ID> = []
+    private(set) var updating = false
+    private(set) var updateError: String?      // the last update check or install failed
     var windowVisible = false                  // the scan slows down while only the menu bar shows
 
     private var processes: [DevProcess] = []
@@ -50,7 +52,50 @@ final class AppStore {
         async let measuring: Void = statsLoop()
         async let polling: Void = colimaLoop()
         async let reloading: Void = configLoop()
-        _ = await (scanning, watching, measuring, polling, reloading)
+        async let updating: Void = updateLoop()
+        _ = await (scanning, watching, measuring, polling, reloading, updating)
+    }
+
+    private func updateLoop() async {
+        try? await Task.sleep(for: .seconds(60))   // at login the network may not be up yet
+        while !Task.isCancelled {
+            if config.settings?.autoUpdate ?? true { checkForUpdates(asking: false) }
+            try? await Task.sleep(for: .seconds(6 * 3600))
+        }
+    }
+
+    /// Looks for a newer release, installs it and relaunches. Asking, it reports what it found and asks before installing.
+    func checkForUpdates(asking: Bool = true) {
+        guard !updating else { return }
+        updating = true
+        Task {
+            defer { updating = false }
+            do {
+                guard let release = try await Updater.newest(), Updater.isNewer(release.version, than: Updater.currentVersion) else {
+                    updateError = nil
+                    if asking { _ = alert("Outpost is up to date", "Version \(Updater.currentVersion) is the newest release.", buttons: ["OK"]) }
+                    return
+                }
+                if asking, !alert("Outpost \(release.version) is available", "You have \(Updater.currentVersion). Started projects keep running while Outpost relaunches.",
+                                  buttons: ["Install and Relaunch", "Later"]) { return }
+                try await Updater.install(release, over: Bundle.main.bundleURL)
+                try Updater.relaunch(Bundle.main.bundleURL, inBackground: !asking)
+                NSApp.terminate(nil)
+            } catch {
+                updateError = error.localizedDescription
+                if asking { _ = alert("Outpost could not update", error.localizedDescription, buttons: ["OK"]) }
+            }
+        }
+    }
+
+    /// True when the first button is chosen.
+    private func alert(_ title: String, _ text: String, buttons: [String]) -> Bool {
+        let alert = NSAlert()
+        alert.messageText = title
+        alert.informativeText = text
+        for button in buttons { alert.addButton(withTitle: button) }
+        NSApp.activate(ignoringOtherApps: true)
+        return alert.runModal() == .alertFirstButtonReturn
     }
 
     /// Reloads projects.yml when it is saved.

@@ -22,6 +22,12 @@ struct OutpostApp: App {
         }
         .windowStyle(.hiddenTitleBar)   // the backdrop runs under the title bar
         .defaultSize(width: 1280, height: 800)
+        .commands {
+            CommandGroup(after: .appInfo) {
+                Button("Check for Updates…") { store.checkForUpdates() }
+                    .disabled(store.updating)
+            }
+        }
 
         Settings {
             SettingsView().environment(store)

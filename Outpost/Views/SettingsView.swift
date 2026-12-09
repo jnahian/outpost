@@ -103,6 +103,21 @@ struct SettingsView: View {
             }
 
             Section {
+                Toggle("Update automatically", isOn: Binding { settings.autoUpdate ?? true } set: { store.set("auto_update", to: $0) })
+                LabeledContent("Version \(Updater.currentVersion)") {
+                    Button(store.updating ? "Checking…" : "Check for Updates") { store.checkForUpdates() }
+                        .disabled(store.updating)
+                }
+                if let error = store.updateError {
+                    Text(error).foregroundStyle(.red)
+                }
+            } header: {
+                Text("Updates")
+            } footer: {
+                Text("Every 6 hours Outpost looks for a newer release on GitHub, installs it and relaunches. Started projects keep running.")
+            }
+
+            Section {
                 ForEach(KeyAction.allCases, id: \.self) { action in
                     LabeledContent(action.title) { Text(store.keys.label(action)).monospaced() }
                 }

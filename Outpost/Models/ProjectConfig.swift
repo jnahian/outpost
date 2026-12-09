@@ -12,11 +12,13 @@ struct Config: Decodable, Sendable {
         var confirmStopAll: Bool?      // default true
         var stopAll: String?           // supervised spares what Outpost did not start; default everything
         var logCapMB: Int?             // default 10
+        var autoUpdate: Bool?          // default true
 
         enum CodingKeys: String, CodingKey {
             case codeDirs = "code_dirs", editor, terminal, colimaProfile = "colima_profile"
             case openWindowAtLaunch = "open_window_at_launch", confirmColimaStop = "confirm_colima_stop"
             case confirmStopAll = "confirm_stop_all", stopAll = "stop_all", logCapMB = "log_cap_mb"
+            case autoUpdate = "auto_update"
         }
     }
 

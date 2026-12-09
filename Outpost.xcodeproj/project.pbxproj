@@ -29,10 +29,12 @@
 		AF664D4B923A6D7B3463F419 /* ConfigStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD18F3BF0E5B6ACA6143FF9B /* ConfigStoreTests.swift */; };
 		B6141581139C292B43B0766A /* TunnelFinder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 403859873AF902D4CE8AB06D /* TunnelFinder.swift */; };
 		C13A44B1D9520DB31EA865A5 /* LogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF4E043E9A4596BB073FB0B8 /* LogView.swift */; };
+		C17EA96EE8B9048782AABFC5 /* Updater.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43734B2287F6FD24A17DA211 /* Updater.swift */; };
 		C1DD35585D1D604634B5B4F5 /* Tool.swift in Sources */ = {isa = PBXBuildFile; fileRef = 418F0BBCE4BACC8A240CC7ED /* Tool.swift */; };
 		C5DD07E3C11FD7DC9C1F65B0 /* DockerClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9651E2282DAD7D1FDB8B731C /* DockerClient.swift */; };
 		D5A31D6F93859F0E5F807A28 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E4C36018E252550BD9E8845 /* SettingsView.swift */; };
 		D6583BBA370C69FCF18FCA16 /* ProjectList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DEBA5498D75EF7B8162C12F /* ProjectList.swift */; };
+		D6F63A839D79DBA50BF96CE1 /* UpdaterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A831FC6426A404E894242FE /* UpdaterTests.swift */; };
 		DCEA654EC735CF4C933AD26E /* Supervisor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03D1C3F71D2C9F0962288B5B /* Supervisor.swift */; };
 		E837234D8944B0DB32735184 /* PortsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3F8C048120A96410A3F2265 /* PortsView.swift */; };
 		F44062814B5F1A0E3BCF5AE5 /* Keybindings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2466516717D89BCDF57A1860 /* Keybindings.swift */; };
@@ -60,6 +62,7 @@
 		3CF1C73C1BFFEC5AC945A991 /* Container.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Container.swift; sourceTree = "<group>"; };
 		403859873AF902D4CE8AB06D /* TunnelFinder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TunnelFinder.swift; sourceTree = "<group>"; };
 		418F0BBCE4BACC8A240CC7ED /* Tool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tool.swift; sourceTree = "<group>"; };
+		43734B2287F6FD24A17DA211 /* Updater.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Updater.swift; sourceTree = "<group>"; };
 		4D470E234252011781F1EC9C /* MenuBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarView.swift; sourceTree = "<group>"; };
 		53F669E4E07BD96F401B4518 /* ColimaService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColimaService.swift; sourceTree = "<group>"; };
 		5754A1437DE6005D5AFA35A0 /* OutpostTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = OutpostTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -71,6 +74,7 @@
 		8ED80134AC3C342A14819BD8 /* AppStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStore.swift; sourceTree = "<group>"; };
 		916AB2DDFEBE908DED9F644E /* OutpostApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OutpostApp.swift; sourceTree = "<group>"; };
 		9651E2282DAD7D1FDB8B731C /* DockerClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DockerClient.swift; sourceTree = "<group>"; };
+		9A831FC6426A404E894242FE /* UpdaterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdaterTests.swift; sourceTree = "<group>"; };
 		B38F7F768BB62C3960EF4AAB /* LogsAdoptTunnelsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogsAdoptTunnelsTests.swift; sourceTree = "<group>"; };
 		B5914ABF2BA930290E65C9DA /* MainWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainWindow.swift; sourceTree = "<group>"; };
 		C551D40FD1B44B7B6594DBE1 /* ProjectMapperTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectMapperTests.swift; sourceTree = "<group>"; };
@@ -120,6 +124,7 @@
 				B38F7F768BB62C3960EF4AAB /* LogsAdoptTunnelsTests.swift */,
 				10B14DDBF367A77ECAE42B0C /* ProcessScannerTests.swift */,
 				C551D40FD1B44B7B6594DBE1 /* ProjectMapperTests.swift */,
+				9A831FC6426A404E894242FE /* UpdaterTests.swift */,
 			);
 			path = OutpostTests;
 			sourceTree = "<group>";
@@ -174,6 +179,7 @@
 				03D1C3F71D2C9F0962288B5B /* Supervisor.swift */,
 				418F0BBCE4BACC8A240CC7ED /* Tool.swift */,
 				403859873AF902D4CE8AB06D /* TunnelFinder.swift */,
+				43734B2287F6FD24A17DA211 /* Updater.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -287,6 +293,7 @@
 				3EFCDDE09A284DC6B1A4D5D9 /* LogsAdoptTunnelsTests.swift in Sources */,
 				4F3343B509FB09C4833A2E74 /* ProcessScannerTests.swift in Sources */,
 				85BC18D3A94DBEA98B32ED20 /* ProjectMapperTests.swift in Sources */,
+				D6F63A839D79DBA50BF96CE1 /* UpdaterTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -318,6 +325,7 @@
 				A1F6889F60F1349FC259BA01 /* Theme.swift in Sources */,
 				C1DD35585D1D604634B5B4F5 /* Tool.swift in Sources */,
 				B6141581139C292B43B0766A /* TunnelFinder.swift in Sources */,
+				C17EA96EE8B9048782AABFC5 /* Updater.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -381,7 +389,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.4;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = "0.1.0-beta.1";
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -509,7 +517,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.4;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = "0.1.0-beta.1";
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
