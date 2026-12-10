@@ -136,21 +136,21 @@ struct ProjectDetail: View {
                 }
                 .foregroundStyle(Theme.secondary)
                 if process.window == nil, let project, !store.isAdopted(process, in: project) {
-                    Button("Adopt", systemImage: "plus.circle") { store.adopt(process, in: project) }.help("Adopt")
+                    Button("Adopt") { store.adopt(process, in: project) }
                         .buttonStyle(CapButtonStyle(compact: true))
                         .accessibilityLabel("Add \(process.name) to projects.yml")
                 }
                 if process.window == nil {
-                    Button("Kill", systemImage: "xmark.octagon") { store.kill([process.id]) }.help("Kill")
+                    Button("Kill") { store.kill([process.id]) }
                         .buttonStyle(CapButtonStyle(kind: .danger, compact: true))
                         .accessibilityLabel("Kill \(process.name)")
                 } else {
                     if let project, project.config?.processes?[process.name] != nil {
-                        Button("Restart", systemImage: "arrow.clockwise") { store.restart(process, in: project) }.help("Restart")
+                        Button("Restart") { store.restart(process, in: project) }
                             .buttonStyle(CapButtonStyle(compact: true))
                             .accessibilityLabel("Restart \(process.name)")
                     }
-                    Button("Stop", systemImage: "stop.fill") { store.stop(process) }.help("Stop")
+                    Button("Stop") { store.stop(process) }
                         .buttonStyle(CapButtonStyle(kind: .danger, compact: true))
                         .accessibilityLabel("Stop \(process.name)")
                 }

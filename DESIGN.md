@@ -16,7 +16,8 @@ https://claude.ai/artifact/SyCWwdnFmLxPJ1BhZ9Jn3N#artboard-Glass. Every token be
 - **Numbers and identifiers are monospaced** (ports, paths, commands, images), and digits elsewhere are tabular.
 - **No emoji. Pills are icons, named by a tooltip.** A pill button shows only its SF Symbol
   (`Button(title, systemImage:)`) and its title as a tooltip, with the key after it when it has one ("Open in
-  editor (⌘E)"). Stop all on a project tile is the one pill that keeps its title. Navigation and Settings rows,
+  editor (⌘E)"). Stop all on a project tile keeps its title, and the pills on a process row in the console (Adopt, Kill,
+  Restart, Stop) are text only. Navigation and Settings rows,
   and the system buttons in Settings, show icon and title.
 
 ## Colour

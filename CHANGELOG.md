@@ -14,7 +14,8 @@
 
 - The Settings row at the bottom of the navigation has a gear icon and sits below the Colima button.
 - Navigation rows and Settings pages have an icon before their name. Pill buttons show only an icon, with their
-  name and key as a tooltip; Stop all on a project tile keeps its name.
+  name and key as a tooltip; Stop all on a project tile keeps its name, and
+  the buttons on a process row in the console are text only.
 - The project tiles sit in one row that scrolls sideways, so the console keeps its height however many projects
   there are.
 
