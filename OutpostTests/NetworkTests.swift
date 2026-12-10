@@ -141,3 +141,14 @@ private let server: [UInt8] = [93, 184, 216, 34]
     await check()
     for suffix in ["", "-wal", "-shm"] { try? FileManager.default.removeItem(atPath: path.path + suffix) }
 }
+
+@Test func takesTheEffectiveProcessOfAKernelPacket() {
+    var tracker = ConnectionTracker()
+    let packet = Packets.Captured(time: .now, linkType: 0, data: tcp(from: server, 443, to: mac, 50000, flags: 0x02, sequence: 1),
+                                  process: (0, "kernel_task"), effective: (70644, "curl"))
+    tracker.add(packet, local: ["192.168.1.20"])
+    let connection = tracker.connections.values.first
+    #expect(connection?.process == "curl")
+    #expect(connection?.via == nil)
+    #expect(connection?.outbound == false)
+}

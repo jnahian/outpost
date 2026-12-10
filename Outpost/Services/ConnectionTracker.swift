@@ -57,15 +57,12 @@ struct ConnectionTracker {
                                     remotePort: fromHere ? segment.destinationPort : segment.sourcePort)
         }
 
-        if connection.pid == nil, let process = packet.process, process.pid > 0 {
-            if let effective = packet.effective, effective.pid > 0, effective.pid != process.pid {
-                connection.pid = effective.pid
-                connection.process = effective.name
-                connection.via = process.name
-            } else {
-                connection.pid = process.pid
-                connection.process = process.name
-            }
+        // An inbound packet is often the kernel's (pid 0) with the socket's owner as the effective process.
+        let sender = packet.process.flatMap { $0.pid > 0 ? $0 : nil }
+        if connection.pid == nil, let owner = packet.effective.flatMap({ $0.pid > 0 ? $0 : nil }) ?? sender {
+            connection.pid = owner.pid
+            connection.process = owner.name
+            connection.via = sender.flatMap { $0.pid != owner.pid ? $0.name : nil }
             connection.changed = true
         }
         if let hello, connection.host != hello {
