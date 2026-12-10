@@ -404,9 +404,9 @@ final class AppStore {
                 }
                 let version = release.version, app = Bundle.main.bundleURL
                 update = .downloading(version: version, received: 0, total: nil)
-                let dmg = try await Updater.download(release, beside: app) { [weak self] received, total in
-                    guard case .downloading = self?.update else { return }   // a last poll can land after the download ends
-                    self?.update = .downloading(version: version, received: received, total: total)
+                let dmg = try await Updater.download(release, beside: app) { received, total in
+                    guard case .downloading = self.update else { return }   // a last poll can land after the download ends
+                    self.update = .downloading(version: version, received: received, total: total)
                 }
                 update = .installing(version: version)
                 let unpacked = try await Updater.unpack(dmg, holding: release)
