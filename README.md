@@ -92,6 +92,8 @@ tmux server on the socket `outpost-test` and leaves `~/Library/Logs/Outpost/outp
 - **Docker lists.** Images, Volumes, Networks and Build cache read Docker's `/system/df` and network list every
   10 seconds while one is shown. Remove runs `docker image rm` or `docker volume rm`. It is off while a
   container uses the item, a stopped one included, since Docker refuses then. Removing a volume asks first.
+  Volumes has a checkbox on each unused volume, anonymous ones ticked from the start, and a Prune that runs one
+  `docker volume rm` for the ticked ones after asking.
 - **Storage.** Docker's lines are `docker system df`, and Prune runs `docker image`, `container`, `volume` or
   `builder prune` after asking. A build folder is a folder git ignores whose name says it holds build output:
   `node_modules`, `vendor`, `.next`, `.nuxt`, `.svelte-kit`, `.turbo`, `.parcel-cache`, `dist`, `build`, `out`,
