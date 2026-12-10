@@ -15,6 +15,8 @@ click. It is a personal tool for one Mac: no accounts, no network service, no sa
 - **Health**: a checklist of the tools Outpost runs, Colima and Docker, `projects.yml`, memory, disk, ports
   that a stopped project needs but something else holds, the Node version each project asks for, the keys
   its `.env` lacks, and outdated Homebrew packages, each with how to fix it.
+- **Network**: every connection the Mac makes or takes, with its process, host and bytes each way, kept 90 days,
+  and flags for what looks like a leak.
 - **Menu bar**: a popover with the running projects, the top consumers, and Start and Stop all.
 
 ## Install
@@ -108,6 +110,22 @@ tmux server on the socket `outpost-test` and leaves `~/Library/Logs/Outpost/outp
   `node --version` prints in a login shell there, as Start runs it; a version alias such as `lts/iron` is
   skipped. `.env` lists the keys `.env.example` has that neither `.env` nor `.env.local` sets; values are never
   shown. `brew outdated` runs at most once a day, without updating Homebrew's index, and is never a warning.
+- **Network.** Install capture helper, in the Network section, asks for your password once and installs the launchd
+  daemon `local.outpost.capture` (`/Library/LaunchDaemons/local.outpost.capture.plist`). It runs Apple's
+  `/usr/sbin/tcpdump` on `pktap,all`, which tags each packet with the process that sent or received it, drops to
+  your user once the capture is open, and writes a file every 30 seconds to
+  `/Library/Application Support/Outpost/capture`. Its filter keeps only TCP's SYN, FIN and RST, the start of a TLS
+  handshake, QUIC's first packets and DNS answers; loopback is left out. Every 10 seconds Outpost reads the
+  finished files, deletes them, and stores each connection in `~/Library/Application Support/Outpost/network.sqlite`:
+  start and end, process (and the daemon that sent it for an app, such as `nsurlsessiond`), local and remote
+  address and port, the host's name, and the bytes each way. Nothing of a payload is stored, and nothing is
+  decrypted. The host's name is the one in the TLS ClientHello, or else the name DNS gave that address. Bytes come
+  from TCP sequence numbers when the connection closes, so an open connection shows "open" and QUIC shows none.
+  Rows older than 90 days are deleted. Flags: a host a process has not reached before, once the process is past
+  its first day; an upload over 50 MB in one connection; and a binary with no code signature or one that does not
+  verify. Limits: a process gone before its file is read has no path or signature; a ClientHello split across two
+  packets falls back to the DNS name; DNS over HTTPS hides the name; UDP other than QUIC and DNS is not recorded.
+  Remove capture helper unloads the daemon and deletes its files; what was recorded stays.
 - **Stop all** sends Ctrl-C to the processes Outpost started, SIGTERM then SIGKILL to the rest, and stops the
   project's containers. A container that another running project names in its config is left alone.
 
@@ -181,7 +199,7 @@ A key is zero or more of `cmd`, `shift`, `opt` and `ctrl`, then one character or
 
 | Action | Default | What it does |
 |---|---|---|
-| `projects`, `ports`, `docker`, `services`, `storage`, `health` | `cmd+1` to `cmd+6` | Show that section. |
+| `projects`, `ports`, `docker`, `services`, `storage`, `health`, `network` | `cmd+1` to `cmd+7` | Show that section. |
 | `previous_project`, `next_project` | `left`, `right` | Move through the project tiles. |
 | `search_ports` | `cmd+f` | Show Ports and focus the search. |
 | `settings` | `cmd+,` | Show Settings, opening the window if it is closed. |
@@ -202,7 +220,7 @@ A key without a modifier, such as `space`, types into a text field while one has
 |---|---|
 | `Outpost/App` | The app entry point and `AppStore`, the one store every view reads. |
 | `Outpost/Models` | Projects, processes, containers, Docker's images, volumes and networks, and the two config files' types. |
-| `Outpost/Services` | Process scanning, the tmux supervisor, Docker, Colima, Homebrew services, tunnels, `projects.yml`, updates. |
+| `Outpost/Services` | Process scanning, the tmux supervisor, Docker, Colima, Homebrew services, tunnels, `projects.yml`, updates, the capture helper and the network log. |
 | `Outpost/Views` | The window, the popover, Settings, and `Theme.swift`. |
 | `OutpostTests` | Unit tests. |
 | `project.yml` | The XcodeGen definition of `Outpost.xcodeproj`. |

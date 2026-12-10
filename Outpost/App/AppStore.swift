@@ -31,6 +31,18 @@ final class AppStore {
     private(set) var checks: [Health.Check] = []
     private(set) var update: UpdateState?      // a check, download or install under way, or an update waiting for the quit
     private(set) var updateError: String?      // the last update check or install failed
+    private(set) var captureInstalled = CaptureHelper.installed
+    private(set) var capturing = false         // the helper wrote a capture file in the last minute
+    private(set) var captureBusy = false       // the helper is being installed or removed
+    private(set) var networkError: String?     // installing or removing the helper failed
+    private(set) var connections: [NetworkLog.Connection] = []
+    private(set) var networkProcesses: [NetworkLog.Summary] = []
+    private(set) var networkHosts: [NetworkLog.Summary] = []
+    private(set) var networkFlags: [NetworkLog.Flag] = []
+    private(set) var recentFlags = 0           // flags raised in the last 24 hours, the navigation's count
+    var networkTab = NetworkTab.connections
+    var networkRange = NetworkRange.day
+    var networkSearch = ""
     var windowVisible = false                  // the scan slows down while only the menu bar shows
     var section = WindowSection.projects       // what the window shows; the menu and the popover can open Settings
     var editing: ProjectDraft?                 // the project editor shows while it is set
@@ -42,6 +54,7 @@ final class AppStore {
     private var windows: [Supervisor.Window] = []
     private var configModified: Date?
     private var keysModified: Date?
+    private let networkLog = NetworkLog()
     private let scanner = ProcessScanner()
     private let supervisor = Supervisor()
     private let colimaService: ColimaService
@@ -75,7 +88,50 @@ final class AppStore {
         async let updating: Void = updateLoop()
         async let listing: Void = servicesLoop()
         async let checking: Void = healthLoop()
-        _ = await (scanning, watching, measuring, polling, reloading, updating, listing, checking)
+        async let recording: Void = networkLoop()
+        _ = await (scanning, watching, measuring, polling, reloading, updating, listing, checking, recording)
+    }
+
+    /// Reads the capture helper's files every 10 seconds, window or not, so they never pile up.
+    private func networkLoop() async {
+        while !Task.isCancelled {
+            await networkLog.ingest()
+            captureInstalled = CaptureHelper.installed
+            capturing = CaptureHelper.capturing
+            recentFlags = await networkLog.flags(since: .now.addingTimeInterval(-86_400), matching: "").count
+            if windowVisible, section == .network { await refreshNetwork() }
+            try? await Task.sleep(for: .seconds(10))
+        }
+    }
+
+    /// The shown Network list, for the chosen range and search.
+    func refreshNetwork() async {
+        let since = Date.now.addingTimeInterval(-networkRange.seconds)
+        let search = networkSearch.trimmingCharacters(in: .whitespaces)
+        switch networkTab {
+        case .connections: connections = await networkLog.connections(since: since, matching: search)
+        case .processes: networkProcesses = await networkLog.processes(since: since, matching: search)
+        case .hosts: networkHosts = await networkLog.hosts(since: since, matching: search)
+        case .flags: networkFlags = await networkLog.flags(since: since, matching: search)
+        }
+    }
+
+    /// Installs or removes the capture helper. macOS asks for an administrator's password either way.
+    func toggleCaptureHelper() {
+        let installing = !captureInstalled
+        if !installing, !alert("Remove the capture helper?", "Outpost stops recording connections. What it recorded stays for 90 days.",
+                               buttons: ["Remove", "Cancel"]) { return }
+        captureBusy = true
+        Task {
+            do {
+                if installing { try await CaptureHelper.install() } else { try await CaptureHelper.remove() }
+                networkError = nil
+            } catch {
+                networkError = error.localizedDescription
+            }
+            captureInstalled = CaptureHelper.installed
+            captureBusy = false
+        }
     }
 
     /// Runs the health checks every 30 seconds while the window is open: they start five tools, a login shell in

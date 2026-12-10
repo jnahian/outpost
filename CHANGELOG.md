@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Added
+
+- Network: every connection on the Mac, inbound and outbound, with the process behind it, the host's name (from
+  the TLS handshake or DNS), and the bytes each way, kept 90 days. Views by connection, process and host, a
+  search and a range, and flags for a host new to a process, an upload over 50 MB, and an unsigned binary. It
+  needs a capture helper, installed once from the section with your password: a launchd daemon that runs
+  Apple's tcpdump. No payload is stored.
+
 ## 1.0.0-beta.6 - 2026-12-10
 
 ### Changed
