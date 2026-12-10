@@ -326,14 +326,28 @@ final class AppStore {
         remove(volume.name, ["volume", "rm", volume.name])
     }
 
+    /// Removes the volumes ticked in the Volumes list, in one `docker volume rm`.
+    func prune(_ volumes: [DockerInventory.Volume]) {
+        let bytes = volumes.compactMap(\.size).reduce(0, +)
+        guard alert("Prune \(volumes.count) \(volumes.count == 1 ? "volume" : "volumes")?",
+                    "Deletes the data in them. This cannot be undone.\n\nFrees \(bytes.formatted(.byteCount(style: .file))).",
+                    buttons: ["Prune", "Cancel"]) else { return }
+        remove(volumes.map(\.name), ["volume", "rm"] + volumes.map(\.name))
+    }
+
     private func remove(_ id: String, _ command: [String]) {
-        guard removing.insert(id).inserted else { return }
+        remove([id], command)
+    }
+
+    private func remove(_ ids: [String], _ command: [String]) {
+        guard removing.isDisjoint(with: ids) else { return }
+        removing.formUnion(ids)
         Task {
             var failure: String?
             do { try await Tool.check(["docker"] + command, environment: ["DOCKER_HOST": "unix://" + dockerSocket]) } catch { failure = error.localizedDescription }
             await refreshInventory()
             if let failure { inventoryError = failure }   // shown until the next refresh
-            removing.remove(id)
+            removing.subtract(ids)
         }
     }
 

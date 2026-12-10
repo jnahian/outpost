@@ -21,6 +21,8 @@ struct DockerInventory: Sendable {
         let users: [User]
 
         var anonymous: Bool { name.count == 64 && name.allSatisfy(\.isHexDigit) }
+        /// Ticked for Prune until unticked: no container uses it and no Compose file names it.
+        var prunedByDefault: Bool { users.isEmpty && anonymous }
     }
 
     struct Network: Identifiable, Sendable {

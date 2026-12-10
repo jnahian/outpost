@@ -4,11 +4,15 @@ import SwiftUI
 struct DockerInventoryView: View {
     @Environment(AppStore.self) private var store
     let tab: DockerView.Tab
+    @State private var flipped: Set<String> = []   // volumes ticked or unticked against `prunedByDefault`
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.gap) {
             if let error = store.inventoryError {
                 ErrorText(error).padding(.horizontal, Space.group)
+            }
+            if tab == .volumes, let inventory = store.inventory, inventory.volumes.contains(where: \.users.isEmpty) {
+                pruneCard(inventory.volumes)
             }
             DataTable {
                 if let inventory = store.inventory {
@@ -25,7 +29,7 @@ struct DockerInventoryView: View {
     @ViewBuilder private var header: some View {
         switch tab {
         case .images: columns(Text("Image"), Text("Project"), Text("Used by"), Text("Size"), Text("Created"), Text(""))
-        case .volumes: columns(Text("Volume"), Text("Project"), Text("Used by"), Text("Size"), Text("Created"), Text(""))
+        case .volumes: columns(HStack(spacing: Space.item) { tickAll; Text("Volume") }, Text("Project"), Text("Used by"), Text("Size"), Text("Created"), Text(""))
         case .networks: columns(Text("Network"), Text("Project"), Text("Used by"), Text("Driver"), Text("Created"), Text(""))
         default: columns(Text("Build cache"), Text("Type"), Text("In use"), Text("Size"), Text("Last used"), Text(""))
         }
@@ -44,8 +48,13 @@ struct DockerInventoryView: View {
             empty(inventory.images.isEmpty)
         case .volumes:
             ForEach(inventory.volumes) { volume in
-                columns((volume.anonymous ? Text(volume.name.prefix(12)).font(Theme.mono) + Text(" anonymous").foregroundStyle(Theme.secondary)
-                                          : Text(volume.name).fontWeight(.bold)).help(volume.name),
+                columns(HStack(spacing: Space.item) {
+                            Toggle("Prune \(volume.name)", isOn: Binding { picked(volume) } set: { pick(volume, $0) })
+                                .toggleStyle(.checkbox).labelsHidden()
+                                .disabled(!volume.users.isEmpty)
+                            (volume.anonymous ? Text(volume.name.prefix(12)).font(Theme.mono) + Text(" anonymous").foregroundStyle(Theme.secondary)
+                                              : Text(volume.name).fontWeight(.bold)).help(volume.name)
+                        },
                         Text(volume.project ?? "-"), Text(users(volume.users)), volume.size.map(size) ?? Text("-"), date(volume.created),
                         remove(volume.name, users: volume.users) { store.remove(volume) })
                     .tableRow()
@@ -66,6 +75,43 @@ struct DockerInventoryView: View {
             }
             empty(inventory.buildCache.isEmpty)
         }
+    }
+
+    /// How many unused volumes are ticked and what they free, with the one Prune for them.
+    private func pruneCard(_ volumes: [DockerInventory.Volume]) -> some View {
+        let picked = volumes.filter(picked)
+        let bytes = picked.compactMap(\.size).reduce(0, +)
+        return HStack(spacing: Space.gap) {
+            VStack(alignment: .leading, spacing: Space.stack) {
+                Text("\(picked.count) of \(volumes.filter(\.users.isEmpty).count) unused volumes ticked, \(bytes.formatted(.byteCount(style: .file)))")
+                    .fontWeight(.bold)
+                Text("Anonymous volumes start ticked. Untick one to keep it, or tick a named one to prune it too.")
+                    .foregroundStyle(Theme.secondary)
+            }
+            Spacer()
+            Button("Prune ticked volumes", systemImage: "scissors") { store.prune(picked) }.help("Prune ticked volumes")
+                .buttonStyle(CapButtonStyle(kind: .danger))
+                .disabled(picked.isEmpty || picked.contains { store.removing.contains($0.name) })
+        }
+        .monospacedDigit()
+        .card()
+    }
+
+    /// Ticks or unticks every unused volume.
+    @ViewBuilder private var tickAll: some View {
+        let unused = store.inventory?.volumes.filter(\.users.isEmpty) ?? []
+        Toggle("Tick every unused volume", isOn: Binding { !unused.isEmpty && unused.allSatisfy(picked) } set: { on in unused.forEach { pick($0, on) } })
+            .toggleStyle(.checkbox).labelsHidden()
+            .disabled(unused.isEmpty)
+            .help("Tick every unused volume")
+    }
+
+    private func picked(_ volume: DockerInventory.Volume) -> Bool {
+        volume.users.isEmpty && volume.prunedByDefault != flipped.contains(volume.name)
+    }
+
+    private func pick(_ volume: DockerInventory.Volume, _ on: Bool) {
+        if on == volume.prunedByDefault { flipped.remove(volume.name) } else { flipped.insert(volume.name) }
     }
 
     @ViewBuilder private func empty(_ isEmpty: Bool) -> some View {

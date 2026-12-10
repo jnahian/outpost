@@ -273,7 +273,9 @@ One window, two columns: a 190 pt glass navigation panel and the main column.
   networks and build cache share one column layout, networks by name and the rest largest first: the name in bold
   (an untagged image or anonymous volume: its short ID in monospace and a `secondary` word), project, the
   containers using it in `secondary` ("(stopped)" after a stopped one), size or driver, a relative date, then a
-  `.danger` Remove pill on images and volumes, disabled while any container uses it.
+  `.danger` Remove pill on images and volumes, disabled while any container uses it. Volumes puts a system
+  checkbox before each name (off while a container uses the volume) and one in the header that ticks every
+  unused volume, under a glass card with the count and size ticked, a `secondary` line, and a `.danger` Prune.
 - **Services**: Homebrew's services in a solid panel, like the container list: dot and name, ports, RAM, CPU
   (the service's process and those under it), status, then Stop and Restart or Start. A service that runs as
   root has no buttons. Under the panel, a 12 pt `secondary` line says that Start and Stop also change the start
