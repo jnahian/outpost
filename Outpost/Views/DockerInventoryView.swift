@@ -85,7 +85,7 @@ struct DockerInventoryView: View {
         Button("Remove", systemImage: "trash", action: action)
             .buttonStyle(CapButtonStyle(kind: .danger, compact: true))
             .disabled(!users.isEmpty || store.removing.contains(id))
-            .help(users.isEmpty ? id : "Used by \(self.users(users))")
+            .help(users.isEmpty ? "Remove \(id)" : "Used by \(self.users(users))")
     }
 
     private func users(_ users: [DockerInventory.User]) -> String {

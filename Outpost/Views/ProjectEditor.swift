@@ -20,7 +20,7 @@ struct ProjectEditor: View {
                     LabeledContent("Folder") {
                         HStack {
                             TextField("Folder", text: $draft.path, prompt: Text("~/Projects/shop")).labelsHidden().font(Theme.mono)
-                            Button("Choose…", systemImage: "folder") { pickingFolder = true }.buttonStyle(CapButtonStyle(compact: true))
+                            Button("Choose…", systemImage: "folder") { pickingFolder = true }.help("Choose the folder").buttonStyle(CapButtonStyle(compact: true))
                         }
                     }
                 } header: {
@@ -35,13 +35,13 @@ struct ProjectEditor: View {
                             TextField("Name", text: $process.name, prompt: Text("web")).labelsHidden().frame(width: 110)
                             TextField("Command", text: $process.cmd, prompt: Text("pnpm dev")).labelsHidden()
                             TextField("Folder", text: $process.cwd, prompt: Text("apps/web")).labelsHidden().frame(width: 110)
-                            Button("Remove", systemImage: "trash") { draft.processes.removeAll { $0.id == process.id } }
+                            Button("Remove", systemImage: "trash") { draft.processes.removeAll { $0.id == process.id } }.help("Remove this process")
                                 .buttonStyle(CapButtonStyle(kind: .danger, compact: true))
                                 .accessibilityLabel("Remove the process \(process.name)")
                         }
                         .font(Theme.mono)
                     }
-                    Button("Add process", systemImage: "plus") { draft.processes.append(ProjectDraft.Process()) }.buttonStyle(CapButtonStyle(compact: true))
+                    Button("Add process", systemImage: "plus") { draft.processes.append(ProjectDraft.Process()) }.help("Add process").buttonStyle(CapButtonStyle(compact: true))
                 } header: {
                     Text("Processes")
                 } footer: {
@@ -63,13 +63,13 @@ struct ProjectEditor: View {
                         HStack(spacing: 8) {
                             TextField("Key", text: $variable.key, prompt: Text("PORT")).labelsHidden().frame(width: 160)
                             TextField("Value", text: $variable.value, prompt: Text("3000")).labelsHidden()
-                            Button("Remove", systemImage: "trash") { draft.env.removeAll { $0.id == variable.id } }
+                            Button("Remove", systemImage: "trash") { draft.env.removeAll { $0.id == variable.id } }.help("Remove this variable")
                                 .buttonStyle(CapButtonStyle(kind: .danger, compact: true))
                                 .accessibilityLabel("Remove the variable \(variable.key)")
                         }
                         .font(Theme.mono)
                     }
-                    Button("Add variable", systemImage: "plus") { draft.env.append(ProjectDraft.Variable()) }.buttonStyle(CapButtonStyle(compact: true))
+                    Button("Add variable", systemImage: "plus") { draft.env.append(ProjectDraft.Variable()) }.help("Add variable").buttonStyle(CapButtonStyle(compact: true))
                 }
             }
             .formStyle(.grouped)
@@ -77,14 +77,14 @@ struct ProjectEditor: View {
 
             HStack(spacing: 12) {
                 if let name = draft.original {
-                    Button("Remove from Outpost", systemImage: "trash") { failure = store.remove(project: name) }.buttonStyle(CapButtonStyle(kind: .danger))
+                    Button("Remove from Outpost", systemImage: "trash") { failure = store.remove(project: name) }.help("Remove from Outpost").buttonStyle(CapButtonStyle(kind: .danger))
                 }
                 Text(failure ?? problem ?? "")
                     .foregroundStyle(failure == nil ? Theme.secondary : Theme.danger)
                     .lineLimit(2)
                 Spacer()
-                Button("Cancel", systemImage: "xmark") { store.editing = nil }.buttonStyle(CapButtonStyle()).keyboardShortcut(.cancelAction)
-                Button("Save", systemImage: "checkmark") { failure = store.save(draft) }
+                Button("Cancel", systemImage: "xmark") { store.editing = nil }.help("Cancel").buttonStyle(CapButtonStyle()).keyboardShortcut(.cancelAction)
+                Button("Save", systemImage: "checkmark") { failure = store.save(draft) }.help("Save")
                     .buttonStyle(CapButtonStyle(kind: .primary))
                     .keyboardShortcut(.defaultAction)
                     .disabled(problem != nil)

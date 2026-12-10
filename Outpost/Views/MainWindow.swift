@@ -54,7 +54,7 @@ struct MainWindow: View {
                             .background(Color.white.opacity(0.1), in: Capsule())
                             .overlay(Capsule().strokeBorder(Color.white.opacity(0.2)))
                     } else if section == .projects {
-                        Button("Add project", systemImage: "plus") { store.editing = ProjectDraft() }.buttonStyle(CapButtonStyle())
+                        Button("Add project", systemImage: "plus") { store.editing = ProjectDraft() }.help("Add project").buttonStyle(CapButtonStyle())
                     }
                 }
                 .padding(.horizontal, 4)

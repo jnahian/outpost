@@ -33,6 +33,7 @@ struct LogView: View {
                     NSPasteboard.general.setString(command, forType: .string)
                     copied = true
                 }
+                .help(copied ? "Copied" : "Copy")
                 .buttonStyle(CapButtonStyle(compact: true))
                 .accessibilityLabel("Copy the command")
             }
@@ -44,10 +45,10 @@ struct LogView: View {
                     .background(Color.white.opacity(0.1), in: Capsule())
                     .overlay(Capsule().strokeBorder(Color.white.opacity(0.2)))
                 Button(paused ? "Resume" : "Pause", systemImage: paused ? "play.fill" : "pause.fill") { paused.toggle() }
-                    .keyboardShortcut(store.keys.shortcut(.pauseLog)).help(store.keys.label(.pauseLog))
+                    .keyboardShortcut(store.keys.shortcut(.pauseLog)).help(store.keys.tip(paused ? "Resume" : "Pause", .pauseLog))
                 if case .pane = source {} else {   // a pane is read whole each time, so there is nothing to clear
                     Button("Clear", systemImage: "eraser") { (text, since) = ("", Int(Date.now.timeIntervalSince1970)) }
-                        .keyboardShortcut(store.keys.shortcut(.clearLog)).help(store.keys.label(.clearLog))
+                        .keyboardShortcut(store.keys.shortcut(.clearLog)).help(store.keys.tip("Clear", .clearLog))
                 }
             }
             .buttonStyle(CapButtonStyle(compact: true))

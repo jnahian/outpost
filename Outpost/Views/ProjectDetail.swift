@@ -31,15 +31,16 @@ struct ProjectDetail: View {
                         Button(project.config == nil ? "Add to Outpost" : "Edit", systemImage: project.config == nil ? "plus" : "pencil") {
                             store.editing = ProjectDraft(name: project.name, path: (project.id.path as NSString).abbreviatingWithTildeInPath, config: project.config)
                         }
+                        .help(project.config == nil ? "Add to Outpost" : "Edit")
                         .buttonStyle(CapButtonStyle())
                         Button("Open in editor", systemImage: "chevron.left.forwardslash.chevron.right") { store.openInEditor(project) }.buttonStyle(CapButtonStyle())
-                            .keyboardShortcut(store.keys.shortcut(.openEditor)).help(store.keys.label(.openEditor))
+                            .keyboardShortcut(store.keys.shortcut(.openEditor)).help(store.keys.tip("Open in editor", .openEditor))
                         Button("Open in terminal", systemImage: "terminal") { store.openInTerminal(project) }.buttonStyle(CapButtonStyle())
-                            .keyboardShortcut(store.keys.shortcut(.openTerminal)).help(store.keys.label(.openTerminal))
+                            .keyboardShortcut(store.keys.shortcut(.openTerminal)).help(store.keys.tip("Open in terminal", .openTerminal))
                         if project.config != nil, project.state != .running || store.starting.contains(project.id) {
-                            StartButton(project: project, shortcut: store.keys.shortcut(.start)).help(store.keys.label(.start))
+                            StartButton(project: project, shortcut: store.keys.shortcut(.start))
                         }
-                        if project.state != .stopped { StopAllButton(project: project, shortcut: store.keys.shortcut(.stopAll)).help(store.keys.label(.stopAll)) }
+                        if project.state != .stopped { StopAllButton(project: project, shortcut: store.keys.shortcut(.stopAll)) }
                     }
                     if project.state == .stopped {
                         Text("Stopped. Start runs \(project.config?.processes?.count ?? 0) processes\(project.config?.docker == nil ? "" : " and its Docker services").")
@@ -135,21 +136,21 @@ struct ProjectDetail: View {
                 }
                 .foregroundStyle(Theme.secondary)
                 if process.window == nil, let project, !store.isAdopted(process, in: project) {
-                    Button("Adopt", systemImage: "plus.circle") { store.adopt(process, in: project) }
+                    Button("Adopt", systemImage: "plus.circle") { store.adopt(process, in: project) }.help("Adopt")
                         .buttonStyle(CapButtonStyle(compact: true))
                         .accessibilityLabel("Add \(process.name) to projects.yml")
                 }
                 if process.window == nil {
-                    Button("Kill", systemImage: "xmark.octagon") { store.kill([process.id]) }
+                    Button("Kill", systemImage: "xmark.octagon") { store.kill([process.id]) }.help("Kill")
                         .buttonStyle(CapButtonStyle(kind: .danger, compact: true))
                         .accessibilityLabel("Kill \(process.name)")
                 } else {
                     if let project, project.config?.processes?[process.name] != nil {
-                        Button("Restart", systemImage: "arrow.clockwise") { store.restart(process, in: project) }
+                        Button("Restart", systemImage: "arrow.clockwise") { store.restart(process, in: project) }.help("Restart")
                             .buttonStyle(CapButtonStyle(compact: true))
                             .accessibilityLabel("Restart \(process.name)")
                     }
-                    Button("Stop", systemImage: "stop.fill") { store.stop(process) }
+                    Button("Stop", systemImage: "stop.fill") { store.stop(process) }.help("Stop")
                         .buttonStyle(CapButtonStyle(kind: .danger, compact: true))
                         .accessibilityLabel("Stop \(process.name)")
                 }
@@ -183,6 +184,7 @@ struct ProjectDetail: View {
                     NSPasteboard.general.setString("https://" + hostname, forType: .string)
                     copiedTunnel = tunnel
                 }
+                .help(copiedTunnel == tunnel ? "Copied" : "Copy URL")
                 .buttonStyle(CapButtonStyle(compact: true))
             }
         }

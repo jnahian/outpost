@@ -14,8 +14,10 @@ https://claude.ai/artifact/SyCWwdnFmLxPJ1BhZ9Jn3N#artboard-Glass. Every token be
   plain means everything else.
 - **Colour carries state, never decoration.** Green is running, amber is in transition, grey is stopped.
 - **Numbers and identifiers are monospaced** (ports, paths, commands, images), and digits elsewhere are tabular.
-- **No emoji, and no icon without its word.** Every action is labelled with text, with an SF Symbol before it
-  (`Button(title, systemImage:)`, shown as title and icon). Navigation and Settings rows have one too.
+- **No emoji. Pills are icons, named by a tooltip.** A pill button shows only its SF Symbol
+  (`Button(title, systemImage:)`) and its title as a tooltip, with the key after it when it has one ("Open in
+  editor (⌘E)"). Stop all on a project tile is the one pill that keeps its title. Navigation and Settings rows,
+  and the system buttons in Settings, show icon and title.
 
 ## Colour
 

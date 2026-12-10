@@ -68,15 +68,18 @@ extension View {
     }
 }
 
-/// The pill button used for every action.
+/// The pill button used for every action. It shows only its icon, and its title as a tooltip, unless it is `titled`.
 struct CapButtonStyle: ButtonStyle {
     enum Kind { case normal, primary, danger }
     var kind = Kind.normal
     var compact = false
+    var titled = false   // only Stop all on a project tile keeps its title
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
+        Group {
+            if titled { configuration.label } else { configuration.label.labelStyle(.iconOnly) }
+        }
             .fontWeight(kind == .normal ? .regular : .semibold)
             .foregroundStyle(kind == .danger ? Theme.danger : kind == .primary ? Color.white : Theme.text)
             .padding(.horizontal, compact ? 8 : 12)
@@ -154,11 +157,13 @@ struct StartButton: View {
 
     var body: some View {
         let starting = store.starting.contains(project.id)
+        let title = starting ? "Starting" : "Start"
         Button { store.start(project) } label: {
-            Label(starting ? "Starting" : "Start", systemImage: "play.fill").frame(maxWidth: fillsWidth ? .infinity : nil)
+            Label(title, systemImage: "play.fill").frame(maxWidth: fillsWidth ? .infinity : nil)
         }
         .buttonStyle(CapButtonStyle(kind: .primary))
         .keyboardShortcut(shortcut)
+        .help(shortcut == nil ? title : store.keys.tip(title, .start))
         .disabled(starting)
     }
 }
@@ -178,8 +183,9 @@ struct StopAllButton: View {
         } label: {
             Label("Stop all", systemImage: "stop.fill").fontWeight(.semibold).frame(maxWidth: fillsWidth ? .infinity : nil)
         }
-        .buttonStyle(CapButtonStyle())
+        .buttonStyle(CapButtonStyle(titled: fillsWidth))
         .keyboardShortcut(shortcut)
+        .help(shortcut == nil ? "Stop all" : store.keys.tip("Stop all", .stopAll))
         .confirmationDialog(question, isPresented: $confirming) {
             Button("Stop All", role: .destructive) { store.stopAll(project) }
         }

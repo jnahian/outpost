@@ -97,6 +97,12 @@ struct Keybindings: Sendable {
         Self.parse(custom[action.rawValue] ?? action.defaultKeys)?.label ?? "none"
     }
 
+    /// The tooltip of an icon-only button: its title, then its key when it has one.
+    func tip(_ title: String, _ action: KeyAction) -> String {
+        let key = label(action)
+        return key == "none" ? title : "\(title) (\(key))"
+    }
+
     /// The names in the file that are not actions, and the actions whose keys do not parse.
     var problems: [String] {
         custom.keys.filter { KeyAction(rawValue: $0) == nil }.sorted().map { "\($0) is not an action" }
