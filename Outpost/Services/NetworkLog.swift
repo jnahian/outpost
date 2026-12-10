@@ -75,6 +75,8 @@ actor NetworkLog {
         db = handle
     }
 
+    deinit { sqlite3_close(db) }
+
     /// Reads the files the helper has finished, stores what they hold, and deletes them. The newest file is still
     /// being written.
     func ingest(from directory: URL = CaptureHelper.directory) {
@@ -296,7 +298,7 @@ actor NetworkLog {
     static func path(_ pid: Int32) -> String? {
         var buffer = [CChar](repeating: 0, count: 4 * Int(MAXPATHLEN))
         guard proc_pidpath(pid, &buffer, UInt32(buffer.count)) > 0 else { return nil }
-        return String(cString: buffer)
+        return String(decoding: buffer.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }, as: UTF8.self)
     }
 
     private func signature(_ path: String) -> Signature {

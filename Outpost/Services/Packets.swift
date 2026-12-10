@@ -160,7 +160,7 @@ enum Packets {
     static func address(_ bytes: ArraySlice<UInt8>) -> String {
         var buffer = [CChar](repeating: 0, count: Int(INET6_ADDRSTRLEN))
         Array(bytes).withUnsafeBytes { _ = inet_ntop(bytes.count == 4 ? AF_INET : AF_INET6, $0.baseAddress, &buffer, socklen_t(buffer.count)) }
-        return String(cString: buffer)
+        return String(decoding: buffer.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }, as: UTF8.self)
     }
 
     /// The server name in a TLS ClientHello, when the hello starts in this segment and the name falls inside it.

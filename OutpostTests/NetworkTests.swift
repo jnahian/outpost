@@ -109,29 +109,35 @@ private let server: [UInt8] = [93, 184, 216, 34]
 
 @Test func flagsNewHostsAndLargeUploads() async {
     let path = FileManager.default.temporaryDirectory.appendingPathComponent("outpost-network-\(UUID().uuidString).sqlite")
-    defer { try? FileManager.default.removeItem(at: path) }
-    let log = NetworkLog(path: path)
+    // Within the 90 days, or the store's own pruning would delete the rows.
+    let base = Date.now.addingTimeInterval(-10 * 86_400)
     func connection(_ host: String, at second: TimeInterval, sent: Int64) -> (key: String, connection: ConnectionTracker.Connection) {
-        var connection = ConnectionTracker.Connection(start: Date(timeIntervalSince1970: second), transport: .tcp, outbound: true,
+        var connection = ConnectionTracker.Connection(start: base + second, transport: .tcp, outbound: true,
                                                       localAddress: "192.168.1.20", localPort: 50000, remoteAddress: "93.184.216.34", remotePort: 443)
         connection.host = host
         connection.process = "node"
-        connection.end = Date(timeIntervalSince1970: second + 1)
+        connection.end = base + second + 1
         connection.bytesOut = sent
         connection.bytesIn = 10
         return ("k\(second)", connection)
     }
-    let day: TimeInterval = 86_400
-    await log.store([connection("a.example.com", at: 1000, sent: 10), connection("b.example.com", at: 2000, sent: 10)])
-    await log.store([connection("a.example.com", at: 1000 + 2 * day, sent: 60_000_000), connection("c.example.com", at: 1000 + 2 * day, sent: 10)])
+    // In its own scope, so the database is closed before its file is deleted.
+    func check() async {
+        let log = NetworkLog(path: path)
+        let day: TimeInterval = 86_400
+        await log.store([connection("a.example.com", at: 1000, sent: 10), connection("b.example.com", at: 2000, sent: 10)])
+        await log.store([connection("a.example.com", at: 1000 + 2 * day, sent: 60_000_000), connection("c.example.com", at: 1000 + 2 * day, sent: 10)])
 
-    let flags = await log.flags(since: .distantPast, matching: "")
-    #expect(Set(flags.map(\.kind)) == ["Large upload", "New destination"])
-    #expect(flags.first { $0.kind == "New destination" }?.host == "c.example.com")
-    let hosts = await log.hosts(since: .distantPast, matching: "example")
-    #expect(hosts.count == 3)
-    #expect(hosts.first?.name == "a.example.com")
+        let flags = await log.flags(since: .distantPast, matching: "")
+        #expect(Set(flags.map(\.kind)) == ["Large upload", "New destination"])
+        #expect(flags.first { $0.kind == "New destination" }?.host == "c.example.com")
+        let hosts = await log.hosts(since: .distantPast, matching: "example")
+        #expect(hosts.count == 3)
+        #expect(hosts.first?.name == "a.example.com")
 
-    await log.prune(before: Date(timeIntervalSince1970: 1500))
-    #expect(await log.connections(since: .distantPast, matching: "").count == 3)
+        await log.prune(before: base + 1500)
+        #expect(await log.connections(since: .distantPast, matching: "").count == 3)
+    }
+    await check()
+    for suffix in ["", "-wal", "-shm"] { try? FileManager.default.removeItem(atPath: path.path + suffix) }
 }
