@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Changed
+
+- The buttons in the menu bar popover show their name beside their icon again. The window keeps icon-only
+  pills.
+
 ## 1.0.0-beta.5 - 2026-12-10
 
 ### Added
