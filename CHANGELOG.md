@@ -11,8 +11,6 @@
   project's name, folder, processes, Docker services and environment to `projects.yml`.
 - Docker › Volumes has a checkbox on each unused volume and a Prune for the ticked ones. Anonymous volumes start
   ticked; untick one to keep it, or tick a named one to prune it too.
-- Check for Updates offers Update Now or Update on Next Launch, and the download and install show their progress
-  in Settings › Updates and the menu bar popover.
 
 ### Changed
 

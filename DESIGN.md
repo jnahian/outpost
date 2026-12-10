@@ -216,7 +216,6 @@ when it means the same thing, or adds a row.
 | Open projects.yml | `doc.text` |
 | Edit keybindings.json | `keyboard` |
 | Check for Updates | `arrow.down.circle` |
-| Relaunch Now (an installed update) | `arrow.clockwise` |
 
 Sections and Settings pages have their own symbol (`WindowSection.icon`, `SettingsView.Page.icon`).
 

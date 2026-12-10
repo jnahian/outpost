@@ -61,12 +61,6 @@ struct MenuBarView: View {
                 }
             }
 
-            if let download = store.download {
-                ProgressView(download.fraction < 1 ? "Downloading Outpost \(download.version)" : "Installing Outpost \(download.version)",
-                             value: download.fraction)
-                    .font(Theme.detail)
-            }
-
             HStack(spacing: Space.item) {
                 Button {
                     store.section = .settings

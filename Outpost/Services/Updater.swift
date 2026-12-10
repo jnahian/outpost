@@ -60,16 +60,14 @@ enum Updater {
         }
     }
 
-    /// Downloads the release's DMG and puts its Outpost.app in place of `app`. `progress` gets the downloaded
-    /// fraction in whole percents, and 1 once the download is done.
-    static func install(_ release: Release, over app: URL, progress: @escaping @Sendable (Double) -> Void) async throws {
+    /// Downloads the release's DMG and puts its Outpost.app in place of `app`.
+    static func install(_ release: Release, over app: URL) async throws {
         // A build run from Xcode or DerivedData must not replace itself.
         guard app.deletingLastPathComponent().lastPathComponent == "Applications" else {
             throw Failure(errorDescription: "Outpost updates itself only when it runs from an Applications folder.")
         }
         guard let url = release.dmg else { throw Failure(errorDescription: "Release \(release.version) has no DMG.") }
-        let (download, _) = try await URLSession.shared.download(from: url, delegate: DownloadProgress(report: progress))
-        progress(1)
+        let (download, _) = try await URLSession.shared.download(from: url)
         let work = try FileManager.default.url(for: .itemReplacementDirectory, in: .userDomainMask, appropriateFor: app, create: true)
         defer { try? FileManager.default.removeItem(at: work) }
         let dmg = work.appendingPathComponent("Outpost.dmg"), mount = work.appendingPathComponent("mount")
@@ -91,24 +89,6 @@ enum Updater {
             throw Failure(errorDescription: "The \(release.version) download does not hold Outpost \(release.version).")
         }
         _ = try FileManager.default.replaceItemAt(app, withItemAt: staged)
-    }
-
-    /// Reports a download's progress from its task's `Progress`, which URLSession keeps up to date.
-    private final class DownloadProgress: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
-        let report: @Sendable (Double) -> Void
-        private var observation: NSKeyValueObservation?
-        private var percent = -1
-
-        init(report: @escaping @Sendable (Double) -> Void) { self.report = report }
-
-        func urlSession(_ session: URLSession, didCreateTask task: URLSessionTask) {
-            observation = task.progress.observe(\.fractionCompleted) { [weak self] progress, _ in
-                let now = Int(progress.fractionCompleted * 100)
-                guard let self, now != percent, now < 100 else { return }   // a step a percent, and 1 only once the file is in place
-                percent = now
-                report(Double(now) / 100)
-            }
-        }
     }
 
     /// Opens `app` again once this process has quit.

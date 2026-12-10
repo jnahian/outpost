@@ -83,9 +83,7 @@ tmux server on the socket `outpost-test` and leaves `~/Library/Logs/Outpost/outp
 - **A real terminal on a started process:** `tmux -L outpost attach -t <project>`.
 - **Updates.** With `auto_update` on, every 6 hours Outpost reads the releases of `jnahian/outpost` on GitHub, betas included. When
   one is newer than itself, it downloads the DMG, replaces the app and relaunches. Started projects keep running
-  in tmux. "Check for Updates…" in the Outpost menu and in Settings checks now and asks first: Update Now
-  relaunches once it is installed, Update on Next Launch installs it and leaves the relaunch to you. Settings ›
-  Updates and the menu bar popover show the download's progress. A copy outside
+  in tmux. "Check for Updates…" in the Outpost menu and in Settings checks now and asks first. A copy outside
   an Applications folder, such as a build from Xcode, never replaces itself.
 - **Services.** Outpost lists Homebrew's services every 10 seconds while its window is open. Start and Stop
   run `brew services start` and `stop`, which also turn the service's start at login on and off. A service
