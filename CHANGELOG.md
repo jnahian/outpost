@@ -6,10 +6,18 @@
 
 - A process started outside Outpost opens a log too: the file its output is redirected to, the pane of your
   own tmux it runs in, or a `.log` file it writes. When there is none, the pane says where its output goes.
+- Projects can be added, edited and removed in the app: Add project in the Projects title row, and Edit (or Add to
+  Outpost, for a project that is not in `projects.yml` yet) on the project's console. The editor writes the
+  project's name, folder, processes, Docker services and environment to `projects.yml`.
 
 ### Changed
 
 - The Settings row at the bottom of the navigation has a gear icon and sits below the Colima button.
+- Navigation rows and Settings pages have an icon before their name. Pill buttons show only an icon, with their
+  name and key as a tooltip; Stop all on a project tile keeps its name, and
+  the buttons on a process row in the console are text only.
+- The project tiles sit in one row that scrolls sideways, so the console keeps its height however many projects
+  there are.
 
 ## 1.0.0-beta.4 - 2026-12-09
 

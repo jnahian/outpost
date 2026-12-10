@@ -14,7 +14,11 @@ https://claude.ai/artifact/SyCWwdnFmLxPJ1BhZ9Jn3N#artboard-Glass. Every token be
   plain means everything else.
 - **Colour carries state, never decoration.** Green is running, amber is in transition, grey is stopped.
 - **Numbers and identifiers are monospaced** (ports, paths, commands, images), and digits elsewhere are tabular.
-- **No emoji, no icons standing in for words.** Actions are labelled with text.
+- **No emoji. Pills are icons, named by a tooltip.** A pill button shows only its SF Symbol
+  (`Button(title, systemImage:)`) and its title as a tooltip, with the key after it when it has one ("Open in
+  editor (⌘E)"). Stop all on a project tile keeps its title, and the pills on a process row in the console (Adopt, Kill,
+  Restart, Stop) are text only. Navigation and Settings rows,
+  and the system buttons in Settings, show icon and title.
 
 ## Colour
 
@@ -77,7 +81,8 @@ console 16 pt.
 - **Pill button** (`CapButtonStyle`): 30 pt tall, 12 pt side padding, fully rounded. `compact` is 26 pt tall
   with 8 pt padding, for buttons inside rows.
   - `.normal`: white 10% fill, white 20% border. Stop all, Restart, Stop Colima, Copy URL.
-  - `.primary`: `primary` fill, white semibold text. Start, Start Colima, Open Outpost.
+  - `.primary`: `primary` fill, white semibold text. Start, Start Colima, Open Outpost, and Save in the project
+    editor.
   - `.danger`: normal fill, `danger` text, red border. Kill, and Stop in the Ports table.
   - Disabled, the whole pill is at 40% opacity.
 - **Status dot** (`StatusDot`): 8 pt circle. It glows in its own colour on glass (tiles, Colima) and is flat
@@ -89,17 +94,19 @@ console 16 pt.
 
 One window, two columns: a 190 pt glass navigation panel and the main column.
 
-- **Navigation**: Projects, Ports, Docker, Services, Storage and Health, each but Storage with a live count on
-  the right. Health's count is the checks that need attention. At the bottom, the Colima pill (dot, state, click to
+- **Navigation**: Projects, Ports, Docker, Services, Storage and Health, each with its symbol in `secondary` in an
+  18 pt column before the name, and each but Storage with a live count on the right. Health's count is the checks that need attention. At the bottom, the Colima pill (dot, state, click to
   start or stop), then a Settings row like the others with a gear before its name.
 - **Settings**: a solid panel. On the left, a 190 pt list of its pages (General, Code folders, Tools, Docker,
   Stopping, Logs, Updates, Keyboard shortcuts), rows like the navigation's; a white 7% line; then the chosen
   page as the system grouped form with its background hidden, at most 680 pt wide.
-- **Title row**: section title, then totals in `secondary` ("4 running, 2.3 GB, 7% CPU").
-- **Projects**: a grid of glass tiles (minimum 200 pt wide), heaviest first, then the solid console for the
-  selected tile. With nothing picked, the first tile is selected.
+- **Title row**: section title, then totals in `secondary` ("4 running, 2.3 GB, 7% CPU"). On Projects, an Add
+  project pill on the right.
+- **Projects**: one row of glass tiles, 220 pt wide, heaviest first, that scrolls sideways and brings the selected
+  tile into view; then the solid console for the selected tile. With nothing picked, the first tile is selected.
   - Tile: dot and name, branch, ports as `:3000 :3001` (each opens localhost), RAM and CPU, CPU bar, one button.
-  - Console: name, path, branch and totals; then groups under uppercase labels. A process row is the name,
+  - Console: name, path, branch and totals, with an Edit pill (Add to Outpost for a project not in `projects.yml`)
+    before Open in editor; then groups under uppercase labels. A process row is the name,
     ports, RAM, CPU, PID, uptime and Kill, with the command in monospace on a second line. A container row is
     dot, name, ports, RAM, CPU, state and its buttons.
   - A project from `projects.yml` gets a `.primary` Start pill (`StartButton`) while it is stopped or partly
@@ -117,6 +124,11 @@ One window, two columns: a 190 pt glass navigation panel and the main column.
     `projects.yml` has a normal Restart pill before Stop.
   - Tunnels are a group of their own: `https://host` in `code`, "forwards to localhost:port" below, and a
     Copy URL pill that reads "Copied" after a click. The hostname also follows the ports on the tile.
+  - The project editor is a 680 by 600 pt sheet on `ground`: the system grouped form with its background hidden,
+    sections Name and Folder (with a compact Choose… pill), Processes (name, command, folder in monospace, a
+    compact `.danger` Remove per row, a compact Add process pill), Docker, and Environment; then a bar under a white
+    7% line with a `.danger` Remove from Outpost when the project is in `projects.yml`, why Save is off in
+    `secondary` (or a failed write in `danger`), Cancel and a `.primary` Save.
   - A problem (`projects.yml` does not parse, a start failed) is a glass banner under the title row, monospaced,
     in `danger`.
 - **Ports** and the **Docker** container list: a solid panel with an uppercase header row, rows 38 pt tall,

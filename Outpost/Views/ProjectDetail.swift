@@ -27,14 +27,20 @@ struct ProjectDetail: View {
                             .lineLimit(1)
                         }
                         Spacer()
-                        Button("Open in editor") { store.openInEditor(project) }.buttonStyle(CapButtonStyle())
-                            .keyboardShortcut(store.keys.shortcut(.openEditor)).help(store.keys.label(.openEditor))
-                        Button("Open in terminal") { store.openInTerminal(project) }.buttonStyle(CapButtonStyle())
-                            .keyboardShortcut(store.keys.shortcut(.openTerminal)).help(store.keys.label(.openTerminal))
-                        if project.config != nil, project.state != .running || store.starting.contains(project.id) {
-                            StartButton(project: project, shortcut: store.keys.shortcut(.start)).help(store.keys.label(.start))
+                        // An observed project is added to projects.yml, with its name and folder filled in.
+                        Button(project.config == nil ? "Add to Outpost" : "Edit", systemImage: project.config == nil ? "plus" : "pencil") {
+                            store.editing = ProjectDraft(name: project.name, path: (project.id.path as NSString).abbreviatingWithTildeInPath, config: project.config)
                         }
-                        if project.state != .stopped { StopAllButton(project: project, shortcut: store.keys.shortcut(.stopAll)).help(store.keys.label(.stopAll)) }
+                        .help(project.config == nil ? "Add to Outpost" : "Edit")
+                        .buttonStyle(CapButtonStyle())
+                        Button("Open in editor", systemImage: "chevron.left.forwardslash.chevron.right") { store.openInEditor(project) }.buttonStyle(CapButtonStyle())
+                            .keyboardShortcut(store.keys.shortcut(.openEditor)).help(store.keys.tip("Open in editor", .openEditor))
+                        Button("Open in terminal", systemImage: "terminal") { store.openInTerminal(project) }.buttonStyle(CapButtonStyle())
+                            .keyboardShortcut(store.keys.shortcut(.openTerminal)).help(store.keys.tip("Open in terminal", .openTerminal))
+                        if project.config != nil, project.state != .running || store.starting.contains(project.id) {
+                            StartButton(project: project, shortcut: store.keys.shortcut(.start))
+                        }
+                        if project.state != .stopped { StopAllButton(project: project, shortcut: store.keys.shortcut(.stopAll)) }
                     }
                     if project.state == .stopped {
                         Text("Stopped. Start runs \(project.config?.processes?.count ?? 0) processes\(project.config?.docker == nil ? "" : " and its Docker services").")
@@ -173,11 +179,12 @@ struct ProjectDetail: View {
             }
             Spacer()
             if let hostname = tunnel.hostname {
-                Button(copiedTunnel == tunnel ? "Copied" : "Copy URL") {
+                Button(copiedTunnel == tunnel ? "Copied" : "Copy URL", systemImage: copiedTunnel == tunnel ? "checkmark" : "link") {
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.setString("https://" + hostname, forType: .string)
                     copiedTunnel = tunnel
                 }
+                .help(copiedTunnel == tunnel ? "Copied" : "Copy URL")
                 .buttonStyle(CapButtonStyle(compact: true))
             }
         }

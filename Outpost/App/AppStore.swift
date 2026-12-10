@@ -33,6 +33,7 @@ final class AppStore {
     private(set) var updateError: String?      // the last update check or install failed
     var windowVisible = false                  // the scan slows down while only the menu bar shows
     var section = WindowSection.projects       // what the window shows; the menu and the popover can open Settings
+    var editing: ProjectDraft?                 // the project editor shows while it is set
 
     private var processes: [DevProcess] = []
     private var stats: [String: (memoryBytes: UInt64, cpuPercent: Double)] = [:]
@@ -633,6 +634,38 @@ final class AppStore {
             Task { await remap() }
         } catch {
             startError = "projects.yml: \(ConfigStore.describe(error))"
+        }
+    }
+
+    /// Writes the editor's project into projects.yml, under its new name when it was renamed. Returns what failed.
+    func save(_ draft: ProjectDraft) -> String? {
+        let failed = writeProject(draft.name.trimmingCharacters(in: .whitespaces), to: draft.node, renaming: draft.original)
+        if failed == nil { editing = nil }
+        return failed
+    }
+
+    /// Takes a project out of projects.yml after asking. Its folder, and whatever it runs, stay.
+    func remove(project name: String) -> String? {
+        guard alert("Remove \(name) from Outpost?", "Its entry in projects.yml is deleted. The folder stays, and anything it runs keeps running.",
+                    buttons: ["Remove", "Cancel"]) else { return nil }
+        let failed = writeProject(name, to: nil)
+        if failed == nil { editing = nil }
+        return failed
+    }
+
+    private func writeProject(_ name: String, to entry: Node?, renaming old: String? = nil) -> String? {
+        do {
+            let yaml = (try? String(contentsOf: ConfigStore.url, encoding: .utf8)) ?? ""
+            let updated = try ConfigStore.project(name, to: entry, renaming: old == name ? nil : old, in: yaml)
+            try FileManager.default.createDirectory(at: ConfigStore.url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try updated.write(to: ConfigStore.url, atomically: true, encoding: .utf8)
+            // Loaded here, like `set`, so the list shows the change as the editor closes.
+            config = try ConfigStore.parse(updated)
+            configModified = ConfigStore.modified()
+            Task { await remap() }
+            return nil
+        } catch {
+            return "projects.yml: \(ConfigStore.describe(error))"
         }
     }
 

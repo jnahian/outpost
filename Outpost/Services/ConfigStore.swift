@@ -47,6 +47,17 @@ enum ConfigStore {
         return try Yams.serialize(node: .mapping(root))
     }
 
+    /// The file with one project's entry set, or removed when the entry is nil. `old` is the name it had before a
+    /// rename. Rewritten by Yams, like `adding`.
+    static func project(_ name: String, to entry: Node?, renaming old: String? = nil, in yaml: String) throws -> String {
+        var root = try Yams.compose(yaml: yaml)?.mapping ?? Node.Mapping([])
+        var projects = root["projects"]?.mapping ?? Node.Mapping([])
+        if let old { projects[old] = nil }
+        projects[name] = entry
+        root["projects"] = projects.isEmpty ? nil : .mapping(projects)
+        return try Yams.serialize(node: .mapping(root))
+    }
+
     /// One line for the banner. Yams puts the line number in its syntax errors.
     static func describe(_ error: Error) -> String {
         if case DecodingError.keyNotFound(let key, let context) = error {

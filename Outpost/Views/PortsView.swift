@@ -90,11 +90,11 @@ struct PortsView: View {
 
     @ViewBuilder private func action(_ row: PortRow) -> some View {
         if let process = row.process {
-            Button("Kill") { store.kill([process.id]) }
+            Button("Kill", systemImage: "xmark.octagon") { store.kill([process.id]) }.help("Kill")
                 .buttonStyle(CapButtonStyle(kind: .danger, compact: true))
                 .accessibilityLabel("Kill process on \(String(row.port))")
         } else if let container = row.container {
-            Button("Stop") { store.perform(.stop, on: container) }
+            Button("Stop", systemImage: "stop.fill") { store.perform(.stop, on: container) }.help("Stop")
                 .buttonStyle(CapButtonStyle(kind: .danger, compact: true))
                 .accessibilityLabel("Stop container on \(String(row.port))")
         }

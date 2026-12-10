@@ -12,7 +12,7 @@ struct MenuBarView: View {
                 Text("Colima \(store.colimaLabel)").fontWeight(.semibold)
                 Spacer()
                 if let colima = store.colima {
-                    Button(colima.running ? "Stop" : "Start") { store.toggleColima() }
+                    Button(colima.running ? "Stop" : "Start", systemImage: colima.running ? "stop.fill" : "play.fill") { store.toggleColima() }.help(colima.running ? "Stop Colima" : "Start Colima")
                         .buttonStyle(CapButtonStyle(kind: colima.running ? .normal : .primary, compact: true))
                         .disabled(store.colimaBusy)
                         .accessibilityLabel(colima.running ? "Stop Colima" : "Start Colima")
@@ -67,20 +67,23 @@ struct MenuBarView: View {
                     openWindow(id: "main")
                     NSApp.activate(ignoringOtherApps: true)
                 } label: {
-                    Text("Settings").frame(maxWidth: .infinity)
+                    Label("Settings", systemImage: "gearshape").frame(maxWidth: .infinity)
                 }
                 .buttonStyle(CapButtonStyle())
+                .help("Settings")
                 Button {
                     openWindow(id: "main")
                     NSApp.activate(ignoringOtherApps: true)
                 } label: {
-                    Text("Open Outpost").frame(maxWidth: .infinity)
+                    Label("Open Outpost", systemImage: "macwindow").frame(maxWidth: .infinity)
                 }
                 .buttonStyle(CapButtonStyle(kind: .primary))
+                .help("Open Outpost")
             }
         }
         .padding(14)
         .frame(width: 320)
+        .labelStyle(.titleAndIcon)
         .font(.system(size: 13))
         .foregroundStyle(Theme.text)
         .background(Color(.sRGB, red: 22 / 255, green: 28 / 255, blue: 40 / 255, opacity: 0.78))

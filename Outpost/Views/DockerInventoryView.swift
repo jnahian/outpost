@@ -82,10 +82,10 @@ struct DockerInventoryView: View {
 
     /// Off while a container uses it: Docker refuses, even when that container is stopped.
     private func remove(_ id: String, users: [DockerInventory.User], action: @escaping () -> Void) -> some View {
-        Button("Remove", action: action)
+        Button("Remove", systemImage: "trash", action: action)
             .buttonStyle(CapButtonStyle(kind: .danger, compact: true))
             .disabled(!users.isEmpty || store.removing.contains(id))
-            .help(users.isEmpty ? id : "Used by \(self.users(users))")
+            .help(users.isEmpty ? "Remove \(id)" : "Used by \(self.users(users))")
     }
 
     private func users(_ users: [DockerInventory.User]) -> String {
