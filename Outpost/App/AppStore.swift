@@ -29,12 +29,13 @@ final class AppStore {
     private(set) var inventoryError: String?   // listing, or removing an image or a volume, failed
     private(set) var removing: Set<String> = []   // the images and volumes being removed
     private(set) var checks: [Health.Check] = []
-    private(set) var updating = false
+    private(set) var update: UpdateState?      // a check, download or install under way, or an update waiting for the quit
     private(set) var updateError: String?      // the last update check or install failed
     var windowVisible = false                  // the scan slows down while only the menu bar shows
     var section = WindowSection.projects       // what the window shows; the menu and the popover can open Settings
     var editing: ProjectDraft?                 // the project editor shows while it is set
 
+    private var staged: URL?                   // the next version's Outpost.app, put in place when Outpost quits
     private var processes: [DevProcess] = []
     private var stats: [String: (memoryBytes: UInt64, cpuPercent: Double)] = [:]
     private var brewOutdated: (checked: Date, names: [String]?)?   // brew outdated runs at most once a day
@@ -58,6 +59,10 @@ final class AppStore {
         colimaService = ColimaService(profile: profile)
         docker = DockerClient(socketPath: dockerSocket)
         reloadKeys()
+        // An update chosen for the next launch goes in place as Outpost quits, so the next open starts it.
+        NotificationCenter.default.addObserver(forName: NSApplication.willTerminateNotification, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated { self.installStaged() }
+        }
     }
 
     /// Keeps everything fresh until the calling task is cancelled.
@@ -374,38 +379,101 @@ final class AppStore {
         }
     }
 
-    /// Looks for a newer release, installs it and relaunches. Asking, it reports what it found and asks before installing.
+    enum UpdateState: Equatable {
+        case checking
+        case downloading(version: String, received: Int64, total: Int64?)
+        case installing(version: String)
+        case ready(version: String)   // downloaded and unpacked; it goes in place when Outpost quits
+    }
+
+    /// A check, download or install is under way.
+    var updating: Bool {
+        guard let update else { return false }
+        if case .ready = update { return false }
+        return true
+    }
+
+    /// Looks for a newer release, downloads it, then installs it and relaunches, or keeps it for the next launch.
+    /// Asking, it reports what it found and lets the user pick when it installs; the timed check installs at once.
     func checkForUpdates(asking: Bool = true) {
-        guard !updating else { return }
-        updating = true
+        guard update == nil else { return }
+        update = .checking
         Task {
-            defer { updating = false }
             do {
                 guard let release = try await Updater.newest(), Updater.isNewer(release.version, than: Updater.currentVersion) else {
+                    update = nil
                     updateError = nil
                     if asking { _ = alert("Outpost is up to date", "Version \(Updater.currentVersion) is the newest release.", buttons: ["OK"]) }
                     return
                 }
-                if asking, !alert("Outpost \(release.version) is available", "You have \(Updater.currentVersion). Started projects keep running while Outpost relaunches.",
-                                  buttons: ["Install and Relaunch", "Later"]) { return }
-                try await Updater.install(release, over: Bundle.main.bundleURL)
-                try Updater.relaunch(Bundle.main.bundleURL, inBackground: !asking)
-                NSApp.terminate(nil)
+                var now = true
+                if asking {
+                    switch choice("Outpost \(release.version) is available",
+                                  "You have \(Updater.currentVersion). Update Now relaunches Outpost once it is downloaded; started projects keep running. On Next Launch installs it when you quit Outpost.",
+                                  buttons: ["Update Now", "On Next Launch", "Later"]) {
+                    case 0: now = true
+                    case 1: now = false
+                    default: update = nil; return
+                    }
+                }
+                let version = release.version, app = Bundle.main.bundleURL
+                update = .downloading(version: version, received: 0, total: nil)
+                let dmg = try await Updater.download(release, beside: app) { received, total in
+                    guard case .downloading = self.update else { return }   // a last poll can land after the download ends
+                    self.update = .downloading(version: version, received: received, total: total)
+                }
+                update = .installing(version: version)
+                let unpacked = try await Updater.unpack(dmg, holding: release)
+                if now {
+                    try Updater.replace(app, with: unpacked)
+                    try Updater.relaunch(app, inBackground: !asking)
+                    NSApp.terminate(nil)
+                } else {
+                    staged = unpacked
+                    update = .ready(version: version)
+                }
+                updateError = nil
             } catch {
+                update = nil
                 updateError = error.localizedDescription
                 if asking { _ = alert("Outpost could not update", error.localizedDescription, buttons: ["OK"]) }
             }
         }
     }
 
+    /// Installs the update kept for the next launch now, and relaunches.
+    func relaunchToUpdate() {
+        guard let unpacked = staged else { return }
+        do {
+            staged = nil
+            try Updater.replace(Bundle.main.bundleURL, with: unpacked)
+            try Updater.relaunch(Bundle.main.bundleURL, inBackground: false)
+            NSApp.terminate(nil)
+        } catch {
+            update = nil
+            updateError = error.localizedDescription
+        }
+    }
+
+    private func installStaged() {
+        guard let unpacked = staged else { return }
+        staged = nil
+        try? Updater.replace(Bundle.main.bundleURL, with: unpacked)
+    }
+
     /// True when the first button is chosen.
     private func alert(_ title: String, _ text: String, buttons: [String]) -> Bool {
+        choice(title, text, buttons: buttons) == 0
+    }
+
+    /// The index of the button chosen.
+    private func choice(_ title: String, _ text: String, buttons: [String]) -> Int {
         let alert = NSAlert()
         alert.messageText = title
         alert.informativeText = text
         for button in buttons { alert.addButton(withTitle: button) }
         NSApp.activate(ignoringOtherApps: true)
-        return alert.runModal() == .alertFirstButtonReturn
+        return alert.runModal().rawValue - NSApplication.ModalResponse.alertFirstButtonReturn.rawValue
     }
 
     /// Reloads projects.yml when it is saved.

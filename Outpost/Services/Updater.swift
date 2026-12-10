@@ -60,35 +60,79 @@ enum Updater {
         }
     }
 
-    /// Downloads the release's DMG and puts its Outpost.app in place of `app`.
-    static func install(_ release: Release, over app: URL) async throws {
+    /// Downloads the release's DMG into a new folder beside `app`. `progress` gets the bytes received and the total,
+    /// when the server sends one.
+    static func download(_ release: Release, beside app: URL, progress: @escaping @MainActor @Sendable (Int64, Int64?) -> Void) async throws -> URL {
         // A build run from Xcode or DerivedData must not replace itself.
         guard app.deletingLastPathComponent().lastPathComponent == "Applications" else {
             throw Failure(errorDescription: "Outpost updates itself only when it runs from an Applications folder.")
         }
         guard let url = release.dmg else { throw Failure(errorDescription: "Release \(release.version) has no DMG.") }
-        let (download, _) = try await URLSession.shared.download(from: url)
         let work = try FileManager.default.url(for: .itemReplacementDirectory, in: .userDomainMask, appropriateFor: app, create: true)
-        defer { try? FileManager.default.removeItem(at: work) }
-        let dmg = work.appendingPathComponent("Outpost.dmg"), mount = work.appendingPathComponent("mount")
-        try FileManager.default.moveItem(at: download, to: dmg)
-        try FileManager.default.createDirectory(at: mount, withIntermediateDirectories: true)
-        try await Tool.check(["hdiutil", "attach", "-nobrowse", "-readonly", "-mountpoint", mount.path, dmg.path])
-
-        let staged = work.appendingPathComponent("Outpost.app")
+        let dmg = work.appendingPathComponent("Outpost.dmg")
         do {
-            try FileManager.default.copyItem(at: mount.appendingPathComponent("Outpost.app"), to: staged)
-            try await Tool.check(["hdiutil", "detach", mount.path])
+            try await download(url, to: dmg, progress: progress)
         } catch {
-            _ = try? await Tool.check(["hdiutil", "detach", mount.path])
+            try? FileManager.default.removeItem(at: work)
             throw error
         }
-        let bundle = Bundle(url: staged)
-        guard bundle?.bundleIdentifier == Bundle.main.bundleIdentifier,
-              bundle?.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String == release.version else {
-            throw Failure(errorDescription: "The \(release.version) download does not hold Outpost \(release.version).")
+        return dmg
+    }
+
+    /// Copies the Outpost.app out of a downloaded DMG into the DMG's folder, ready for `replace`.
+    static func unpack(_ dmg: URL, holding release: Release) async throws -> URL {
+        let work = dmg.deletingLastPathComponent()
+        do {
+            let mount = work.appendingPathComponent("mount"), staged = work.appendingPathComponent("Outpost.app")
+            try FileManager.default.createDirectory(at: mount, withIntermediateDirectories: true)
+            try await Tool.check(["hdiutil", "attach", "-nobrowse", "-readonly", "-mountpoint", mount.path, dmg.path])
+            do {
+                try FileManager.default.copyItem(at: mount.appendingPathComponent("Outpost.app"), to: staged)
+                try await Tool.check(["hdiutil", "detach", mount.path])
+            } catch {
+                _ = try? await Tool.check(["hdiutil", "detach", mount.path])
+                throw error
+            }
+            try? FileManager.default.removeItem(at: dmg)
+            let bundle = Bundle(url: staged)
+            guard bundle?.bundleIdentifier == Bundle.main.bundleIdentifier,
+                  bundle?.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String == release.version else {
+                throw Failure(errorDescription: "The \(release.version) download does not hold Outpost \(release.version).")
+            }
+            return staged
+        } catch {
+            try? FileManager.default.removeItem(at: work)
+            throw error
         }
+    }
+
+    /// Puts a staged Outpost.app in place of `app` and removes the folder it was staged in.
+    static func replace(_ app: URL, with staged: URL) throws {
+        defer { try? FileManager.default.removeItem(at: staged.deletingLastPathComponent()) }
         _ = try FileManager.default.replaceItemAt(app, withItemAt: staged)
+    }
+
+    /// `URLSession.download(from:)` reports no progress, so the task is polled while it runs.
+    private static func download(_ url: URL, to file: URL, progress: @escaping @MainActor @Sendable (Int64, Int64?) -> Void) async throws {
+        try await withCheckedThrowingContinuation { (done: CheckedContinuation<Void, Error>) in
+            let task = URLSession.shared.downloadTask(with: url) { temporary, response, error in
+                // The temporary file is deleted when this returns, so it is moved here.
+                let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+                if let error { return done.resume(throwing: error) }
+                guard let temporary, status == 200 else {
+                    return done.resume(throwing: Failure(errorDescription: "GitHub answered \(status) for the download."))
+                }
+                done.resume(with: Result { try FileManager.default.moveItem(at: temporary, to: file) })
+            }
+            task.resume()
+            Task {
+                while task.state == .running {
+                    let total = task.countOfBytesExpectedToReceive
+                    await progress(task.countOfBytesReceived, total > 0 ? total : nil)
+                    try? await Task.sleep(for: .milliseconds(200))
+                }
+            }
+        }
     }
 
     /// Opens `app` again once this process has quit.

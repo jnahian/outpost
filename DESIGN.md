@@ -216,6 +216,7 @@ when it means the same thing, or adds a row.
 | Open projects.yml | `doc.text` |
 | Edit keybindings.json | `keyboard` |
 | Check for Updates | `arrow.down.circle` |
+| Relaunch to Update | `arrow.clockwise` |
 
 Sections and Settings pages have their own symbol (`WindowSection.icon`, `SettingsView.Page.icon`).
 
@@ -260,6 +261,10 @@ One window, two columns: a 190 pt glass navigation panel and the main column.
     `secondary` (or a failed write in `danger`), Cancel and a `.primary` Save.
   - A problem (`projects.yml` does not parse, a start failed) is a glass banner under the title row, monospaced,
     in `danger`.
+  - An update being downloaded or installed is a glass banner under the title row, in every section: the
+    `arrow.down.circle` symbol in `secondary`, what is happening with the bytes received and the percentage, and a
+    linear progress bar tinted `primary` (indeterminate until the size is known, and while unpacking). An update
+    kept for the next launch says so, with a compact `.primary` Relaunch to Update pill on the right.
 - **Ports** and the **Docker** container list: a solid panel with an uppercase header row, rows 38 pt tall,
   a white 7% line above each row, 16 pt side padding.
 - **Docker**: a glass Colima card (dot, state, profile and resources, one button), then a tab switch (Containers,
@@ -287,7 +292,8 @@ One window, two columns: a 190 pt glass navigation panel and the main column.
 ## Menu bar
 
 The menu bar item is the icon and the count of running projects. Its popover (`MenuBarView`) is 320 pt wide,
-tinted `rgba(22, 28, 40, 0.78)`, with 14 pt padding and 12 pt gaps: a Colima row with a compact button,
+tinted `rgba(22, 28, 40, 0.78)`, with 14 pt padding and 12 pt gaps: a Colima row with a compact button, the
+update banner while an update downloads or waits for the quit,
 two-column glass project tiles (radius 14: dot and name, RAM, Start or Stop all), a "Top consumers" list of the
 five heaviest processes with RAM and CPU, a Launch at login switch, and a full-width `.primary` Open Outpost
 button.

@@ -65,6 +65,8 @@ struct MainWindow: View {
                         .glass(radius: Radius.inset)
                 }
 
+                UpdateBanner()
+
                 switch section {
                 case .projects:
                     // With nothing picked, the heaviest project is shown.
@@ -205,5 +207,53 @@ extension AppStore {
 
     var colimaDot: Color {
         colimaBusy ? Theme.amber : colima?.running == true ? Theme.green : Theme.grey
+    }
+}
+
+/// A download or install under way, or an update waiting for the quit, with a pill that relaunches into it.
+/// Shown over the main column and in the menu bar popover; nothing while idle or checking.
+struct UpdateBanner: View {
+    @Environment(AppStore.self) private var store
+
+    var body: some View {
+        if let update = store.update, update != .checking {
+            HStack(spacing: Space.gap) {
+                Image(systemName: "arrow.down.circle").foregroundStyle(Theme.secondary)
+                VStack(alignment: .leading, spacing: Space.control) {
+                    Text(title(update)).monospacedDigit().lineLimit(2)
+                    switch update {
+                    case let .downloading(_, received, total?):
+                        ProgressView(value: Double(received), total: Double(max(total, 1)))
+                    case .downloading, .installing:
+                        ProgressView()   // no size yet, or unpacking: an indeterminate bar
+                    default:
+                        EmptyView()
+                    }
+                }
+                .progressViewStyle(.linear)
+                .tint(Theme.primary)
+                if case .ready = update {
+                    Spacer(minLength: 0)
+                    Button("Relaunch to Update", systemImage: "arrow.clockwise") { store.relaunchToUpdate() }
+                        .help("Relaunch to Update")
+                        .buttonStyle(CapButtonStyle(kind: .primary, compact: true))
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Space.panel)
+            .padding(.vertical, Space.row)
+            .glass(radius: Radius.inset)
+        }
+    }
+
+    private func title(_ update: AppStore.UpdateState) -> String {
+        switch update {
+        case .checking: ""
+        case let .downloading(version, received, total):
+            "Downloading Outpost \(version): \(received.formatted(.byteCount(style: .file)))"
+                + (total.map { " of \($0.formatted(.byteCount(style: .file))) (\(Int(Double(received) / Double(max($0, 1)) * 100))%)" } ?? "")
+        case let .installing(version): "Installing Outpost \(version)…"
+        case let .ready(version): "Outpost \(version) installs when Outpost quits."
+        }
     }
 }
