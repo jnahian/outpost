@@ -45,6 +45,7 @@ import Testing
     #expect(inventory.volumes[0].created != nil)
     #expect(inventory.volumes[1].size == nil)                 // -1: not measured
     #expect(inventory.volumes[1].anonymous && !inventory.volumes[0].anonymous)
+    #expect(inventory.volumes[1].prunedByDefault && !inventory.volumes[0].prunedByDefault)   // unused and anonymous
 
     #expect(inventory.networks.map(\.name) == ["bridge", "shop_default"])
     #expect(inventory.networks[1].users.map(\.name) == ["shop-db-1"])

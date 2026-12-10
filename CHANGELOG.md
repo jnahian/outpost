@@ -9,6 +9,10 @@
 - Projects can be added, edited and removed in the app: Add project in the Projects title row, and Edit (or Add to
   Outpost, for a project that is not in `projects.yml` yet) on the project's console. The editor writes the
   project's name, folder, processes, Docker services and environment to `projects.yml`.
+- Docker › Volumes has a checkbox on each unused volume and a Prune for the ticked ones. Anonymous volumes start
+  ticked; untick one to keep it, or tick a named one to prune it too.
+- Check for Updates offers Update Now or Update on Next Launch, and the download and install show their progress
+  in Settings › Updates and the menu bar popover.
 
 ### Changed
 

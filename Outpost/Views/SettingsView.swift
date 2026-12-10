@@ -30,7 +30,6 @@ struct SettingsView: View {
     }
 
     @Environment(AppStore.self) private var store
-    @State private var page = Page.general
     @State private var launchesAtLogin = SMAppService.mainApp.status == .enabled
     @State private var loginError: String?
     @State private var pickingFolder = false
@@ -48,8 +47,8 @@ struct SettingsView: View {
     private var pages: some View {
         VStack(alignment: .leading, spacing: Space.stack) {
             ForEach(Page.allCases, id: \.self) { item in
-                Button { page = item } label: { Label(item.rawValue, systemImage: item.icon) }
-                    .buttonStyle(NavRowStyle(selected: page == item))
+                Button { store.settingsPage = item } label: { Label(item.rawValue, systemImage: item.icon) }
+                    .buttonStyle(NavRowStyle(selected: store.settingsPage == item))
             }
         }
         .padding(Space.row)
@@ -65,7 +64,7 @@ struct SettingsView: View {
                 Text("projects.yml does not parse, so settings cannot be changed here. \(error)").foregroundStyle(.red)
             }
 
-            switch page {
+            switch store.settingsPage {
             case .general:
                 Section("General") {
                     Toggle("Launch at login", isOn: $launchesAtLogin)
@@ -149,7 +148,19 @@ struct SettingsView: View {
                     Toggle("Update automatically", isOn: Binding { settings.autoUpdate ?? true } set: { store.set("auto_update", to: $0) })
                     LabeledContent("Version \(Updater.currentVersion)") {
                         Button(store.updating ? "Checking…" : "Check for Updates", systemImage: "arrow.down.circle") { store.checkForUpdates() }
-                            .disabled(store.updating)
+                            .disabled(store.updating || store.updateReady != nil)
+                    }
+                    if let download = store.download {
+                        if download.fraction < 1 {
+                            ProgressView("Downloading Outpost \(download.version)", value: download.fraction)
+                        } else {
+                            ProgressView("Installing Outpost \(download.version)")
+                        }
+                    }
+                    if let version = store.updateReady {
+                        LabeledContent("Outpost \(version) is installed and runs from the next launch.") {
+                            Button("Relaunch Now", systemImage: "arrow.clockwise") { store.relaunchForUpdate() }
+                        }
                     }
                     if let error = store.updateError {
                         Text(error).foregroundStyle(.red)
@@ -157,7 +168,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Updates")
                 } footer: {
-                    Text("Every 6 hours Outpost looks for a newer release on GitHub, installs it and relaunches. Started projects keep running.")
+                    Text("Every 6 hours Outpost looks for a newer release on GitHub, installs it and relaunches. Started projects keep running. Check for Updates asks whether to relaunch now or at the next launch.")
                 }
             case .keys:
                 Section {

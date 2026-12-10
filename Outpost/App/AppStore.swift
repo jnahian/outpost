@@ -31,8 +31,11 @@ final class AppStore {
     private(set) var checks: [Health.Check] = []
     private(set) var updating = false
     private(set) var updateError: String?      // the last update check or install failed
+    private(set) var download: (version: String, fraction: Double)?   // an update being downloaded; 1 while it installs
+    private(set) var updateReady: String?      // the version installed in place, which runs from the next launch
     var windowVisible = false                  // the scan slows down while only the menu bar shows
     var section = WindowSection.projects       // what the window shows; the menu and the popover can open Settings
+    var settingsPage = SettingsView.Page.general   // an update shows its progress on the Updates page
     var editing: ProjectDraft?                 // the project editor shows while it is set
 
     private var processes: [DevProcess] = []
@@ -321,14 +324,28 @@ final class AppStore {
         remove(volume.name, ["volume", "rm", volume.name])
     }
 
+    /// Removes the volumes ticked in the Volumes list, in one `docker volume rm`.
+    func prune(_ volumes: [DockerInventory.Volume]) {
+        let bytes = volumes.compactMap(\.size).reduce(0, +)
+        guard alert("Prune \(volumes.count) \(volumes.count == 1 ? "volume" : "volumes")?",
+                    "Deletes the data in them. This cannot be undone.\n\nFrees \(bytes.formatted(.byteCount(style: .file))).",
+                    buttons: ["Prune", "Cancel"]) else { return }
+        remove(volumes.map(\.name), ["volume", "rm"] + volumes.map(\.name))
+    }
+
     private func remove(_ id: String, _ command: [String]) {
-        guard removing.insert(id).inserted else { return }
+        remove([id], command)
+    }
+
+    private func remove(_ ids: [String], _ command: [String]) {
+        guard removing.isDisjoint(with: ids) else { return }
+        removing.formUnion(ids)
         Task {
             var failure: String?
             do { try await Tool.check(["docker"] + command, environment: ["DOCKER_HOST": "unix://" + dockerSocket]) } catch { failure = error.localizedDescription }
             await refreshInventory()
             if let failure { inventoryError = failure }   // shown until the next refresh
-            removing.remove(id)
+            removing.subtract(ids)
         }
     }
 
@@ -355,14 +372,15 @@ final class AppStore {
     private func updateLoop() async {
         try? await Task.sleep(for: .seconds(60))   // at login the network may not be up yet
         while !Task.isCancelled {
-            if config.settings?.autoUpdate ?? true { checkForUpdates(asking: false) }
+            if config.settings?.autoUpdate ?? true, updateReady == nil { checkForUpdates(asking: false) }
             try? await Task.sleep(for: .seconds(6 * 3600))
         }
     }
 
-    /// Looks for a newer release, installs it and relaunches. Asking, it reports what it found and asks before installing.
+    /// Looks for a newer release, installs it and relaunches. Asking, it reports what it found and asks whether to
+    /// install now and relaunch, or install and leave the relaunch to the next launch.
     func checkForUpdates(asking: Bool = true) {
-        guard !updating else { return }
+        guard !updating, updateReady == nil else { return }
         updating = true
         Task {
             defer { updating = false }
@@ -372,9 +390,26 @@ final class AppStore {
                     if asking { _ = alert("Outpost is up to date", "Version \(Updater.currentVersion) is the newest release.", buttons: ["OK"]) }
                     return
                 }
-                if asking, !alert("Outpost \(release.version) is available", "You have \(Updater.currentVersion). Started projects keep running while Outpost relaunches.",
-                                  buttons: ["Install and Relaunch", "Later"]) { return }
-                try await Updater.install(release, over: Bundle.main.bundleURL)
+                var now = true
+                if asking {
+                    let choice = choose("Outpost \(release.version) is available",
+                                        "You have \(Updater.currentVersion). Started projects keep running while Outpost relaunches.",
+                                        buttons: ["Update Now", "Update on Next Launch", "Later"])
+                    guard choice < 2 else { return }
+                    now = choice == 0
+                    section = .settings
+                    settingsPage = .updates
+                }
+                download = (release.version, 0)
+                defer { download = nil }
+                try await Updater.install(release, over: Bundle.main.bundleURL) { fraction in
+                    Task { @MainActor in self.download?.fraction = fraction }
+                }
+                updateError = nil
+                guard now else {
+                    updateReady = release.version
+                    return
+                }
                 try Updater.relaunch(Bundle.main.bundleURL, inBackground: !asking)
                 NSApp.terminate(nil)
             } catch {
@@ -384,14 +419,29 @@ final class AppStore {
         }
     }
 
+    /// Relaunches into the update installed for the next launch.
+    func relaunchForUpdate() {
+        do {
+            try Updater.relaunch(Bundle.main.bundleURL, inBackground: false)
+            NSApp.terminate(nil)
+        } catch {
+            updateError = error.localizedDescription
+        }
+    }
+
     /// True when the first button is chosen.
     private func alert(_ title: String, _ text: String, buttons: [String]) -> Bool {
+        choose(title, text, buttons: buttons) == 0
+    }
+
+    /// The index of the chosen button.
+    private func choose(_ title: String, _ text: String, buttons: [String]) -> Int {
         let alert = NSAlert()
         alert.messageText = title
         alert.informativeText = text
         for button in buttons { alert.addButton(withTitle: button) }
         NSApp.activate(ignoringOtherApps: true)
-        return alert.runModal() == .alertFirstButtonReturn
+        return alert.runModal().rawValue - NSApplication.ModalResponse.alertFirstButtonReturn.rawValue
     }
 
     /// Reloads projects.yml when it is saved.
