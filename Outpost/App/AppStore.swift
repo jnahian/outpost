@@ -94,6 +94,8 @@ final class AppStore {
 
     /// Reads the capture helper's files every 10 seconds, window or not, so they never pile up.
     private func networkLoop() async {
+        // The tests run inside the app, which must not read and delete the real capture files.
+        guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
         while !Task.isCancelled {
             await networkLog.ingest()
             captureInstalled = CaptureHelper.installed

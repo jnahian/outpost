@@ -86,25 +86,34 @@ actor NetworkLog {
             .dropLast()
         guard !files.isEmpty else { return }
         let local = Self.localAddresses()
+        // One file at a time, deleted once its connections are stored, so a quit loses none.
         for file in files {
             if let data = try? Data(contentsOf: file) {
                 for packet in Packets.read([UInt8](data)) { tracker.add(packet, local: local) }
             }
+            store(tracker.takeChanges(now: .now))
             try? FileManager.default.removeItem(at: file)
         }
-        store(tracker.takeChanges(now: .now))
     }
 
     /// Writes the tracker's changes, raising flags for what is new, in one transaction.
     func store(_ changes: [(key: String, connection: ConnectionTracker.Connection)]) {
         guard !changes.isEmpty else { return }
         run("BEGIN")
-        for (key, connection) in changes {
+        for (key, var connection) in changes {
             if let id = connection.id {
-                run("UPDATE connections SET end = ?, host = ?, pid = ?, process = ?, via = ?, bytes_out = ?, bytes_in = ? WHERE id = ?",
+                // The process stays as first stored: its full name came from its path then.
+                run("""
+                    UPDATE connections SET end = ?, host = ?, pid = COALESCE(pid, ?), process = COALESCE(process, ?), via = COALESCE(via, ?),
+                        bytes_out = ?, bytes_in = ? WHERE id = ?
+                    """,
                     connection.end, connection.host, connection.pid, connection.process, connection.via, connection.bytesOut, connection.bytesIn, id)
             } else {
                 let path = connection.pid.flatMap(Self.path)
+                // pktap cuts a name at 16 characters ("Google Chrome He"); the executable's name is whole.
+                if let path, let name = connection.process, name.count >= 15, path.split(separator: "/").last?.hasPrefix(name) == true {
+                    connection.process = String(path.split(separator: "/").last!)
+                }
                 run("""
                     INSERT INTO connections (start, end, transport, outbound, local_address, local_port, remote_address, remote_port,
                         host, pid, process, via, path, bytes_out, bytes_in) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
