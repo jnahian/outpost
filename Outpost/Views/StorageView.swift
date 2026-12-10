@@ -12,7 +12,7 @@ struct StorageView: View {
                     Text(summary).foregroundStyle(Theme.secondary)
                 }
                 Spacer()
-                Button(store.measuring ? "Measuring…" : "Measure again") { store.measureBuildFolders() }
+                Button(store.measuring ? "Measuring…" : "Measure again", systemImage: "arrow.clockwise") { store.measureBuildFolders() }
                     .buttonStyle(CapButtonStyle())
                     .disabled(store.measuring)
             }
@@ -33,7 +33,7 @@ struct StorageView: View {
                 ForEach(store.dockerDisk) { line in
                     dockerColumns(type: line.type, count: line.active == line.totalCount ? line.totalCount : "\(line.totalCount), \(line.active) in use",
                                   size: line.size, reclaimable: line.reclaimable,
-                                  action: Button("Prune") { store.prune(line) }
+                                  action: Button("Prune", systemImage: "scissors") { store.prune(line) }
                                       .buttonStyle(CapButtonStyle(kind: .danger, compact: true))
                                       .disabled(store.pruning.contains(line.type)))
                         .frame(minHeight: 38)
@@ -90,7 +90,7 @@ struct StorageView: View {
             folder: Text(path).font(Theme.mono).foregroundStyle(Theme.code),
             size: folder.bytes.map { Int64($0).formatted(.byteCount(style: .file)) } ?? "measuring",
             changed: folder.modified.map { Text($0, format: .relative(presentation: .named)) } ?? Text("-"),
-            action: Button("Move to Trash") { store.moveToTrash(folder) }
+            action: Button("Move to Trash", systemImage: "trash") { store.moveToTrash(folder) }
                 .buttonStyle(CapButtonStyle(kind: .danger, compact: true))
                 .disabled(running)
                 .help(running ? "\(folder.repository.lastPathComponent) is running" : folder.url.path)

@@ -155,7 +155,7 @@ struct StartButton: View {
     var body: some View {
         let starting = store.starting.contains(project.id)
         Button { store.start(project) } label: {
-            Text(starting ? "Starting" : "Start").frame(maxWidth: fillsWidth ? .infinity : nil)
+            Label(starting ? "Starting" : "Start", systemImage: "play.fill").frame(maxWidth: fillsWidth ? .infinity : nil)
         }
         .buttonStyle(CapButtonStyle(kind: .primary))
         .keyboardShortcut(shortcut)
@@ -176,7 +176,7 @@ struct StopAllButton: View {
         Button {
             if store.config.settings?.confirmStopAll ?? true { confirming = true } else { store.stopAll(project) }
         } label: {
-            Text("Stop all").fontWeight(.semibold).frame(maxWidth: fillsWidth ? .infinity : nil)
+            Label("Stop all", systemImage: "stop.fill").fontWeight(.semibold).frame(maxWidth: fillsWidth ? .infinity : nil)
         }
         .buttonStyle(CapButtonStyle())
         .keyboardShortcut(shortcut)

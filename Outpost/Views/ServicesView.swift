@@ -57,10 +57,10 @@ struct ServicesView: View {
             actions: HStack(spacing: 6) {
                 if !service.needsSudo {
                     if service.running || service.status == "started" {
-                        Button("Stop") { store.perform(.stop, on: service) }
-                        Button("Restart") { store.perform(.restart, on: service) }
+                        Button("Stop", systemImage: "stop.fill") { store.perform(.stop, on: service) }
+                        Button("Restart", systemImage: "arrow.clockwise") { store.perform(.restart, on: service) }
                     } else {
-                        Button("Start") { store.perform(.start, on: service) }
+                        Button("Start", systemImage: "play.fill") { store.perform(.start, on: service) }
                     }
                 }
             }

@@ -28,7 +28,7 @@ struct LogView: View {
                 Text("Log: \(name)").sectionLabel()
                 Spacer()
                 Text(command).font(Theme.mono).foregroundStyle(Theme.secondary).lineLimit(1).textSelection(.enabled)
-                Button(copied ? "Copied" : "Copy") {
+                Button(copied ? "Copied" : "Copy", systemImage: copied ? "checkmark" : "doc.on.doc") {
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.setString(command, forType: .string)
                     copied = true
@@ -43,10 +43,10 @@ struct LogView: View {
                     .frame(height: 26)
                     .background(Color.white.opacity(0.1), in: Capsule())
                     .overlay(Capsule().strokeBorder(Color.white.opacity(0.2)))
-                Button(paused ? "Resume" : "Pause") { paused.toggle() }
+                Button(paused ? "Resume" : "Pause", systemImage: paused ? "play.fill" : "pause.fill") { paused.toggle() }
                     .keyboardShortcut(store.keys.shortcut(.pauseLog)).help(store.keys.label(.pauseLog))
                 if case .pane = source {} else {   // a pane is read whole each time, so there is nothing to clear
-                    Button("Clear") { (text, since) = ("", Int(Date.now.timeIntervalSince1970)) }
+                    Button("Clear", systemImage: "eraser") { (text, since) = ("", Int(Date.now.timeIntervalSince1970)) }
                         .keyboardShortcut(store.keys.shortcut(.clearLog)).help(store.keys.label(.clearLog))
                 }
             }

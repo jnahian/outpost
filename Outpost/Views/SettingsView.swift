@@ -14,6 +14,19 @@ struct SettingsView: View {
     enum Page: String, CaseIterable {
         case general = "General", codeFolders = "Code folders", tools = "Tools", docker = "Docker", stopping = "Stopping",
              logs = "Logs", updates = "Updates", keys = "Keyboard shortcuts"
+
+        var icon: String {
+            switch self {
+            case .general: "slider.horizontal.3"
+            case .codeFolders: "folder"
+            case .tools: "wrench.and.screwdriver"
+            case .docker: "shippingbox"
+            case .stopping: "stop.circle"
+            case .logs: "doc.text"
+            case .updates: "arrow.down.circle"
+            case .keys: "keyboard"
+            }
+        }
     }
 
     @Environment(AppStore.self) private var store
@@ -36,7 +49,7 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: 2) {
             ForEach(Page.allCases, id: \.self) { item in
                 Button { page = item } label: {
-                    Text(item.rawValue)
+                    Label(item.rawValue, systemImage: item.icon)
                         .padding(.horizontal, 10)
                         .frame(maxWidth: .infinity, minHeight: 34, alignment: .leading)
                         .background(Color.white.opacity(page == item ? 0.16 : 0), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
@@ -86,16 +99,16 @@ struct SettingsView: View {
                         HStack {
                             Text(directory)
                             Spacer()
-                            Button("Remove") {
+                            Button("Remove", systemImage: "trash") {
                                 let rest = codeDirs.filter { $0 != directory }
                                 store.set("code_dirs", to: rest.isEmpty ? nil : rest)
                             }
                         }
                     }
                     HStack {
-                        Button("Add Folder…") { pickingFolder = true }
+                        Button("Add Folder…", systemImage: "folder.badge.plus") { pickingFolder = true }
                         Spacer()
-                        Button("Open projects.yml") { NSWorkspace.shared.open(ConfigStore.url) }
+                        Button("Open projects.yml", systemImage: "doc.text") { NSWorkspace.shared.open(ConfigStore.url) }
                     }
                 } header: {
                     Text("Code folders")
@@ -141,7 +154,7 @@ struct SettingsView: View {
                 Section {
                     Toggle("Update automatically", isOn: Binding { settings.autoUpdate ?? true } set: { store.set("auto_update", to: $0) })
                     LabeledContent("Version \(Updater.currentVersion)") {
-                        Button(store.updating ? "Checking…" : "Check for Updates") { store.checkForUpdates() }
+                        Button(store.updating ? "Checking…" : "Check for Updates", systemImage: "arrow.down.circle") { store.checkForUpdates() }
                             .disabled(store.updating)
                     }
                     if let error = store.updateError {
@@ -160,7 +173,7 @@ struct SettingsView: View {
                     ForEach(store.keysError.map { [$0] } ?? store.keys.problems, id: \.self) {
                         Text("keybindings.json: \($0)").foregroundStyle(.red)
                     }
-                    Button("Edit keybindings.json") { store.editKeys() }
+                    Button("Edit keybindings.json", systemImage: "keyboard") { store.editKeys() }
                 } header: {
                     Text("Keyboard shortcuts")
                 } footer: {

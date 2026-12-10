@@ -14,7 +14,7 @@ struct HealthView: View {
                     Text("Checked every 30 seconds while this window is open.").foregroundStyle(Theme.secondary)
                 }
                 Spacer()
-                Button("Check again") { Task { await store.refreshHealth() } }
+                Button("Check again", systemImage: "arrow.clockwise") { Task { await store.refreshHealth() } }
                     .buttonStyle(CapButtonStyle())
             }
             .padding(.horizontal, 16)

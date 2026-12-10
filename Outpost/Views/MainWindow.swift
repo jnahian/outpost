@@ -9,6 +9,18 @@ enum WindowSection: String, CaseIterable {
     case storage = "Storage"
     case health = "Health"
     case settings = "Settings"
+
+    var icon: String {
+        switch self {
+        case .projects: "folder"
+        case .ports: "network"
+        case .docker: "shippingbox"
+        case .services: "gearshape.2"
+        case .storage: "internaldrive"
+        case .health: "heart.text.square"
+        case .settings: "gearshape"
+        }
+    }
 }
 
 struct MainWindow: View {
@@ -42,7 +54,7 @@ struct MainWindow: View {
                             .background(Color.white.opacity(0.1), in: Capsule())
                             .overlay(Capsule().strokeBorder(Color.white.opacity(0.2)))
                     } else if section == .projects {
-                        Button("Add project") { store.editing = ProjectDraft() }.buttonStyle(CapButtonStyle())
+                        Button("Add project", systemImage: "plus") { store.editing = ProjectDraft() }.buttonStyle(CapButtonStyle())
                     }
                 }
                 .padding(.horizontal, 4)
@@ -94,6 +106,7 @@ struct MainWindow: View {
         .ignoresSafeArea()
         .preferredColorScheme(.dark)
         .focusEffectDisabled()
+        .labelStyle(.titleAndIcon)
         .sheet(item: Binding { store.editing } set: { store.editing = $0 }) { ProjectEditor(draft: $0) }
     }
 
@@ -114,7 +127,7 @@ struct MainWindow: View {
             }
             .buttonStyle(CapButtonStyle())
             .disabled(store.colima == nil || store.colimaBusy)
-            row(.settings, icon: "gearshape").help(store.keys.label(.settings))   // its key is on Outpost › Settings…, which works with the window closed
+            row(.settings).help(store.keys.label(.settings))   // its key is on Outpost › Settings…, which works with the window closed
                 .padding(.top, 6)
         }
         .padding([.horizontal, .bottom], 10)
@@ -125,12 +138,10 @@ struct MainWindow: View {
         .background(WindowButtons())
     }
 
-    private func row(_ item: WindowSection, icon: String? = nil) -> some View {
+    private func row(_ item: WindowSection) -> some View {
         Button { store.section = item } label: {
             HStack {
-                if let icon {
-                    Image(systemName: icon).foregroundStyle(Theme.secondary)
-                }
+                Image(systemName: item.icon).foregroundStyle(Theme.secondary).frame(width: 18)
                 Text(item.rawValue)
                 Spacer()
                 Text(count(item)).font(.system(size: 12)).foregroundStyle(Theme.secondary).monospacedDigit()

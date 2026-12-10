@@ -28,13 +28,13 @@ struct ProjectDetail: View {
                         }
                         Spacer()
                         // An observed project is added to projects.yml, with its name and folder filled in.
-                        Button(project.config == nil ? "Add to Outpost" : "Edit") {
+                        Button(project.config == nil ? "Add to Outpost" : "Edit", systemImage: project.config == nil ? "plus" : "pencil") {
                             store.editing = ProjectDraft(name: project.name, path: (project.id.path as NSString).abbreviatingWithTildeInPath, config: project.config)
                         }
                         .buttonStyle(CapButtonStyle())
-                        Button("Open in editor") { store.openInEditor(project) }.buttonStyle(CapButtonStyle())
+                        Button("Open in editor", systemImage: "chevron.left.forwardslash.chevron.right") { store.openInEditor(project) }.buttonStyle(CapButtonStyle())
                             .keyboardShortcut(store.keys.shortcut(.openEditor)).help(store.keys.label(.openEditor))
-                        Button("Open in terminal") { store.openInTerminal(project) }.buttonStyle(CapButtonStyle())
+                        Button("Open in terminal", systemImage: "terminal") { store.openInTerminal(project) }.buttonStyle(CapButtonStyle())
                             .keyboardShortcut(store.keys.shortcut(.openTerminal)).help(store.keys.label(.openTerminal))
                         if project.config != nil, project.state != .running || store.starting.contains(project.id) {
                             StartButton(project: project, shortcut: store.keys.shortcut(.start)).help(store.keys.label(.start))
@@ -135,21 +135,21 @@ struct ProjectDetail: View {
                 }
                 .foregroundStyle(Theme.secondary)
                 if process.window == nil, let project, !store.isAdopted(process, in: project) {
-                    Button("Adopt") { store.adopt(process, in: project) }
+                    Button("Adopt", systemImage: "plus.circle") { store.adopt(process, in: project) }
                         .buttonStyle(CapButtonStyle(compact: true))
                         .accessibilityLabel("Add \(process.name) to projects.yml")
                 }
                 if process.window == nil {
-                    Button("Kill") { store.kill([process.id]) }
+                    Button("Kill", systemImage: "xmark.octagon") { store.kill([process.id]) }
                         .buttonStyle(CapButtonStyle(kind: .danger, compact: true))
                         .accessibilityLabel("Kill \(process.name)")
                 } else {
                     if let project, project.config?.processes?[process.name] != nil {
-                        Button("Restart") { store.restart(process, in: project) }
+                        Button("Restart", systemImage: "arrow.clockwise") { store.restart(process, in: project) }
                             .buttonStyle(CapButtonStyle(compact: true))
                             .accessibilityLabel("Restart \(process.name)")
                     }
-                    Button("Stop") { store.stop(process) }
+                    Button("Stop", systemImage: "stop.fill") { store.stop(process) }
                         .buttonStyle(CapButtonStyle(kind: .danger, compact: true))
                         .accessibilityLabel("Stop \(process.name)")
                 }
@@ -178,7 +178,7 @@ struct ProjectDetail: View {
             }
             Spacer()
             if let hostname = tunnel.hostname {
-                Button(copiedTunnel == tunnel ? "Copied" : "Copy URL") {
+                Button(copiedTunnel == tunnel ? "Copied" : "Copy URL", systemImage: copiedTunnel == tunnel ? "checkmark" : "link") {
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.setString("https://" + hostname, forType: .string)
                     copiedTunnel = tunnel

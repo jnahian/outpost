@@ -19,7 +19,7 @@ struct DockerView: View {
                     }
                     Spacer()
                     if let colima = store.colima {
-                        Button(colima.running ? "Stop Colima" : "Start Colima") { store.toggleColima() }
+                        Button(colima.running ? "Stop Colima" : "Start Colima", systemImage: colima.running ? "stop.fill" : "play.fill") { store.toggleColima() }
                             .buttonStyle(CapButtonStyle(kind: colima.running ? .normal : .primary))
                             .disabled(store.colimaBusy)
                     }
@@ -112,10 +112,10 @@ struct ContainerRows: View {
                     state: Text(container.status).foregroundStyle(Theme.secondary),
                     actions: HStack(spacing: 6) {
                         if container.isRunning {
-                            Button("Stop") { store.perform(.stop, on: container) }
-                            Button("Restart") { store.perform(.restart, on: container) }
+                            Button("Stop", systemImage: "stop.fill") { store.perform(.stop, on: container) }
+                            Button("Restart", systemImage: "arrow.clockwise") { store.perform(.restart, on: container) }
                         } else {
-                            Button("Start") { store.perform(.start, on: container) }
+                            Button("Start", systemImage: "play.fill") { store.perform(.start, on: container) }
                         }
                     }
                     .buttonStyle(CapButtonStyle(compact: true))

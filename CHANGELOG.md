@@ -13,6 +13,7 @@
 ### Changed
 
 - The Settings row at the bottom of the navigation has a gear icon and sits below the Colima button.
+- Navigation rows, Settings pages and every button have an icon before their name.
 - The project tiles sit in one row that scrolls sideways, so the console keeps its height however many projects
   there are.
 

@@ -14,7 +14,8 @@ https://claude.ai/artifact/SyCWwdnFmLxPJ1BhZ9Jn3N#artboard-Glass. Every token be
   plain means everything else.
 - **Colour carries state, never decoration.** Green is running, amber is in transition, grey is stopped.
 - **Numbers and identifiers are monospaced** (ports, paths, commands, images), and digits elsewhere are tabular.
-- **No emoji, no icons standing in for words.** Actions are labelled with text.
+- **No emoji, and no icon without its word.** Every action is labelled with text, with an SF Symbol before it
+  (`Button(title, systemImage:)`, shown as title and icon). Navigation and Settings rows have one too.
 
 ## Colour
 
@@ -90,8 +91,8 @@ console 16 pt.
 
 One window, two columns: a 190 pt glass navigation panel and the main column.
 
-- **Navigation**: Projects, Ports, Docker, Services, Storage and Health, each but Storage with a live count on
-  the right. Health's count is the checks that need attention. At the bottom, the Colima pill (dot, state, click to
+- **Navigation**: Projects, Ports, Docker, Services, Storage and Health, each with its symbol in `secondary` in an
+  18 pt column before the name, and each but Storage with a live count on the right. Health's count is the checks that need attention. At the bottom, the Colima pill (dot, state, click to
   start or stop), then a Settings row like the others with a gear before its name.
 - **Settings**: a solid panel. On the left, a 190 pt list of its pages (General, Code folders, Tools, Docker,
   Stopping, Logs, Updates, Keyboard shortcuts), rows like the navigation's; a white 7% line; then the chosen
