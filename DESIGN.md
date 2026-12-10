@@ -90,8 +90,8 @@ console 16 pt.
 One window, two columns: a 190 pt glass navigation panel and the main column.
 
 - **Navigation**: Projects, Ports, Docker, Services, Storage and Health, each but Storage with a live count on
-  the right. Health's count is the checks that need attention. At the bottom, a Settings row like the others, then
-  the Colima pill: dot, state, click to start or stop.
+  the right. Health's count is the checks that need attention. At the bottom, the Colima pill (dot, state, click to
+  start or stop), then a Settings row like the others with a gear before its name.
 - **Settings**: a solid panel. On the left, a 190 pt list of its pages (General, Code folders, Tools, Docker,
   Stopping, Logs, Updates, Keyboard shortcuts), rows like the navigation's; a white 7% line; then the chosen
   page as the system grouped form with its background hidden, at most 680 pt wide.

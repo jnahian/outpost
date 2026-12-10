@@ -101,8 +101,6 @@ struct MainWindow: View {
                 row(item).keyboardShortcut(store.keys.shortcut(key)).help(store.keys.label(key))
             }
             Spacer(minLength: 12)
-            row(.settings).help(store.keys.label(.settings))   // its key is on Outpost › Settings…, which works with the window closed
-                .padding(.bottom, 6)
             Button { store.toggleColima() } label: {
                 HStack(spacing: 8) {
                     StatusDot(color: store.colimaDot, glows: true)
@@ -113,6 +111,8 @@ struct MainWindow: View {
             }
             .buttonStyle(CapButtonStyle())
             .disabled(store.colima == nil || store.colimaBusy)
+            row(.settings, icon: "gearshape").help(store.keys.label(.settings))   // its key is on Outpost › Settings…, which works with the window closed
+                .padding(.top, 6)
         }
         .padding([.horizontal, .bottom], 10)
         .padding(.top, 42)   // the title row and the gap under it: the window buttons sit here, and the rows start level with the body
@@ -122,9 +122,12 @@ struct MainWindow: View {
         .background(WindowButtons())
     }
 
-    private func row(_ item: WindowSection) -> some View {
+    private func row(_ item: WindowSection, icon: String? = nil) -> some View {
         Button { store.section = item } label: {
             HStack {
+                if let icon {
+                    Image(systemName: icon).foregroundStyle(Theme.secondary)
+                }
                 Text(item.rawValue)
                 Spacer()
                 Text(count(item)).font(.system(size: 12)).foregroundStyle(Theme.secondary).monospacedDigit()
