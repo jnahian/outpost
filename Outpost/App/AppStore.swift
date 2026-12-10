@@ -571,6 +571,10 @@ final class AppStore {
         try? await docker.logs(id, since: since)
     }
 
+    func externalLog(_ pid: pid_t) async -> ExternalLog.Source { await ExternalLog.find(pid) }
+
+    func paneLog(socket: String, pane: String) async -> String? { await ExternalLog.capture(socket: socket, pane: pane) }
+
     func stopAll(_ project: Project) {
         let processes = stoppableProcesses(of: project)
         for process in processes { stop(process) }

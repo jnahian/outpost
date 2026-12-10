@@ -107,7 +107,8 @@ One window, two columns: a 190 pt glass navigation panel and the main column.
     message. A process Outpost runs in tmux has `[supervised]` after its command and Stop in place of Kill.
   - An observed process has a normal Adopt pill before Kill, until its command is in `projects.yml`.
   - In the console, a supervised process's name and a container's name are `LinkButtonStyle`: `link`,
-    underlined under a pointing hand. An observed process's name is plain `text`, since it has no log.
+    underlined under a pointing hand. An observed process's name is a link too: its log is the file
+    or tmux pane its output goes to, or, in the log pane's place, a line in `secondary` saying why there is none.
   - Clicking a supervised process's name opens its log on the right half of the console and tints its row
     white 10%. The log pane is `logGround`, radius 12, monospace 12 pt at 1.6 line height, under a "Log: name"
     label with the `tmux attach` command and a Copy pill opposite, then search, Pause and Clear. While it is

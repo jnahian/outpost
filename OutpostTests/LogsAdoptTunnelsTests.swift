@@ -59,3 +59,35 @@ import Testing
     Supervisor().trimLogs(of: [window], cap: 10 << 20)
     #expect(try Data(contentsOf: log) == Data(repeating: 66, count: 5 << 20))
 }
+
+@Test func findsTheFileAProcessStartedElsewhereWritesTo() async throws {
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let output = directory.appendingPathComponent("out.txt"), log = directory.appendingPathComponent("app.log")
+    FileManager.default.createFile(atPath: output.path, contents: nil)
+
+    func run(_ script: String, stdout: FileHandle) throws -> Process {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/bin/sh")
+        process.arguments = ["-c", script]
+        process.standardOutput = stdout
+        try process.run()
+        return process
+    }
+    let redirected = try run("sleep 5", stdout: try FileHandle(forWritingTo: output))
+    let logging = try run("exec 3>>'\(log.path)'; sleep 5", stdout: FileHandle.nullDevice)
+    defer { redirected.terminate(); logging.terminate() }
+    try await Task.sleep(for: .milliseconds(300))
+
+    guard case .file(let found) = await ExternalLog.find(redirected.processIdentifier) else { Issue.record("no file"); return }
+    #expect(found.resolvingSymlinksInPath() == output.resolvingSymlinksInPath())
+    guard case .file(let foundLog) = await ExternalLog.find(logging.processIdentifier) else { Issue.record("no log"); return }
+    #expect(foundLog.resolvingSymlinksInPath() == log.resolvingSymlinksInPath())
+}
+
+@Test func matchesATerminalToItsTmuxPane() {
+    let output = "/dev/ttys003\t%0\n/dev/ttys007\t%4\n"
+    #expect(ExternalLog.paneID(of: "/dev/ttys007", in: output) == "%4")
+    #expect(ExternalLog.paneID(of: "/dev/ttys001", in: output) == nil)
+}
