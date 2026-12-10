@@ -17,7 +17,7 @@ https://claude.ai/artifact/SyCWwdnFmLxPJ1BhZ9Jn3N#artboard-Glass. Every token be
 - **No emoji. Pills are icons, named by a tooltip.** A pill button shows only its SF Symbol
   (`Button(title, systemImage:)`) and its title as a tooltip, with the key after it when it has one ("Open in
   editor (⌘E)"). Stop all on a project tile keeps its title, and the pills on a process row in the console (Adopt, Kill,
-  Restart, Stop) are text only. Navigation and Settings rows,
+  Restart, Stop) are text only. Every pill in the menu bar popover shows icon and title. Navigation and Settings rows,
   and the system buttons in Settings, show icon and title.
 
 ## Backdrop
@@ -166,7 +166,7 @@ Use these rather than rebuilding them from tokens. All are in `Theme.swift` unle
   - Disabled, the whole pill is at 40% opacity; pressed, 70%.
   - It shows only the label's icon. Give it `Button(title, systemImage:)` and `.help(title)`, or
     `.help(store.keys.tip(title, action))` when it has a key. `titled: true` keeps the title: Stop all on a
-    project tile. The process-row pills in the console (Adopt, Kill, Restart, Stop) are text only: a plain
+    project tile. `.environment(\.pillTitles, true)` keeps every title below it: the menu bar popover. The process-row pills in the console (Adopt, Kill, Restart, Stop) are text only: a plain
     `Button(title)`, which has no icon to reduce to.
 - **Start and Stop all** (`StartButton`, `StopAllButton`): the project's one button, on tiles, the console and
   the popover. Stop all asks first unless `confirm_stop_all` is false.
@@ -292,7 +292,7 @@ One window, two columns: a 190 pt glass navigation panel and the main column.
 ## Menu bar
 
 The menu bar item is the icon and the count of running projects. Its popover (`MenuBarView`) is 320 pt wide,
-tinted `rgba(22, 28, 40, 0.78)`, with 14 pt padding and 12 pt gaps: a Colima row with a compact button, the
+tinted `rgba(22, 28, 40, 0.78)`, with 14 pt padding and 12 pt gaps, and its pills show icon and title: a Colima row with a compact button, the
 update banner while an update downloads or waits for the quit,
 two-column glass project tiles (radius 14: dot and name, RAM, Start or Stop all), a "Top consumers" list of the
 five heaviest processes with RAM and CPU, a Launch at login switch, and a full-width `.primary` Open Outpost

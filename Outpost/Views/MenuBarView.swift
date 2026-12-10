@@ -86,6 +86,7 @@ struct MenuBarView: View {
         .padding(Space.section)
         .frame(width: 320)
         .labelStyle(.titleAndIcon)
+        .environment(\.pillTitles, true)
         .font(Theme.body)
         .foregroundStyle(Theme.text)
         .background(Theme.popover)

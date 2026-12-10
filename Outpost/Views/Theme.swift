@@ -210,10 +210,11 @@ struct CapButtonStyle: ButtonStyle {
     var compact = false
     var titled = false   // only Stop all on a project tile keeps its title
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.pillTitles) private var pillTitles
 
     func makeBody(configuration: Configuration) -> some View {
         Group {
-            if titled { configuration.label } else { configuration.label.labelStyle(.iconOnly) }
+            if titled || pillTitles { configuration.label } else { configuration.label.labelStyle(.iconOnly) }
         }
             .fontWeight(kind == .normal ? .regular : .semibold)
             .foregroundStyle(kind == .danger ? Theme.danger : kind == .primary ? Color.white : Theme.text)
@@ -224,6 +225,11 @@ struct CapButtonStyle: ButtonStyle {
             .opacity(!isEnabled ? 0.4 : configuration.isPressed ? 0.7 : 1)
             .contentShape(Capsule())
     }
+}
+
+extension EnvironmentValues {
+    /// Pills show their title beside the icon: set by the menu bar popover.
+    @Entry var pillTitles = false
 }
 
 /// A name that opens something, such as a log: `link` colour, underlined under the pointer.
