@@ -9,11 +9,11 @@ struct DockerView: View {
     @State private var tab = Tab.containers
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 12) {
+        VStack(alignment: .leading, spacing: Space.gap) {
+            VStack(alignment: .leading, spacing: Space.item) {
+                HStack(spacing: Space.gap) {
                     StatusDot(color: store.colimaDot, glows: true)
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: Space.stack) {
                         Text("Colima \(store.colimaLabel)").fontWeight(.bold)
                         Text(summary).foregroundStyle(Theme.secondary)
                     }
@@ -25,21 +25,17 @@ struct DockerView: View {
                     }
                 }
                 if let error = store.colimaError {
-                    Text(error).font(Theme.mono).foregroundStyle(Theme.danger).textSelection(.enabled)
+                    ErrorText(error)
                 }
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 14)
-            .glass()
+            .card()
 
             tabs
             if tab == .containers {
                 ScrollView {
                     ContainerRows(containers: store.containers, wide: true)
                 }
-                .padding(.vertical, 6)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                .solidPanel()
+                .tablePanel()
             } else {
                 DockerInventoryView(tab: tab)
             }
@@ -54,18 +50,17 @@ struct DockerView: View {
 
     /// Pills in a track; the selected one is filled like a selected navigation row.
     private var tabs: some View {
-        HStack(spacing: 2) {
+        HStack(spacing: Space.stack) {
             ForEach(Tab.allCases, id: \.self) { item in
                 Button { tab = item } label: {
-                    Text(item.rawValue).padding(.horizontal, 12).frame(height: 26).contentShape(Capsule())
+                    Text(item.rawValue).padding(.horizontal, Space.gap).frame(height: Metric.compactPill).contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
-                .background(Color.white.opacity(tab == item ? 0.16 : 0), in: Capsule())
+                .background(tab == item ? Theme.selection : .clear, in: Capsule())
             }
         }
-        .padding(2)
-        .background(Color.white.opacity(0.1), in: Capsule())
-        .overlay(Capsule().strokeBorder(Color.white.opacity(0.2)))
+        .padding(Space.stack)
+        .pillTrack()
     }
 
     private var summary: String {
@@ -90,11 +85,11 @@ struct ContainerRows: View {
                 columns(name: Text("Container"), image: "Image", project: "Project", ports: "Port", ram: "RAM", cpu: "CPU",
                         state: Text("State"), actions: Text(""))
                     .sectionLabel()
-                    .padding(.vertical, 8)
+                    .padding(.vertical, Space.item)
             }
             ForEach(containers.sorted { ($0.isRunning ? 0 : 1, $0.name) < ($1.isRunning ? 0 : 1, $1.name) }) { container in
                 columns(
-                    name: HStack(spacing: 8) {
+                    name: HStack(spacing: Space.item) {
                         StatusDot(color: container.isRunning ? Theme.green : Theme.grey)
                         if let logOf {
                             Button(container.service ?? container.name) { logOf.wrappedValue = logOf.wrappedValue == container.id ? nil : container.id }
@@ -110,7 +105,7 @@ struct ContainerRows: View {
                     ram: container.memoryBytes?.memoryText ?? "-",
                     cpu: container.cpuPercent?.cpuText ?? "-",
                     state: Text(container.status).foregroundStyle(Theme.secondary),
-                    actions: HStack(spacing: 6) {
+                    actions: HStack(spacing: Space.control) {
                         if container.isRunning {
                             Button("Stop", systemImage: "stop.fill") { store.perform(.stop, on: container) }.help("Stop")
                             Button("Restart", systemImage: "arrow.clockwise") { store.perform(.restart, on: container) }.help("Restart")
@@ -120,8 +115,8 @@ struct ContainerRows: View {
                     }
                     .buttonStyle(CapButtonStyle(compact: true))
                 )
-                .frame(minHeight: wide ? 38 : 30)
-                .background(Color.white.opacity(logOf?.wrappedValue == container.id ? 0.1 : 0), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .frame(minHeight: wide ? Metric.tableRow : Metric.pill)
+                .rowHighlight(logOf?.wrappedValue == container.id)
                 .rowDivider()
             }
         }
@@ -130,19 +125,19 @@ struct ContainerRows: View {
 
     private func columns(name: some View, image: String, project: String, ports: String, ram: String, cpu: String,
                          state: some View, actions: some View) -> some View {
-        HStack(spacing: 8) {
+        HStack(spacing: Space.item) {
             name.frame(maxWidth: .infinity, alignment: .leading)
             if wide {
                 Text(image).font(Theme.mono).foregroundStyle(Theme.secondary).frame(maxWidth: .infinity, alignment: .leading)
                 Text(project).frame(maxWidth: .infinity, alignment: .leading)
             }
-            Text(ports).frame(width: compact ? 60 : 110, alignment: .leading)
-            Text(ram).frame(width: 76, alignment: .leading)
-            Text(cpu).foregroundStyle(Theme.secondary).frame(width: 56, alignment: .leading)
+            Text(ports).frame(width: compact ? Metric.portsBesideLog : Metric.portsColumn, alignment: .leading)
+            Text(ram).frame(width: Metric.ramColumn, alignment: .leading)
+            Text(cpu).foregroundStyle(Theme.secondary).frame(width: Metric.cpuColumn, alignment: .leading)
             if !compact { state.frame(width: 150, alignment: .leading) }
             actions.frame(width: 130, alignment: .trailing)
         }
         .lineLimit(1)
-        .padding(.horizontal, wide ? 16 : 8)
+        .padding(.horizontal, wide ? Space.panel : Space.item)
     }
 }

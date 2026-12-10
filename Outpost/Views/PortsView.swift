@@ -50,38 +50,24 @@ struct PortsView: View {
             search.isEmpty || [String(row.port), row.name, row.project, row.process.map { String($0.id) } ?? ""]
                 .contains { $0.localizedCaseInsensitiveContains(search) }
         }
-        // The header is pinned inside the scroll view so it gets the same width as the rows beside the scroll bar.
-        ScrollView {
-            LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
-                Section {
-                    ForEach(rows) { row in
-                        columns(
-                            port: Text(":\(String(row.port))").font(Theme.mono.weight(.semibold)).foregroundStyle(Theme.link),
-                            name: row.name,
-                            project: row.project,
-                            pid: row.process.map { String($0.id) } ?? "container",
-                            uptime: uptime(row),
-                            action: action(row)
-                        )
-                        .frame(minHeight: 38)
-                        .rowDivider()
-                    }
-                    if rows.isEmpty {
-                        Text(search.isEmpty ? "Nothing is listening. Start a project to see its ports here." : "No port matches \u{201C}\(search)\u{201D}.")
-                            .foregroundStyle(Theme.secondary)
-                            .padding(28)
-                    }
-                } header: {
-                    columns(port: Text("Port"), name: "Process", project: "Project", pid: "PID", uptime: Text("Uptime"), action: Text(""))
-                        .sectionLabel()
-                        .padding(.vertical, 8)
-                        .background(Theme.ground)
-                }
+        DataTable {
+            ForEach(rows) { row in
+                columns(
+                    port: Text(":\(String(row.port))").font(Theme.mono.weight(.semibold)).foregroundStyle(Theme.link),
+                    name: row.name,
+                    project: row.project,
+                    pid: row.process.map { String($0.id) } ?? "container",
+                    uptime: uptime(row),
+                    action: action(row)
+                )
+                .tableRow()
             }
+            if rows.isEmpty {
+                EmptyMessage(search.isEmpty ? "Nothing is listening. Start a project to see its ports here." : "No port matches \u{201C}\(search)\u{201D}.")
+            }
+        } header: {
+            columns(port: Text("Port"), name: "Process", project: "Project", pid: "PID", uptime: Text("Uptime"), action: Text(""))
         }
-        .padding(.vertical, 6)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .solidPanel()
     }
 
     private func uptime(_ row: PortRow) -> Text {
@@ -101,7 +87,7 @@ struct PortsView: View {
     }
 
     private func columns(port: Text, name: String, project: String, pid: String, uptime: Text, action: some View) -> some View {
-        HStack(spacing: 8) {
+        HStack(spacing: Space.item) {
             port.frame(width: 80, alignment: .leading)
             Text(name).frame(maxWidth: .infinity, alignment: .leading)
             Text(project).frame(maxWidth: .infinity, alignment: .leading)
@@ -111,6 +97,6 @@ struct PortsView: View {
         }
         .monospacedDigit()
         .lineLimit(1)
-        .padding(.horizontal, 16)
+        .padding(.horizontal, Space.panel)
     }
 }

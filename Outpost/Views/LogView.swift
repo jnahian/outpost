@@ -23,8 +23,8 @@ struct LogView: View {
     @State private var copied = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: Space.item) {
+            HStack(spacing: Space.item) {
                 Text("Log: \(name)").sectionLabel()
                 Spacer()
                 Text(command).font(Theme.mono).foregroundStyle(Theme.secondary).lineLimit(1).textSelection(.enabled)
@@ -37,13 +37,10 @@ struct LogView: View {
                 .buttonStyle(CapButtonStyle(compact: true))
                 .accessibilityLabel("Copy the command")
             }
-            HStack(spacing: 8) {
+            HStack(spacing: Space.item) {
                 TextField("Search the log", text: $search)
                     .textFieldStyle(.plain)
-                    .padding(.horizontal, 10)
-                    .frame(height: 26)
-                    .background(Color.white.opacity(0.1), in: Capsule())
-                    .overlay(Capsule().strokeBorder(Color.white.opacity(0.2)))
+                    .pillField(compact: true)
                 Button(paused ? "Resume" : "Pause", systemImage: paused ? "play.fill" : "pause.fill") { paused.toggle() }
                     .keyboardShortcut(store.keys.shortcut(.pauseLog)).help(store.keys.tip(paused ? "Resume" : "Pause", .pauseLog))
                 if case .pane = source {} else {   // a pane is read whole each time, so there is nothing to clear
@@ -65,10 +62,10 @@ struct LogView: View {
                     .lineSpacing(7)   // 1.6 line height at 12 pt
                     .textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(12)
+                    .padding(Space.gap)
             }
             .defaultScrollAnchor(.bottom)
-            .background(Theme.logGround, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .logWell()
         }
         .task(id: source) {
             (text, offset, since) = ("", 0, 0)
@@ -121,13 +118,13 @@ struct ExternalLogView: View {
             case .some(.pane(let socket, let pane)):
                 LogView(name: process.name, command: ExternalLog.command(for: .pane(socket: socket, pane: pane)), source: .pane(socket: socket, pane: pane))
             case .some(.none(let reason)):
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: Space.item) {
                     Text("Log: \(process.name)").sectionLabel()
                     Text(reason)
                         .foregroundStyle(Theme.secondary)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                        .padding(12)
-                        .background(Theme.logGround, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .padding(Space.gap)
+                        .logWell()
                 }
             case nil:
                 Color.clear
@@ -140,7 +137,7 @@ struct ExternalLogView: View {
 /// Turns terminal colour codes into coloured text and drops every other escape sequence.
 enum ANSI {
     private static let colours: [Color] = [
-        Theme.grey, Color(hex: 0xF87171), Theme.green, Theme.amber, Theme.link, Color(hex: 0xD8B4FE), Color(hex: 0x67E8F9), Theme.text,
+        Theme.grey, Theme.red, Theme.green, Theme.amber, Theme.link, Theme.purple, Theme.cyan, Theme.text,
     ]
 
     static func attributed(_ text: String) -> AttributedString {

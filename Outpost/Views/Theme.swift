@@ -10,12 +10,63 @@ enum Theme {
     static let link = Color(hex: 0x9CC4FF)
     static let primary = Color(hex: 0x1B66D9)
     static let danger = Color(hex: 0xFFB4AB)
-    static let dangerBorder = Color(hex: 0xF87171).opacity(0.45)
+    static let red = Color(hex: 0xF87171)
+    static let dangerBorder = red.opacity(0.45)
     static let green = Color(hex: 0x4ADE80)
     static let amber = Color(hex: 0xFBBF24)
     static let grey = Color(hex: 0x6B7484)
+    static let purple = Color(hex: 0xD8B4FE)   // log text only
+    static let cyan = Color(hex: 0x67E8F9)     // log text only
+    static let popover = Color(.sRGB, red: 22 / 255, green: 28 / 255, blue: 40 / 255, opacity: 0.78)
 
+    // Lines and fills over the ground: white at a low opacity, lightest first.
+    static let divider = Color.white.opacity(0.07)
+    static let fill = Color.white.opacity(0.1)
+    static let track = Color.white.opacity(0.14)
+    static let selection = Color.white.opacity(0.16)
+    static let stroke = Color.white.opacity(0.2)
+
+    static let sectionTitle = Font.system(size: 22, weight: .semibold)
+    static let consoleTitle = Font.system(size: 18, weight: .semibold)
+    static let tileName = Font.system(size: 14, weight: .bold)
+    static let body = Font.system(size: 13)
+    static let detail = Font.system(size: 12)
+    static let label = Font.system(size: 11, weight: .semibold)
     static let mono = Font.system(size: 12, design: .monospaced)
+}
+
+/// Spacing, smallest first. Stacks and padding use these, never a bare number.
+enum Space {
+    static let stack: CGFloat = 2      // a line over its detail, navigation rows, tab pills in their track
+    static let group: CGFloat = 4      // a group label over its rows, a caption's inset beside a panel
+    static let control: CGFloat = 6    // pills side by side, a panel's inset above and below its rows
+    static let item: CGFloat = 8       // items in a row, a table header's padding
+    static let row: CGFloat = 10       // inside a navigation row and the navigation panel, a menu bar tile
+    static let gap: CGFloat = 12       // between panels, the window's padding, inside a tile
+    static let section: CGFloat = 14   // between console groups, a card's height padding, the popover's padding
+    static let panel: CGFloat = 16     // inside the console, the side padding of a card and a table row
+    static let empty: CGFloat = 28     // around the message in an empty table
+}
+
+enum Radius {
+    static let panel: CGFloat = 18   // glass and solid panels
+    static let tile: CGFloat = 14    // menu bar tiles
+    static let inset: CGFloat = 12   // the log, the problem banner, the stopped message
+    static let row: CGFloat = 10     // a navigation row, a highlighted table row
+}
+
+/// Fixed heights and widths that recur. A column width used by one table stays in that table.
+enum Metric {
+    static let pill: CGFloat = 30
+    static let compactPill: CGFloat = 26
+    static let navRow: CGFloat = 34
+    static let tableRow: CGFloat = 38
+    static let sidebar: CGFloat = 190       // the navigation panel and the Settings page list
+    static let iconColumn: CGFloat = 18     // a navigation row's symbol, so the names line up
+    static let ramColumn: CGFloat = 76
+    static let cpuColumn: CGFloat = 56
+    static let portsColumn: CGFloat = 110
+    static let portsBesideLog: CGFloat = 60
 }
 
 extension Color {
@@ -44,7 +95,7 @@ struct Backdrop: View {
 
 extension View {
     /// A translucent panel that lets the backdrop through: navigation, project tiles, the Colima card.
-    func glass(radius: CGFloat = 18, fill: Double = 0.07, border: Double = 0.16) -> some View {
+    func glass(radius: CGFloat = Radius.panel, fill: Double = 0.07, border: Double = 0.16) -> some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         return background(Color.white.opacity(fill), in: shape)
             .overlay(shape.strokeBorder(Color.white.opacity(border)))
@@ -53,18 +104,102 @@ extension View {
 
     /// A near-opaque panel for dense content: the project console and the tables.
     func solidPanel() -> some View {
-        let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: Radius.panel, style: .continuous)
         return background(Theme.ground.opacity(0.9), in: shape)
-            .overlay(shape.strokeBorder(Color.white.opacity(0.1)))
+            .overlay(shape.strokeBorder(Theme.fill))
+    }
+
+    /// A glass card at the top of a section: Colima, Storage, Health.
+    func card() -> some View {
+        padding(.horizontal, Space.panel).padding(.vertical, Space.section).glass()
+    }
+
+    /// A solid panel that fills the rest of the column, with its rows inset from its top and bottom edges.
+    func tablePanel() -> some View {
+        padding(.vertical, Space.control).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top).solidPanel()
+    }
+
+    /// A table row: at least 38 pt tall, with a line above it.
+    func tableRow() -> some View {
+        frame(minHeight: Metric.tableRow).rowDivider()
+    }
+
+    /// Tints the row whose log is open.
+    func rowHighlight(_ on: Bool) -> some View {
+        background(on ? Theme.fill : .clear, in: RoundedRectangle(cornerRadius: Radius.row, style: .continuous))
+    }
+
+    /// The pill shape of a text field or a tab track: white 10% fill, white 20% border.
+    func pillTrack() -> some View {
+        background(Theme.fill, in: Capsule()).overlay(Capsule().strokeBorder(Theme.stroke))
+    }
+
+    /// A text field in a pill, 30 pt tall, or 26 pt beside compact buttons.
+    func pillField(compact: Bool = false) -> some View {
+        padding(.horizontal, compact ? Space.row : Space.gap).frame(height: compact ? Metric.compactPill : Metric.pill).pillTrack()
+    }
+
+    /// The ground of the log pane.
+    func logWell() -> some View {
+        background(Theme.logGround, in: RoundedRectangle(cornerRadius: Radius.inset, style: .continuous))
     }
 
     /// Small uppercase caption over a group or a table column.
     func sectionLabel() -> some View {
-        font(.system(size: 11, weight: .semibold)).tracking(0.55).textCase(.uppercase).foregroundStyle(Theme.secondary)
+        font(Theme.label).tracking(0.55).textCase(.uppercase).foregroundStyle(Theme.secondary)
     }
 
     func rowDivider() -> some View {
-        overlay(alignment: .top) { Color.white.opacity(0.07).frame(height: 1) }
+        overlay(alignment: .top) { Theme.divider.frame(height: 1) }
+    }
+}
+
+/// A solid panel with a column header pinned above scrolling rows. The header is pinned inside the scroll
+/// view so it gets the same width as the rows beside the scroll bar.
+struct DataTable<Header: View, Rows: View>: View {
+    @ViewBuilder let rows: Rows
+    @ViewBuilder let header: Header
+
+    var body: some View {
+        ScrollView {
+            LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
+                Section {
+                    rows
+                } header: {
+                    header.sectionLabel().padding(.vertical, Space.item).background(Theme.ground)
+                }
+            }
+        }
+        .tablePanel()
+    }
+}
+
+/// What an empty table says, in its middle.
+struct EmptyMessage: View {
+    let text: String
+    init(_ text: String) { self.text = text }
+
+    var body: some View { Text(text).foregroundStyle(Theme.secondary).padding(Space.empty) }
+}
+
+/// An error from a command, shown as it came: monospaced, in `danger`, selectable.
+struct ErrorText: View {
+    let text: String
+    init(_ text: String) { self.text = text }
+
+    var body: some View { Text(text).font(Theme.mono).foregroundStyle(Theme.danger).textSelection(.enabled) }
+}
+
+/// A row in the navigation panel or the Settings page list: filled white 16% while selected.
+struct NavRowStyle: ButtonStyle {
+    let selected: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .padding(.horizontal, Space.row)
+            .frame(maxWidth: .infinity, minHeight: Metric.navRow, alignment: .leading)
+            .background(selected ? Theme.selection : .clear, in: RoundedRectangle(cornerRadius: Radius.row, style: .continuous))
+            .contentShape(Rectangle())
     }
 }
 
@@ -82,10 +217,10 @@ struct CapButtonStyle: ButtonStyle {
         }
             .fontWeight(kind == .normal ? .regular : .semibold)
             .foregroundStyle(kind == .danger ? Theme.danger : kind == .primary ? Color.white : Theme.text)
-            .padding(.horizontal, compact ? 8 : 12)
-            .frame(minHeight: compact ? 26 : 30)
-            .background(kind == .primary ? Theme.primary : Color.white.opacity(0.1), in: Capsule())
-            .overlay(Capsule().strokeBorder(kind == .danger ? Theme.dangerBorder : Color.white.opacity(0.2)))
+            .padding(.horizontal, compact ? Space.item : Space.gap)
+            .frame(minHeight: compact ? Metric.compactPill : Metric.pill)
+            .background(kind == .primary ? Theme.primary : Theme.fill, in: Capsule())
+            .overlay(Capsule().strokeBorder(kind == .danger ? Theme.dangerBorder : Theme.stroke))
             .opacity(!isEnabled ? 0.4 : configuration.isPressed ? 0.7 : 1)
             .contentShape(Capsule())
     }

@@ -32,42 +32,37 @@ struct MainWindow: View {
     var body: some View {
         let totalCPU = store.projects.reduce(0) { $0 + $1.totalCPU }
         let section = store.section
-        HStack(alignment: .top, spacing: 12) {
+        HStack(alignment: .top, spacing: Space.gap) {
             navigation
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    Text(section.rawValue).font(.system(size: 22, weight: .semibold))
+            VStack(alignment: .leading, spacing: Space.gap) {
+                HStack(alignment: .firstTextBaseline, spacing: Space.gap) {
+                    Text(section.rawValue).font(Theme.sectionTitle)
                     Text("\(store.projects.filter { $0.state != .stopped }.count) running, \(store.projects.reduce(0) { $0 + $1.totalRAM }.memoryText), \(totalCPU.formatted(.number.precision(.fractionLength(0))))% CPU")
                         .foregroundStyle(Theme.secondary)
                         .monospacedDigit()
                     Spacer()
                 }
-                .frame(minHeight: 30)
+                .frame(minHeight: Metric.pill)
                 .overlay(alignment: .trailing) {   // an overlay, so the field does not make this row taller than the others
                     if section == .ports {
                         TextField("Port, process or project", text: $portSearch)
                             .textFieldStyle(.plain)
                             .focused($searchFocused)
                             .onExitCommand { portSearch = "" }
-                            .padding(.horizontal, 12)
-                            .frame(width: 240, height: 30)
-                            .background(Color.white.opacity(0.1), in: Capsule())
-                            .overlay(Capsule().strokeBorder(Color.white.opacity(0.2)))
+                            .pillField()
+                            .frame(width: 240)
                     } else if section == .projects {
                         Button("Add project", systemImage: "plus") { store.editing = ProjectDraft() }.help("Add project").buttonStyle(CapButtonStyle())
                     }
                 }
-                .padding(.horizontal, 4)
+                .padding(.horizontal, Space.group)
 
                 if let problem = store.configError.map({ "projects.yml: \($0). Using the last good config." }) ?? store.startError {
-                    Text(problem)
-                        .font(Theme.mono)
-                        .foregroundStyle(Theme.danger)
-                        .textSelection(.enabled)
+                    ErrorText(problem)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 10)
-                        .glass(radius: 12)
+                        .padding(.horizontal, Space.panel)
+                        .padding(.vertical, Space.row)
+                        .glass(radius: Radius.inset)
                 }
 
                 switch section {
@@ -92,9 +87,9 @@ struct MainWindow: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
-        .padding(12)
+        .padding(Space.gap)
         .frame(minWidth: 940, minHeight: 600)
-        .font(.system(size: 13))
+        .font(Theme.body)
         .foregroundStyle(Theme.text)
         .background {
             KeyCommand(shortcut: store.keys.shortcut(.searchPorts)) {
@@ -111,14 +106,14 @@ struct MainWindow: View {
     }
 
     private var navigation: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: Space.stack) {
             ForEach(WindowSection.allCases.filter { $0 != .settings }, id: \.self) { item in
                 let key = KeyAction(rawValue: item.rawValue.lowercased())!
                 row(item).keyboardShortcut(store.keys.shortcut(key)).help(store.keys.label(key))
             }
-            Spacer(minLength: 12)
+            Spacer(minLength: Space.gap)
             Button { store.toggleColima() } label: {
-                HStack(spacing: 8) {
+                HStack(spacing: Space.item) {
                     StatusDot(color: store.colimaDot, glows: true)
                     Text("Colima \(store.colimaLabel)")
                     Spacer(minLength: 0)
@@ -128,11 +123,11 @@ struct MainWindow: View {
             .buttonStyle(CapButtonStyle())
             .disabled(store.colima == nil || store.colimaBusy)
             row(.settings).help(store.keys.label(.settings))   // its key is on Outpost › Settings…, which works with the window closed
-                .padding(.top, 6)
+                .padding(.top, Space.control)
         }
-        .padding([.horizontal, .bottom], 10)
-        .padding(.top, 42)   // the title row and the gap under it: the window buttons sit here, and the rows start level with the body
-        .frame(width: 190)
+        .padding([.horizontal, .bottom], Space.row)
+        .padding(.top, Space.gap + Metric.pill)   // the title row and the gap under it: the window buttons sit here, and the rows start level with the body
+        .frame(width: Metric.sidebar)
         .frame(maxHeight: .infinity)
         .glass()
         .background(WindowButtons())
@@ -141,17 +136,13 @@ struct MainWindow: View {
     private func row(_ item: WindowSection) -> some View {
         Button { store.section = item } label: {
             HStack {
-                Image(systemName: item.icon).foregroundStyle(Theme.secondary).frame(width: 18)
+                Image(systemName: item.icon).foregroundStyle(Theme.secondary).frame(width: Metric.iconColumn)
                 Text(item.rawValue)
                 Spacer()
-                Text(count(item)).font(.system(size: 12)).foregroundStyle(Theme.secondary).monospacedDigit()
+                Text(count(item)).font(Theme.detail).foregroundStyle(Theme.secondary).monospacedDigit()
             }
-            .padding(.horizontal, 10)
-            .frame(minHeight: 34)
-            .background(Color.white.opacity(store.section == item ? 0.16 : 0), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(NavRowStyle(selected: store.section == item))
     }
 
     private func count(_ section: WindowSection) -> String {
@@ -175,8 +166,8 @@ private struct WindowButtons: NSViewRepresentable {
     func updateNSView(_ nsView: NSView, context: Context) {}
 
     final class Mover: NSView {
-        private let left: CGFloat = 12 + 10   // window padding, then the panel's
-        private let middle: CGFloat = 12 + 30 / 2   // the middle of the title row
+        private let left = Space.gap + Space.row   // window padding, then the panel's
+        private let middle = Space.gap + Metric.pill / 2   // the middle of the title row
 
         override func viewDidMoveToWindow() {
             guard let window else { return }
