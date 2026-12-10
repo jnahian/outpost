@@ -8,6 +8,7 @@ enum WindowSection: String, CaseIterable {
     case services = "Services"
     case storage = "Storage"
     case health = "Health"
+    case network = "Network"
     case settings = "Settings"
 
     var icon: String {
@@ -18,6 +19,7 @@ enum WindowSection: String, CaseIterable {
         case .services: "gearshape.2"
         case .storage: "internaldrive"
         case .health: "heart.text.square"
+        case .network: "antenna.radiowaves.left.and.right"
         case .settings: "gearshape"
         }
     }
@@ -49,6 +51,13 @@ struct MainWindow: View {
                             .textFieldStyle(.plain)
                             .focused($searchFocused)
                             .onExitCommand { portSearch = "" }
+                            .pillField()
+                            .frame(width: 240)
+                    } else if section == .network {
+                        @Bindable var store = store
+                        TextField("Process, host or address", text: $store.networkSearch)
+                            .textFieldStyle(.plain)
+                            .onExitCommand { store.networkSearch = "" }
                             .pillField()
                             .frame(width: 240)
                     } else if section == .projects {
@@ -83,6 +92,8 @@ struct MainWindow: View {
                     StorageView()
                 case .health:
                     HealthView()
+                case .network:
+                    NetworkView()
                 case .settings:
                     SettingsView()
                 }
@@ -155,6 +166,7 @@ struct MainWindow: View {
         case .services: String(store.services.filter(\.running).count)
         case .storage: ""
         case .health: store.checks.isEmpty ? "" : String(store.checks.filter { $0.level == .warning || $0.level == .failing }.count)
+        case .network: store.captureInstalled ? String(store.recentFlags) : ""
         case .settings: ""
         }
     }

@@ -10,9 +10,13 @@
 		0259DBF4D2D324BBB516BFFD /* ProcessScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E51C552CC35A9C60FAE7B28 /* ProcessScanner.swift */; };
 		037EB3DAE88D36567E308FF2 /* ColimaService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53F669E4E07BD96F401B4518 /* ColimaService.swift */; };
 		0DAC8076A48E376098E5201E /* StorageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C4C836664B8D1A7A6E3BB4E /* StorageView.swift */; };
+		0EC11CC73AB5C7DF4F98B9D2 /* NetworkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4B3E5E6D4DB39623425EE4 /* NetworkTests.swift */; };
 		15CE52CADFE45061507DC13E /* ProjectConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B5F84300C45E32C350F064B /* ProjectConfig.swift */; };
+		1AABB979384C46CAFE197AC9 /* CaptureHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80A0FA2C319FEAEFD1502FD8 /* CaptureHelper.swift */; };
 		23266A317DCE3FD59C282738 /* Container.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CF1C73C1BFFEC5AC945A991 /* Container.swift */; };
+		25E36C364E1B2EA41144CB1B /* NetworkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAF8CB173C1ADDA4FE74FDB7 /* NetworkView.swift */; };
 		2C1056C727F607EBFD9B100A /* BrewServicesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19CE18F5C02AEB9973EBC0F8 /* BrewServicesTests.swift */; };
+		38826A013EDBD39A6902AECA /* Packets.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7DB58B016DC0A59148FBC76 /* Packets.swift */; };
 		3EFCDDE09A284DC6B1A4D5D9 /* LogsAdoptTunnelsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B38F7F768BB62C3960EF4AAB /* LogsAdoptTunnelsTests.swift */; };
 		46695B150B3C670DC5372FD3 /* ProjectDetail.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E4069714848A239B2749456 /* ProjectDetail.swift */; };
 		4D39F016E14CD1166C3FF3A1 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 0712B324924C1DE68D354E1F /* Assets.xcassets */; };
@@ -20,6 +24,7 @@
 		53E8C0B431AEC6B76CA60532 /* ProjectMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88874E9272B2F2B2E52D57D8 /* ProjectMapper.swift */; };
 		552C680EC3CC53A2497EBD34 /* MainWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5914ABF2BA930290E65C9DA /* MainWindow.swift */; };
 		5C2BBC762B559A58DDFC515D /* ExternalLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = F77E920BAC7E1599665F5B46 /* ExternalLog.swift */; };
+		5F28D2CBF2BEB3F0944B7BDE /* NetworkLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = D768FC78A6F175545BC6D7A9 /* NetworkLog.swift */; };
 		64C8255F3AC822B987242E49 /* BrewServices.swift in Sources */ = {isa = PBXBuildFile; fileRef = A49C796BFE2D7A011B61980D /* BrewServices.swift */; };
 		745DDB19C7F582D55E59ACD0 /* DevProcess.swift in Sources */ = {isa = PBXBuildFile; fileRef = F248D4FE644BEA9DC209FCA7 /* DevProcess.swift */; };
 		7763C1BF11FA10068B3B509E /* AppStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8ED80134AC3C342A14819BD8 /* AppStore.swift */; };
@@ -53,6 +58,7 @@
 		ED3C62B750875FD98BFD48CF /* DockerInventoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C60C7AFDF81D7C0047966258 /* DockerInventoryView.swift */; };
 		EEABA94DB32C2E89168087D7 /* DockerInventory.swift in Sources */ = {isa = PBXBuildFile; fileRef = B92390FD88986EDEE23B068D /* DockerInventory.swift */; };
 		F44062814B5F1A0E3BCF5AE5 /* Keybindings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2466516717D89BCDF57A1860 /* Keybindings.swift */; };
+		FE704BE836D7FB21B34C3CF6 /* ConnectionTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FAF8124B7FA95B2FB17CD9E /* ConnectionTracker.swift */; };
 		FF4775925D614745B8541A55 /* Project.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBE00A78680FB78800B8C6AD /* Project.swift */; };
 		FF8DC38B0193E0E29F4AEAED /* Yams in Frameworks */ = {isa = PBXBuildFile; productRef = FD888C4941135E109C69430C /* Yams */; };
 /* End PBXBuildFile section */
@@ -70,6 +76,7 @@
 /* Begin PBXFileReference section */
 		03D1C3F71D2C9F0962288B5B /* Supervisor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Supervisor.swift; sourceTree = "<group>"; };
 		0712B324924C1DE68D354E1F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		0FAF8124B7FA95B2FB17CD9E /* ConnectionTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionTracker.swift; sourceTree = "<group>"; };
 		10B14DDBF367A77ECAE42B0C /* ProcessScannerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessScannerTests.swift; sourceTree = "<group>"; };
 		19CE18F5C02AEB9973EBC0F8 /* BrewServicesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrewServicesTests.swift; sourceTree = "<group>"; };
 		2466516717D89BCDF57A1860 /* Keybindings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keybindings.swift; sourceTree = "<group>"; };
@@ -91,6 +98,7 @@
 		71493E26668D2B888B62CB5D /* HealthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthView.swift; sourceTree = "<group>"; };
 		762E27245A87E21337278AF5 /* Health.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Health.swift; sourceTree = "<group>"; };
 		7B5F84300C45E32C350F064B /* ProjectConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectConfig.swift; sourceTree = "<group>"; };
+		80A0FA2C319FEAEFD1502FD8 /* CaptureHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureHelper.swift; sourceTree = "<group>"; };
 		87E5D5ED29738EE92CF00B36 /* ServicesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServicesView.swift; sourceTree = "<group>"; };
 		88874E9272B2F2B2E52D57D8 /* ProjectMapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectMapper.swift; sourceTree = "<group>"; };
 		8ED80134AC3C342A14819BD8 /* AppStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStore.swift; sourceTree = "<group>"; };
@@ -98,6 +106,7 @@
 		935BAAA5D46F0A07E6EED32B /* ProjectDraft.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectDraft.swift; sourceTree = "<group>"; };
 		9651E2282DAD7D1FDB8B731C /* DockerClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DockerClient.swift; sourceTree = "<group>"; };
 		9A831FC6426A404E894242FE /* UpdaterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdaterTests.swift; sourceTree = "<group>"; };
+		9B4B3E5E6D4DB39623425EE4 /* NetworkTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkTests.swift; sourceTree = "<group>"; };
 		A1873E28902A53EDCB81770D /* DiskUsageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiskUsageTests.swift; sourceTree = "<group>"; };
 		A49C796BFE2D7A011B61980D /* BrewServices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrewServices.swift; sourceTree = "<group>"; };
 		B38F7F768BB62C3960EF4AAB /* LogsAdoptTunnelsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogsAdoptTunnelsTests.swift; sourceTree = "<group>"; };
@@ -108,9 +117,12 @@
 		CB9105ADEF58B98B34C2BACF /* ConfigStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfigStore.swift; sourceTree = "<group>"; };
 		CBE00A78680FB78800B8C6AD /* Project.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Project.swift; sourceTree = "<group>"; };
 		D3F8C048120A96410A3F2265 /* PortsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortsView.swift; sourceTree = "<group>"; };
+		D768FC78A6F175545BC6D7A9 /* NetworkLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkLog.swift; sourceTree = "<group>"; };
 		D7EE31872E1BB5205A594F86 /* ProjectEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectEditor.swift; sourceTree = "<group>"; };
 		D9EA5EEDF8D32EDAACC73AC6 /* DiskUsage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiskUsage.swift; sourceTree = "<group>"; };
 		DAB0653B53B05E026540B3B7 /* DockerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DockerView.swift; sourceTree = "<group>"; };
+		E7DB58B016DC0A59148FBC76 /* Packets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Packets.swift; sourceTree = "<group>"; };
+		EAF8CB173C1ADDA4FE74FDB7 /* NetworkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkView.swift; sourceTree = "<group>"; };
 		F248D4FE644BEA9DC209FCA7 /* DevProcess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DevProcess.swift; sourceTree = "<group>"; };
 		F77E920BAC7E1599665F5B46 /* ExternalLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExternalLog.swift; sourceTree = "<group>"; };
 		FD18F3BF0E5B6ACA6143FF9B /* ConfigStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfigStoreTests.swift; sourceTree = "<group>"; };
@@ -140,6 +152,7 @@
 				FF4E043E9A4596BB073FB0B8 /* LogView.swift */,
 				B5914ABF2BA930290E65C9DA /* MainWindow.swift */,
 				4D470E234252011781F1EC9C /* MenuBarView.swift */,
+				EAF8CB173C1ADDA4FE74FDB7 /* NetworkView.swift */,
 				D3F8C048120A96410A3F2265 /* PortsView.swift */,
 				5E4069714848A239B2749456 /* ProjectDetail.swift */,
 				D7EE31872E1BB5205A594F86 /* ProjectEditor.swift */,
@@ -161,6 +174,7 @@
 				45BE77390BA9682D05A0D69F /* DockerInventoryTests.swift */,
 				6FFC293B9D3C82BD8F2414EE /* HealthTests.swift */,
 				B38F7F768BB62C3960EF4AAB /* LogsAdoptTunnelsTests.swift */,
+				9B4B3E5E6D4DB39623425EE4 /* NetworkTests.swift */,
 				10B14DDBF367A77ECAE42B0C /* ProcessScannerTests.swift */,
 				C551D40FD1B44B7B6594DBE1 /* ProjectMapperTests.swift */,
 				9A831FC6426A404E894242FE /* UpdaterTests.swift */,
@@ -211,12 +225,16 @@
 			isa = PBXGroup;
 			children = (
 				A49C796BFE2D7A011B61980D /* BrewServices.swift */,
+				80A0FA2C319FEAEFD1502FD8 /* CaptureHelper.swift */,
 				53F669E4E07BD96F401B4518 /* ColimaService.swift */,
 				CB9105ADEF58B98B34C2BACF /* ConfigStore.swift */,
+				0FAF8124B7FA95B2FB17CD9E /* ConnectionTracker.swift */,
 				D9EA5EEDF8D32EDAACC73AC6 /* DiskUsage.swift */,
 				9651E2282DAD7D1FDB8B731C /* DockerClient.swift */,
 				F77E920BAC7E1599665F5B46 /* ExternalLog.swift */,
 				762E27245A87E21337278AF5 /* Health.swift */,
+				D768FC78A6F175545BC6D7A9 /* NetworkLog.swift */,
+				E7DB58B016DC0A59148FBC76 /* Packets.swift */,
 				6E51C552CC35A9C60FAE7B28 /* ProcessScanner.swift */,
 				88874E9272B2F2B2E52D57D8 /* ProjectMapper.swift */,
 				03D1C3F71D2C9F0962288B5B /* Supervisor.swift */,
@@ -340,6 +358,7 @@
 				AA1163D4459FBBA060A9B3CD /* DockerInventoryTests.swift in Sources */,
 				B83891A3A14DE13BD78479D8 /* HealthTests.swift in Sources */,
 				3EFCDDE09A284DC6B1A4D5D9 /* LogsAdoptTunnelsTests.swift in Sources */,
+				0EC11CC73AB5C7DF4F98B9D2 /* NetworkTests.swift in Sources */,
 				4F3343B509FB09C4833A2E74 /* ProcessScannerTests.swift in Sources */,
 				85BC18D3A94DBEA98B32ED20 /* ProjectMapperTests.swift in Sources */,
 				D6F63A839D79DBA50BF96CE1 /* UpdaterTests.swift in Sources */,
@@ -352,8 +371,10 @@
 			files = (
 				7763C1BF11FA10068B3B509E /* AppStore.swift in Sources */,
 				64C8255F3AC822B987242E49 /* BrewServices.swift in Sources */,
+				1AABB979384C46CAFE197AC9 /* CaptureHelper.swift in Sources */,
 				037EB3DAE88D36567E308FF2 /* ColimaService.swift in Sources */,
 				873CDD8490412FBE68B94CC9 /* ConfigStore.swift in Sources */,
+				FE704BE836D7FB21B34C3CF6 /* ConnectionTracker.swift in Sources */,
 				23266A317DCE3FD59C282738 /* Container.swift in Sources */,
 				745DDB19C7F582D55E59ACD0 /* DevProcess.swift in Sources */,
 				C9E6DD61E7D3AB9C04DC01A2 /* DiskUsage.swift in Sources */,
@@ -368,7 +389,10 @@
 				C13A44B1D9520DB31EA865A5 /* LogView.swift in Sources */,
 				552C680EC3CC53A2497EBD34 /* MainWindow.swift in Sources */,
 				9B5FE1BFE20FCF4AF330A7D9 /* MenuBarView.swift in Sources */,
+				5F28D2CBF2BEB3F0944B7BDE /* NetworkLog.swift in Sources */,
+				25E36C364E1B2EA41144CB1B /* NetworkView.swift in Sources */,
 				938691C4D5F974E469200FAF /* OutpostApp.swift in Sources */,
+				38826A013EDBD39A6902AECA /* Packets.swift in Sources */,
 				E837234D8944B0DB32735184 /* PortsView.swift in Sources */,
 				0259DBF4D2D324BBB516BFFD /* ProcessScanner.swift in Sources */,
 				FF4775925D614745B8541A55 /* Project.swift in Sources */,
