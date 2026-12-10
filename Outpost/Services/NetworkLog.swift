@@ -49,7 +49,7 @@ actor NetworkLog {
     static let learning: TimeInterval = 86_400
     static let unknown = "unknown"
 
-    private var db: OpaquePointer?
+    nonisolated(unsafe) private var db: OpaquePointer?   // read by deinit, which runs once nothing else holds the log
     private var tracker = ConnectionTracker()
     private var pruned = Date.distantPast
     private var signatures: [String: Signature] = [:]
