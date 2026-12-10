@@ -115,11 +115,11 @@ struct ExternalLogView: View {
     var body: some View {
         Group {
             switch source {
-            case .file(let url):
+            case .some(.file(let url)):
                 LogView(name: process.name, command: ExternalLog.command(for: .file(url)), source: .file(url))
-            case .pane(let socket, let pane):
+            case .some(.pane(let socket, let pane)):
                 LogView(name: process.name, command: ExternalLog.command(for: .pane(socket: socket, pane: pane)), source: .pane(socket: socket, pane: pane))
-            case .none(let reason):
+            case .some(.none(let reason)):
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Log: \(process.name)").sectionLabel()
                     Text(reason)

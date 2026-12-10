@@ -76,7 +76,11 @@ enum ExternalLog {
 
     /// Reads `list-panes -F '#{pane_tty}\t#{pane_id}'`.
     static func paneID(of tty: String, in output: String) -> String? {
-        output.split(separator: "\n").lazy.map { $0.split(separator: "\t") }.first { $0.count == 2 && $0[0] == tty }.map { String($0[1]) }
+        for line in output.split(separator: "\n") {
+            let fields = line.split(separator: "\t")
+            if fields.count == 2, fields[0] == tty { return String(fields[1]) }
+        }
+        return nil
     }
 
     /// Where descriptors 1 and 2 point, and the .log files the process has open for writing.
