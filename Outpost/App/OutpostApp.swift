@@ -24,8 +24,12 @@ struct OutpostApp: App {
         .defaultSize(width: 1280, height: 800)
         .commands {
             CommandGroup(after: .appInfo) {
-                Button("Check for Updates…") { store.checkForUpdates() }
-                    .disabled(store.updating)
+                if case let .ready(version) = store.update {
+                    Button("Relaunch to Update to \(version)") { store.relaunchToUpdate() }
+                } else {
+                    Button("Check for Updates…") { store.checkForUpdates() }
+                        .disabled(store.updating)
+                }
             }
             CommandGroup(replacing: .appSettings) {
                 SettingsMenuItem(store: store)

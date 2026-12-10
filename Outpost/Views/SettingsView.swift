@@ -45,6 +45,15 @@ struct SettingsView: View {
         .solidPanel()
     }
 
+    private var updateButton: String {
+        switch store.update {
+        case .checking: "Checking…"
+        case .downloading: "Downloading…"
+        case .installing: "Installing…"
+        default: "Check for Updates"
+        }
+    }
+
     private var pages: some View {
         VStack(alignment: .leading, spacing: Space.stack) {
             ForEach(Page.allCases, id: \.self) { item in
@@ -148,8 +157,12 @@ struct SettingsView: View {
                 Section {
                     Toggle("Update automatically", isOn: Binding { settings.autoUpdate ?? true } set: { store.set("auto_update", to: $0) })
                     LabeledContent("Version \(Updater.currentVersion)") {
-                        Button(store.updating ? "Checking…" : "Check for Updates", systemImage: "arrow.down.circle") { store.checkForUpdates() }
-                            .disabled(store.updating)
+                        if case .ready = store.update {
+                            Button("Relaunch to Update", systemImage: "arrow.clockwise") { store.relaunchToUpdate() }
+                        } else {
+                            Button(updateButton, systemImage: "arrow.down.circle") { store.checkForUpdates() }
+                                .disabled(store.updating)
+                        }
                     }
                     if let error = store.updateError {
                         Text(error).foregroundStyle(.red)
@@ -157,7 +170,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Updates")
                 } footer: {
-                    Text("Every 6 hours Outpost looks for a newer release on GitHub, installs it and relaunches. Started projects keep running.")
+                    Text("Every 6 hours Outpost looks for a newer release on GitHub, installs it and relaunches. Started projects keep running. Check for Updates asks whether to update now or when you quit Outpost.")
                 }
             case .keys:
                 Section {

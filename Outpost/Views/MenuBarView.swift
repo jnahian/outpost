@@ -19,6 +19,8 @@ struct MenuBarView: View {
                 }
             }
 
+            UpdateBanner()
+
             if store.projects.isEmpty {
                 Text("Nothing is running.").foregroundStyle(Theme.secondary)
             }
