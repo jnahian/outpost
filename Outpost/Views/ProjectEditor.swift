@@ -50,8 +50,12 @@ struct ProjectEditor: View {
                 }
 
                 Section("Docker") {
-                    TextField("Compose file", text: $draft.compose, prompt: Text("docker-compose.yml")).font(Theme.mono)
-                    TextField("Services", text: $draft.services, prompt: Text("all, or postgres, redis")).font(Theme.mono)
+                    LabeledContent("Compose file") {
+                        TextField("Compose file", text: $draft.compose, prompt: Text("docker-compose.yml")).labelsHidden().font(Theme.mono)
+                    }
+                    LabeledContent("Services") {
+                        TextField("Services", text: $draft.services, prompt: Text("all, or postgres, redis")).labelsHidden().font(Theme.mono)
+                    }
                 }
 
                 Section("Environment") {
