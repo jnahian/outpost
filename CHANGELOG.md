@@ -11,6 +11,11 @@
   project's name, folder, processes, Docker services and environment to `projects.yml`.
 - Docker › Volumes has a checkbox on each unused volume and a Prune for the ticked ones. Anonymous volumes start
   ticked; untick one to keep it, or tick a named one to prune it too.
+- Updates show their progress: a banner in the window and the menu bar popover gives the bytes downloaded, the
+  percentage and a bar, then "Installing…".
+- Check for Updates asks Update Now, On Next Launch or Later. On Next Launch downloads the update and puts it in
+  place when you quit Outpost; until then, Relaunch to Update in the banner, Settings and the Outpost menu
+  installs it at once.
 
 ### Changed
 
