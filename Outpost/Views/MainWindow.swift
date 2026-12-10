@@ -41,6 +41,8 @@ struct MainWindow: View {
                             .frame(width: 240, height: 30)
                             .background(Color.white.opacity(0.1), in: Capsule())
                             .overlay(Capsule().strokeBorder(Color.white.opacity(0.2)))
+                    } else if section == .projects {
+                        Button("Add project") { store.editing = ProjectDraft() }.buttonStyle(CapButtonStyle())
                     }
                 }
                 .padding(.horizontal, 4)
@@ -92,6 +94,7 @@ struct MainWindow: View {
         .ignoresSafeArea()
         .preferredColorScheme(.dark)
         .focusEffectDisabled()
+        .sheet(item: Binding { store.editing } set: { store.editing = $0 }) { ProjectEditor(draft: $0) }
     }
 
     private var navigation: some View {

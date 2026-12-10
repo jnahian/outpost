@@ -27,6 +27,11 @@ struct ProjectDetail: View {
                             .lineLimit(1)
                         }
                         Spacer()
+                        // An observed project is added to projects.yml, with its name and folder filled in.
+                        Button(project.config == nil ? "Add to Outpost" : "Edit") {
+                            store.editing = ProjectDraft(name: project.name, path: (project.id.path as NSString).abbreviatingWithTildeInPath, config: project.config)
+                        }
+                        .buttonStyle(CapButtonStyle())
                         Button("Open in editor") { store.openInEditor(project) }.buttonStyle(CapButtonStyle())
                             .keyboardShortcut(store.keys.shortcut(.openEditor)).help(store.keys.label(.openEditor))
                         Button("Open in terminal") { store.openInTerminal(project) }.buttonStyle(CapButtonStyle())

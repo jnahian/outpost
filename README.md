@@ -69,7 +69,10 @@ tmux server on the socket `outpost-test` and leaves `~/Library/Logs/Outpost/outp
   for a project to show up.
 - **Configured projects.** A project listed in `projects.yml` gets a Start button. Outpost runs each of its
   processes in tmux, on its own socket, with one session per project and one window per process. They keep
-  running when Outpost quits, and Outpost finds them again at the next launch.
+  running when Outpost quits, and Outpost finds them again at the next launch. Add project, in the Projects
+  title row, and Edit on a project's console write its entry in `projects.yml` for you; the editor's Remove from
+  Outpost deletes the entry and leaves the folder and anything running alone. A project cannot be renamed while
+  processes Outpost started run under its name.
 - **Logs.** Each started process writes to `~/Library/Logs/Outpost/<project>/<process>.log`. A start begins a
   fresh log. While Outpost runs it keeps each log under the cap in Settings.
 - **Logs of other processes.** macOS lets no app read another process's terminal or pipe, so for a process
@@ -154,8 +157,8 @@ Settings, all optional. Settings in the window (the row at the bottom of the sid
 | `log_cap_mb` | `10` | The size a log is cut back at. |
 | `auto_update` | `true` | Check for a newer release every 6 hours, install it and relaunch. |
 
-A file that does not parse shows a banner and the last good config stays in use. Settings and the Adopt button
-rewrite the file, which drops its comments.
+A file that does not parse shows a banner and the last good config stays in use. Settings, the project editor and
+the Adopt button rewrite the file, which drops its comments.
 
 ### keybindings.json
 

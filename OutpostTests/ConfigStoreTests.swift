@@ -84,3 +84,42 @@ import Testing
     #expect(keys.problems == ["launch is not an action", "open_port: \"cmd+oops\" is not a key"])
     #expect((try? JSONDecoder().decode([String: String].self, from: Keybindings.template))?.count == KeyAction.allCases.count)
 }
+
+@Test func addsRenamesAndRemovesAProject() throws {
+    let yaml = "settings:\n  code_dirs: [~/code]\nprojects:\n  shop:\n    path: /tmp\n    processes:\n      web: pnpm dev\n"
+    var draft = ProjectDraft(name: "shop", path: "/tmp", config: try ConfigStore.parse(yaml).projects?["shop"])
+    #expect(draft.original == "shop")
+    draft.name = "store"
+    draft.processes.append(ProjectDraft.Process(name: "worker", cmd: "pnpm worker", cwd: "apps/worker"))
+    draft.processes.append(ProjectDraft.Process())   // a blank row is left out
+    draft.compose = "docker-compose.yml"
+    draft.services = "postgres, redis"
+    draft.env = [ProjectDraft.Variable(key: "PORT", value: "3000"), ProjectDraft.Variable(key: "DEBUG", value: "true")]
+    #expect(draft.problem(among: try ConfigStore.parse(yaml).projects ?? [:]) == nil)
+
+    let renamed = try ConfigStore.parse(ConfigStore.project("store", to: draft.node, renaming: "shop", in: yaml))
+    #expect(renamed.settings?.codeDirs == ["~/code"])
+    #expect(renamed.projects?["shop"] == nil)
+    let store = try #require(renamed.projects?["store"])
+    #expect(store.path == "/tmp")
+    #expect(store.processes?.count == 2)
+    #expect(store.processes?["web"]?.cmd == "pnpm dev")
+    #expect(store.processes?["worker"]?.cwd == "apps/worker")
+    #expect(store.docker?.services == ["postgres", "redis"])
+    #expect(store.env == ["PORT": "3000", "DEBUG": "true"])
+
+    let removed = try ConfigStore.parse(ConfigStore.project("shop", to: nil, in: yaml))
+    #expect(removed.projects == nil)
+    #expect(removed.settings?.codeDirs == ["~/code"])
+}
+
+@Test func refusesADraftThatCannotBeSaved() throws {
+    let projects = try ConfigStore.parse("projects:\n  shop:\n    path: /tmp\n").projects ?? [:]
+    #expect(ProjectDraft(path: "/tmp").problem(among: projects) == "Give the project a name.")
+    #expect(ProjectDraft(name: "shop", path: "/usr").problem(among: projects) == "Another project is called shop.")
+    #expect(ProjectDraft(name: "blog", path: "/tmp").problem(among: projects) == "shop already has this folder.")
+    #expect(ProjectDraft(name: "blog", path: "/no/such/folder").problem(among: projects) == "/no/such/folder is not a folder.")
+    var draft = ProjectDraft(name: "blog", path: "/usr")
+    draft.processes = [ProjectDraft.Process(name: "web", cmd: "")]
+    #expect(draft.problem(among: projects) == "A process needs both a name and a command.")
+}

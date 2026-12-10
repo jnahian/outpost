@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The grid of project tiles.
+/// The project tiles in one row that scrolls sideways.
 struct ProjectList: View {
     @Environment(AppStore.self) private var store
     @Environment(\.openURL) private var openURL
@@ -8,10 +8,16 @@ struct ProjectList: View {
     let current: Project.ID?
 
     var body: some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 200), spacing: 12)], spacing: 12) {
-            ForEach(store.projects) { project in
-                tile(project)
+        ScrollViewReader { scroller in
+            ScrollView(.horizontal) {
+                HStack(spacing: 12) {
+                    ForEach(store.projects) { project in
+                        tile(project).frame(width: 220).id(project.id)
+                    }
+                }
             }
+            .fixedSize(horizontal: false, vertical: true)
+            .onChange(of: current) { _, id in if let id { withAnimation { scroller.scrollTo(id) } } }
         }
         .background {
             KeyCommand(shortcut: store.keys.shortcut(.previousProject)) { step(-1) }
