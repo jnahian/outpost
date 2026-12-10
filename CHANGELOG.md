@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added
+
+- A process started outside Outpost opens a log too: the file its output is redirected to, the pane of your
+  own tmux it runs in, or a `.log` file it writes. When there is none, the pane says where its output goes.
+
 ## 1.0.0-beta.4 - 2026-12-09
 
 ### Added

@@ -1,11 +1,13 @@
 import AppKit
 import SwiftUI
 
-/// A live log: a supervised process's, read from the file tmux pipes its output to, or a container's, from Docker.
+/// A live log: a supervised process's, read from the file tmux pipes its output to, or a container's, from Docker,
+/// or a process started elsewhere, from its file or the tmux pane it runs in.
 struct LogView: View {
     enum Source: Equatable {
         case file(URL)
         case container(String)
+        case pane(socket: String, pane: String)
     }
 
     @Environment(AppStore.self) private var store
@@ -43,8 +45,10 @@ struct LogView: View {
                     .overlay(Capsule().strokeBorder(Color.white.opacity(0.2)))
                 Button(paused ? "Resume" : "Pause") { paused.toggle() }
                     .keyboardShortcut(store.keys.shortcut(.pauseLog)).help(store.keys.label(.pauseLog))
-                Button("Clear") { (text, since) = ("", Int(Date.now.timeIntervalSince1970)) }
-                    .keyboardShortcut(store.keys.shortcut(.clearLog)).help(store.keys.label(.clearLog))
+                if case .pane = source {} else {   // a pane is read whole each time, so there is nothing to clear
+                    Button("Clear") { (text, since) = ("", Int(Date.now.timeIntervalSince1970)) }
+                        .keyboardShortcut(store.keys.shortcut(.clearLog)).help(store.keys.label(.clearLog))
+                }
             }
             .buttonStyle(CapButtonStyle(compact: true))
             .background {
@@ -76,6 +80,9 @@ struct LogView: View {
                     // Asked for whole each time: the daemon keeps the lines, and 1,000 of them are a small answer.
                     if !paused, let latest = await store.containerLog(id, since: since) { text = latest.replacingOccurrences(of: "\r\n", with: "\n") }
                     try? await Task.sleep(for: .seconds(1))
+                case .pane(let socket, let pane):
+                    if !paused, let latest = await store.paneLog(socket: socket, pane: pane) { text = latest }
+                    try? await Task.sleep(for: .seconds(1))
                 }
             }
         }
@@ -92,9 +99,40 @@ struct LogView: View {
         defer { try? file.close() }
         let size = (try? file.seekToEnd()) ?? 0
         if size < offset { (text, offset) = ("", 0) }   // truncated by a new start or by the 10 MB cap
+        if offset == 0, size > 400_000 { offset = size - 400_000 }   // a long log written outside Outpost: only its end
         guard size > offset, (try? file.seek(toOffset: offset)) != nil, let data = try? file.readToEnd() else { return }
         offset = size
         text = String((text + String(decoding: data, as: UTF8.self).replacingOccurrences(of: "\r\n", with: "\n")).suffix(400_000))
+    }
+}
+
+/// The log of a process Outpost did not start, or why there is none.
+struct ExternalLogView: View {
+    @Environment(AppStore.self) private var store
+    let process: DevProcess
+    @State private var source: ExternalLog.Source?
+
+    var body: some View {
+        Group {
+            switch source {
+            case .file(let url):
+                LogView(name: process.name, command: ExternalLog.command(for: .file(url)), source: .file(url))
+            case .pane(let socket, let pane):
+                LogView(name: process.name, command: ExternalLog.command(for: .pane(socket: socket, pane: pane)), source: .pane(socket: socket, pane: pane))
+            case .none(let reason):
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Log: \(process.name)").sectionLabel()
+                    Text(reason)
+                        .foregroundStyle(Theme.secondary)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                        .padding(12)
+                        .background(Theme.logGround, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                }
+            case nil:
+                Color.clear
+            }
+        }
+        .task(id: process.id) { source = await store.externalLog(process.id) }
     }
 }
 

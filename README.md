@@ -4,7 +4,7 @@ A macOS app that shows what every local project is running and starts or stops a
 click. It is a personal tool for one Mac: no accounts, no network service, no sandbox.
 
 - **Projects**: each git repository with something running, with its processes, RAM, CPU, ports, Docker
-  services and Cloudflare tunnels, and a live log for each started process and each container.
+  services and Cloudflare tunnels, and a live log for each started process, each container, and each other process whose output goes to a file or tmux.
 - **Ports**: every listening port, the process or container behind it, and a Kill or Stop button.
 - **Docker**: the Colima VM and its containers, with start, stop and restart, and Docker's images, volumes,
   networks and build cache with their sizes and the containers that use them.
@@ -72,6 +72,11 @@ tmux server on the socket `outpost-test` and leaves `~/Library/Logs/Outpost/outp
   running when Outpost quits, and Outpost finds them again at the next launch.
 - **Logs.** Each started process writes to `~/Library/Logs/Outpost/<project>/<process>.log`. A start begins a
   fresh log. While Outpost runs it keeps each log under the cap in Settings.
+- **Logs of other processes.** macOS lets no app read another process's terminal or pipe, so for a process
+  Outpost did not start it shows the file its output is redirected to (a launchd or `brew services` log
+  included), else the pane of your own tmux it runs in, else a `.log` file it has open for writing. Behind a
+  pipe it looks at the parent, as `concurrently` or `turbo` reads its children's output. Otherwise the log
+  pane says where the output goes.
 - **A real terminal on a started process:** `tmux -L outpost attach -t <project>`.
 - **Updates.** With `auto_update` on, every 6 hours Outpost reads the releases of `jnahian/outpost` on GitHub, betas included. When
   one is newer than itself, it downloads the DMG, replaces the app and relaunches. Started projects keep running

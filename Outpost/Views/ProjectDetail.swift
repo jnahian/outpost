@@ -8,6 +8,7 @@ struct ProjectDetail: View {
     let project: Project?
     @State private var logProcess: String?     // the supervised process whose log is open
     @State private var logContainer: String?   // or the container, by id
+    @State private var logPid: pid_t?          // or a process Outpost did not start
     @State private var copiedTunnel: Tunnel?
 
     var body: some View {
@@ -72,6 +73,8 @@ struct ProjectDetail: View {
                                 source: .file(Supervisor.logURL(project: project.name, process: name)))
                     } else if let container = project.containers.first(where: { $0.id == logContainer }) {
                         LogView(name: container.service ?? container.name, command: "docker logs -f \(container.name)", source: .container(container.id))
+                    } else if let process = project.processes.first(where: { $0.id == logPid }) {
+                        ExternalLogView(process: process)
                     }
                     }
                 }
@@ -81,11 +84,12 @@ struct ProjectDetail: View {
                         KeyCommand(shortcut: store.keys.shortcut(.openPort)) { openURL(URL(string: "http://localhost:\(port)")!) }
                     }
                     if logOpen {
-                        KeyCommand(shortcut: store.keys.shortcut(.closeLog)) { (logProcess, logContainer) = (nil, nil) }
+                        KeyCommand(shortcut: store.keys.shortcut(.closeLog)) { (logProcess, logContainer, logPid) = (nil, nil, nil) }
                     }
                 }
-                .onChange(of: logProcess) { _, opened in if opened != nil { logContainer = nil } }
-                .onChange(of: logContainer) { _, opened in if opened != nil { logProcess = nil } }
+                .onChange(of: logProcess) { _, opened in if opened != nil { (logContainer, logPid) = (nil, nil) } }
+                .onChange(of: logContainer) { _, opened in if opened != nil { (logProcess, logPid) = (nil, nil) } }
+                .onChange(of: logPid) { _, opened in if opened != nil { (logProcess, logContainer) = (nil, nil) } }
             } else {
                 Text("Nothing is running in your code folders.")
                     .foregroundStyle(Theme.secondary)
@@ -96,7 +100,7 @@ struct ProjectDetail: View {
     }
 
     /// The log takes half the console, so rows keep only what fits beside it.
-    private var logOpen: Bool { logProcess != nil || logContainer != nil }
+    private var logOpen: Bool { logProcess != nil || logContainer != nil || logPid != nil }
 
     private func row(_ process: DevProcess) -> some View {
         VStack(alignment: .leading, spacing: 2) {
@@ -107,7 +111,9 @@ struct ProjectDetail: View {
                             .buttonStyle(LinkButtonStyle())
                             .accessibilityLabel("Show the log of \(process.name)")
                     } else {
-                        Text(process.name).help("Started outside Outpost, which logs only the processes it starts")
+                        Button(process.name) { logPid = logPid == process.id ? nil : process.id }
+                            .buttonStyle(LinkButtonStyle())
+                            .accessibilityLabel("Show the log of \(process.name)")
                     }
                 }
                 .fontWeight(.semibold).lineLimit(1)
@@ -154,7 +160,7 @@ struct ProjectDetail: View {
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 6)
-        .background(Color.white.opacity(process.window != nil && process.window?.name == logProcess ? 0.1 : 0),
+        .background(Color.white.opacity((process.window != nil && process.window?.name == logProcess) || process.id == logPid ? 0.1 : 0),
                     in: RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 
