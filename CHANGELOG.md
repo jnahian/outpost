@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.0.0-beta.5 - 2026-12-10
+
 ### Added
 
 - A process started outside Outpost opens a log too: the file its output is redirected to, the pane of your
