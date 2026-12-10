@@ -18,6 +18,9 @@
   the buttons on a process row in the console are text only.
 - The project tiles sit in one row that scrolls sideways, so the console keeps its height however many projects
   there are.
+- Views take every colour, size, spacing and radius from named tokens in `Theme.swift`, and share components for
+  cards, tables, navigation rows, fields and errors. `DESIGN.md` is the reference for both, with the symbol for
+  each action. Two 5 pt gaps became 6 pt; nothing else looks different.
 
 ## 1.0.0-beta.4 - 2026-12-09
 

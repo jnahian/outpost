@@ -3,7 +3,7 @@
 Outpost is a dark console: translucent glass panels over a ground that glows, with dense data kept on
 near-opaque panels so it stays readable. Source design: the Glass artboard at
 https://claude.ai/artifact/SyCWwdnFmLxPJ1BhZ9Jn3N#artboard-Glass. Every token below lives in
-`Outpost/Views/Theme.swift`; use those names, never raw values in a view.
+`Outpost/Views/Theme.swift`, with the shared components; use those names, never raw values in a view.
 
 ## Rules
 
@@ -20,25 +20,6 @@ https://claude.ai/artifact/SyCWwdnFmLxPJ1BhZ9Jn3N#artboard-Glass. Every token be
   Restart, Stop) are text only. Navigation and Settings rows,
   and the system buttons in Settings, show icon and title.
 
-## Colour
-
-| Token | Value | Use |
-| --- | --- | --- |
-| `ground` | `#0B0F16` | Window ground, solid panels at 90% |
-| `logGround` | `#05070B` | Log pane |
-| `text` | `#F2F4F8` | Primary text |
-| `secondary` | `#AAB2C0` | Labels, branch, CPU, PID, uptime, disabled navigation |
-| `code` | `#DFE5EE` | Monospaced values on glass (ports on a tile, tunnel URL) |
-| `link` | `#9CC4FF` | Names that open a log, port numbers in the Ports table |
-| `primary` | `#1B66D9` | Fill of a Start button, with white text |
-| `danger` | `#FFB4AB` | Text of Kill and Stop on a row, border `#F87171` at 45%, and the dot of a failing health check |
-| `green` | `#4ADE80` | Running |
-| `amber` | `#FBBF24` | Starting or stopping, or partly running (a configured process is down) |
-| `grey` | `#6B7484` | Stopped |
-
-Lines and fills on top of the ground are white at low opacity: 7% row dividers, 10% solid-panel border and
-pill fill, 14% track of a bar, 16% glass border and selected navigation row, 20% pill border.
-
 ## Backdrop
 
 Two radial glows over `ground`, drawn by `Backdrop`:
@@ -51,44 +32,192 @@ The window has a hidden title bar so the backdrop runs to the top edge. The clos
 sit inside the navigation panel, centred on the title row and in line with the panel's rows, and the first row
 starts level with the content under the title row.
 
-## Type
+## Tokens
+
+Every value a view needs is a name in `Theme.swift`. A view that needs a value with no name adds one there and a
+row here, in the same change.
+
+### Colour (`Theme`)
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `ground` | `#0B0F16` | Window ground, solid panels at 90%, pinned table headers |
+| `logGround` | `#05070B` | Log pane |
+| `text` | `#F2F4F8` | Primary text |
+| `secondary` | `#AAB2C0` | Labels, branch, CPU, PID, uptime, disabled navigation |
+| `code` | `#DFE5EE` | Monospaced values on glass (ports on a tile, tunnel URL), log text |
+| `link` | `#9CC4FF` | Names that open a log, port numbers in the Ports table |
+| `primary` | `#1B66D9` | Fill of a Start button, with white text |
+| `danger` | `#FFB4AB` | Text of Kill, Stop and Remove on a row, errors, the dot of a failing health check |
+| `red` | `#F87171` | `dangerBorder` (45%), and red in a log |
+| `green` | `#4ADE80` | Running |
+| `amber` | `#FBBF24` | Starting or stopping, or partly running (a configured process is down) |
+| `grey` | `#6B7484` | Stopped |
+| `purple`, `cyan` | `#D8B4FE`, `#67E8F9` | Log text only (ANSI magenta and cyan) |
+| `popover` | `rgba(22, 28, 40, 0.78)` | Tint of the menu bar popover |
+
+### Lines and fills (`Theme`)
+
+White at a low opacity over the ground. Nothing else draws a line or a neutral fill.
+
+| Token | White at | Use |
+| --- | --- | --- |
+| `divider` | 7% | Line above a table row, the line between Settings' page list and its form |
+| `fill` | 10% | Pill fill, solid-panel border, a highlighted row (its log is open) |
+| `track` | 14% | Track of a CPU bar |
+| `selection` | 16% | Selected navigation row, selected tab pill |
+| `stroke` | 20% | Pill border, the dashed border of the stopped message |
+
+Glass takes its fill and border as numbers, because only glass varies them: 7% and 16%, 6% for an unselected
+tile, 15% and 50% for the selected one.
+
+### Type (`Theme`)
 
 System font, 13 pt body. Monospaced is the system monospaced face at 12 pt.
 
-| Role | Size and weight |
-| --- | --- |
-| Section title (Projects, Ports, Docker) | 22 semibold |
-| Console title (the selected project) | 18 semibold |
-| Tile name | 14 bold |
-| Body | 13 regular |
-| Tile detail, navigation counts | 12 regular |
-| Group and column label (`sectionLabel()`) | 11 semibold, uppercase, tracked, `secondary` |
-
-## Surfaces
-
-| Surface | Modifier | Look |
+| Token | Size and weight | Use |
 | --- | --- | --- |
-| Glass | `.glass()` | White 7% fill, white 16% border, radius 18, soft drop shadow |
-| Selected glass tile | `.glass(fill: 0.15, border: 0.5)` | Brighter fill and border |
-| Solid panel | `.solidPanel()` | `ground` at 90%, white 10% border, radius 18 |
-| Navigation row, selected | | White 16% fill, radius 10, 34 pt tall |
+| `sectionTitle` | 22 semibold | Section title (Projects, Ports, Docker) |
+| `consoleTitle` | 18 semibold | The selected project, over the console |
+| `tileName` | 14 bold | Project name on a tile |
+| `body` | 13 regular | Set once on the window and the popover |
+| `detail` | 12 regular | Tile detail, navigation counts, captions under a panel |
+| `label` | 11 semibold | Through `sectionLabel()`: uppercase, tracked 0.55, `secondary` |
+| `mono` | 12 monospaced | Ports, paths, commands, images, errors, the log |
 
-Gaps between panels are 12 pt, and the window padding is 12 pt. Padding inside a tile is 12 pt, inside the
-console 16 pt.
+Bold in a row is `.fontWeight(.bold)` on body text: a container, service, image or check name. Digits in rows are
+`.monospacedDigit()`.
 
-## Controls
+### Spacing (`Space`)
+
+| Token | pt | Use |
+| --- | --- | --- |
+| `stack` | 2 | A line over its detail, navigation rows, tab pills in their track |
+| `group` | 4 | A group label over its rows, a caption's or error's inset beside a panel |
+| `control` | 6 | Pills side by side, a panel's inset above and below its rows, lines in a list |
+| `item` | 8 | Items in a row, a table header's padding |
+| `row` | 10 | Inside a navigation row and the navigation panel, a menu bar tile |
+| `gap` | 12 | Between panels, the window's padding, inside a tile |
+| `section` | 14 | Between console groups, a card's height padding, the popover's padding |
+| `panel` | 16 | Inside the console, the side padding of a card and a table row |
+| `empty` | 28 | Around the message in an empty table |
+
+### Radius (`Radius`)
+
+| Token | pt | Use |
+| --- | --- | --- |
+| `panel` | 18 | Glass and solid panels |
+| `tile` | 14 | Menu bar tiles |
+| `inset` | 12 | The log, the problem banner, the stopped message |
+| `row` | 10 | A navigation row, a highlighted table row |
+
+Pills, fields and tab tracks are capsules.
+
+### Metrics (`Metric`)
+
+| Token | pt | Use |
+| --- | --- | --- |
+| `pill` | 30 | A pill button, the search field, the title row |
+| `compactPill` | 26 | A pill in a row, the log's search field, a tab pill |
+| `navRow` | 34 | A navigation or Settings page row |
+| `tableRow` | 38 | Minimum height of a table row |
+| `sidebar` | 190 | The navigation panel and Settings' page list |
+| `iconColumn` | 18 | The column a navigation row's symbol sits in, so the names line up |
+| `ramColumn`, `cpuColumn` | 76, 56 | RAM and CPU columns in every table that has them |
+| `portsColumn`, `portsBesideLog` | 110, 60 | The ports column, and the same beside an open log |
+
+A column width used by one table stays a number in that table.
+
+## Components
+
+Use these rather than rebuilding them from tokens. All are in `Theme.swift` unless noted.
+
+### Surfaces
+
+| Component | Look | Use |
+| --- | --- | --- |
+| `.glass()` | White 7% fill, white 16% border, radius 18, soft drop shadow | Navigation, tiles, cards, the problem banner (radius `inset`) |
+| `.glass(fill: 0.15, border: 0.5)` | Brighter fill and border | The selected project tile |
+| `.solidPanel()` | `ground` at 90%, `fill` border, radius 18 | The console, tables, Settings |
+| `.card()` | `.glass()` with `panel` side and `section` height padding | The card at the top of Docker (Colima), Storage and Health: bold title, `secondary` detail, one pill on the right |
+| `.tablePanel()` | `.solidPanel()` filling the column, rows inset by `control` | A list that is not a `DataTable` (Docker containers, Health) |
+| `.logWell()` | `logGround`, radius `inset` | The log, and the message that stands in for one |
+
+### Tables
+
+- `DataTable { rows } header: { columns }`: a solid panel with a header pinned over scrolling rows. The header
+  gets `sectionLabel()`, `item` padding and the `ground` behind it. Ports, Services, Storage's build folders and
+  Docker's inventory lists.
+- `.tableRow()`: at least 38 pt tall with a `divider` above. Every table row.
+- `.rowHighlight(on)`: `fill` behind the row whose log is open, radius `row`.
+- `EmptyMessage("…")`: `secondary`, padded `empty`. What a table says with no rows.
+- A table's columns are an `HStack(spacing: Space.item)` with `panel` side padding, `.monospacedDigit()` and
+  `.lineLimit(1)`: the same function builds the header and every row, so they line up.
+
+### Controls
 
 - **Pill button** (`CapButtonStyle`): 30 pt tall, 12 pt side padding, fully rounded. `compact` is 26 pt tall
   with 8 pt padding, for buttons inside rows.
-  - `.normal`: white 10% fill, white 20% border. Stop all, Restart, Stop Colima, Copy URL.
+  - `.normal`: `fill`, `stroke` border. Stop all, Restart, Stop Colima, Copy URL.
   - `.primary`: `primary` fill, white semibold text. Start, Start Colima, Open Outpost, and Save in the project
     editor.
-  - `.danger`: normal fill, `danger` text, red border. Kill, and Stop in the Ports table.
-  - Disabled, the whole pill is at 40% opacity.
+  - `.danger`: `fill`, `danger` text, `dangerBorder`. Kill, Remove, Prune, Move to Trash, and Stop in the Ports
+    table.
+  - Disabled, the whole pill is at 40% opacity; pressed, 70%.
+  - It shows only the label's icon. Give it `Button(title, systemImage:)` and `.help(title)`, or
+    `.help(store.keys.tip(title, action))` when it has a key. `titled: true` keeps the title: Stop all on a
+    project tile. The process-row pills in the console (Adopt, Kill, Restart, Stop) are text only: a plain
+    `Button(title)`, which has no icon to reduce to.
+- **Start and Stop all** (`StartButton`, `StopAllButton`): the project's one button, on tiles, the console and
+  the popover. Stop all asks first unless `confirm_stop_all` is false.
+- **Link** (`LinkButtonStyle`): `link`, underlined under the pointer. A name that opens a log.
+- **Navigation row** (`NavRowStyle(selected:)`): 34 pt tall, `row` padding, `selection` fill while selected.
+  The navigation (its symbol in `secondary` in an 18 pt `iconColumn` before the name) and Settings' page list
+  (a `Label`).
+- **Field** (`.pillField()`): a plain text field in a pill, 30 pt; `compact: true` is 26 pt, beside compact pills.
+- **Tab switch**: pills of `compactPill` height in a `.pillTrack()` with `stack` padding; the selected one is
+  filled `selection`. Docker's lists.
 - **Status dot** (`StatusDot`): 8 pt circle. It glows in its own colour on glass (tiles, Colima) and is flat
   inside tables.
-- **CPU bar**: 4 pt tall, white 14% track, filled in the status colour, full at 40% of one core.
-- **Search field**: the same pill shape as a button, 240 pt wide, in the title row.
+- **CPU bar**: 4 pt tall capsule, `track`, filled `green`, full at 40% of one core. On a tile.
+- **Section label** (`.sectionLabel()`): over a group of rows or a table column.
+- **Error** (`ErrorText("…")`): what a command printed, in `mono` and `danger`, selectable. Over a panel with
+  `group` side inset, or in a glass banner under the title row.
+- **Key without a button** (`KeyCommand`): a shortcut for an action that has no button on screen.
+
+### Symbols
+
+One SF Symbol per action, the same wherever the action appears. A new action reuses a symbol from this table
+when it means the same thing, or adds a row.
+
+| Action | Symbol |
+| --- | --- |
+| Start, Resume | `play.fill` |
+| Stop, Stop all | `stop.fill` |
+| Pause | `pause.fill` |
+| Restart, Check again, Measure again | `arrow.clockwise` |
+| Kill | `xmark.octagon` |
+| Remove, Move to Trash, Remove from Outpost | `trash` |
+| Prune | `scissors` |
+| Clear | `eraser` |
+| Copy | `doc.on.doc` |
+| Copy URL | `link` |
+| Copied (after a click) | `checkmark` |
+| Add (project, process, variable), Add to Outpost | `plus` |
+| Edit | `pencil` |
+| Save | `checkmark` |
+| Cancel | `xmark` |
+| Choose a folder | `folder` |
+| Open in editor | `chevron.left.forwardslash.chevron.right` |
+| Open in terminal | `terminal` |
+| Open Outpost | `macwindow` |
+| Settings | `gearshape` |
+| Add Folder… (Settings) | `folder.badge.plus` |
+| Open projects.yml | `doc.text` |
+| Edit keybindings.json | `keyboard` |
+| Check for Updates | `arrow.down.circle` |
+
+Sections and Settings pages have their own symbol (`WindowSection.icon`, `SettingsView.Page.icon`).
 
 ## Layout
 

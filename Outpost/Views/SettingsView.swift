@@ -38,7 +38,7 @@ struct SettingsView: View {
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
             pages
-            Color.white.opacity(0.07).frame(width: 1)
+            Theme.divider.frame(width: 1)
             form
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -46,20 +46,14 @@ struct SettingsView: View {
     }
 
     private var pages: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: Space.stack) {
             ForEach(Page.allCases, id: \.self) { item in
-                Button { page = item } label: {
-                    Label(item.rawValue, systemImage: item.icon)
-                        .padding(.horizontal, 10)
-                        .frame(maxWidth: .infinity, minHeight: 34, alignment: .leading)
-                        .background(Color.white.opacity(page == item ? 0.16 : 0), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
+                Button { page = item } label: { Label(item.rawValue, systemImage: item.icon) }
+                    .buttonStyle(NavRowStyle(selected: page == item))
             }
         }
-        .padding(10)
-        .frame(width: 190)
+        .padding(Space.row)
+        .frame(width: Metric.sidebar)
     }
 
     @ViewBuilder private var form: some View {

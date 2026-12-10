@@ -6,27 +6,19 @@ struct DockerInventoryView: View {
     let tab: DockerView.Tab
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Space.gap) {
             if let error = store.inventoryError {
-                Text(error).font(Theme.mono).foregroundStyle(Theme.danger).textSelection(.enabled)
-                    .padding(.horizontal, 4)
+                ErrorText(error).padding(.horizontal, Space.group)
             }
-            ScrollView {
-                LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
-                    Section {
-                        if let inventory = store.inventory {
-                            rows(inventory)
-                        } else {
-                            Text("Asking Docker…").foregroundStyle(Theme.secondary).padding(28)
-                        }
-                    } header: {
-                        header.sectionLabel().padding(.vertical, 8).background(Theme.ground)
-                    }
+            DataTable {
+                if let inventory = store.inventory {
+                    rows(inventory)
+                } else {
+                    EmptyMessage("Asking Docker…")
                 }
+            } header: {
+                header
             }
-            .padding(.vertical, 6)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .solidPanel()
         }
     }
 
@@ -47,7 +39,7 @@ struct DockerInventoryView: View {
                             ?? Text("untagged ").foregroundStyle(Theme.secondary) + Text(image.id.dropFirst(7).prefix(12)).font(Theme.mono),
                         Text(image.project ?? "-"), Text(users(image.users)), size(image.size), date(image.created),
                         remove(image.id, users: image.users) { store.remove(image) })
-                    .frame(minHeight: 38).rowDivider()
+                    .tableRow()
             }
             empty(inventory.images.isEmpty)
         case .volumes:
@@ -56,28 +48,28 @@ struct DockerInventoryView: View {
                                           : Text(volume.name).fontWeight(.bold)).help(volume.name),
                         Text(volume.project ?? "-"), Text(users(volume.users)), volume.size.map(size) ?? Text("-"), date(volume.created),
                         remove(volume.name, users: volume.users) { store.remove(volume) })
-                    .frame(minHeight: 38).rowDivider()
+                    .tableRow()
             }
             empty(inventory.volumes.isEmpty)
         case .networks:
             ForEach(inventory.networks) { network in
                 columns(Text(network.name).fontWeight(.bold), Text(network.project ?? "-"), Text(users(network.users)),
                         Text(network.driver), date(network.created), Text(""))
-                    .frame(minHeight: 38).rowDivider()
+                    .tableRow()
             }
             empty(inventory.networks.isEmpty)
         default:
             ForEach(inventory.buildCache) { entry in
                 columns(Text(entry.description).font(Theme.mono).foregroundStyle(Theme.code).help(entry.description),
                         Text(entry.type), Text(entry.inUse ? "in use" : "-"), size(entry.size), date(entry.lastUsed), Text(""))
-                    .frame(minHeight: 38).rowDivider()
+                    .tableRow()
             }
             empty(inventory.buildCache.isEmpty)
         }
     }
 
     @ViewBuilder private func empty(_ isEmpty: Bool) -> some View {
-        if isEmpty { Text("Docker has no \(tab.rawValue.lowercased()).").foregroundStyle(Theme.secondary).padding(28) }
+        if isEmpty { EmptyMessage("Docker has no \(tab.rawValue.lowercased()).") }
     }
 
     /// Off while a container uses it: Docker refuses, even when that container is stopped.
@@ -97,7 +89,7 @@ struct DockerInventoryView: View {
     private func date(_ date: Date?) -> Text { date.map { Text($0, format: .relative(presentation: .named)) } ?? Text("-") }
 
     private func columns(_ name: some View, _ project: Text, _ users: Text, _ size: Text, _ date: Text, _ action: some View) -> some View {
-        HStack(spacing: 8) {
+        HStack(spacing: Space.item) {
             name.frame(minWidth: 180, maxWidth: .infinity, alignment: .leading)
             project.frame(width: 120, alignment: .leading)
             users.foregroundStyle(Theme.secondary).frame(minWidth: 120, maxWidth: .infinity, alignment: .leading)
@@ -108,6 +100,6 @@ struct DockerInventoryView: View {
         .monospacedDigit()
         .lineLimit(1)
         .truncationMode(.middle)
-        .padding(.horizontal, 16)
+        .padding(.horizontal, Space.panel)
     }
 }

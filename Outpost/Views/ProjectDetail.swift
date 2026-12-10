@@ -14,11 +14,11 @@ struct ProjectDetail: View {
     var body: some View {
         Group {
             if let project {
-                VStack(alignment: .leading, spacing: 14) {
-                    HStack(spacing: 10) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(project.name).font(.system(size: 18, weight: .semibold))
-                            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: Space.section) {
+                    HStack(spacing: Space.row) {
+                        VStack(alignment: .leading, spacing: Space.stack) {
+                            Text(project.name).font(Theme.consoleTitle)
+                            HStack(spacing: Space.gap) {
                                 Text(project.id.path).font(Theme.mono).textSelection(.enabled)
                                 Text(project.branch ?? "no branch")
                                 Text("\(project.totalRAM.memoryText), \(project.totalCPU.formatted(.number.precision(.fractionLength(0))))% CPU").monospacedDigit()
@@ -46,14 +46,14 @@ struct ProjectDetail: View {
                         Text("Stopped. Start runs \(project.config?.processes?.count ?? 0) processes\(project.config?.docker == nil ? "" : " and its Docker services").")
                             .foregroundStyle(Theme.secondary)
                             .frame(maxWidth: .infinity, minHeight: 90)
-                            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                .strokeBorder(Color.white.opacity(0.2), style: StrokeStyle(lineWidth: 1, dash: [5, 4])))
+                            .overlay(RoundedRectangle(cornerRadius: Radius.inset, style: .continuous)
+                                .strokeBorder(Theme.stroke, style: StrokeStyle(lineWidth: 1, dash: [5, 4])))
                     }
-                    HStack(alignment: .top, spacing: 16) {
+                    HStack(alignment: .top, spacing: Space.panel) {
                     ScrollView {
-                        VStack(alignment: .leading, spacing: 14) {
+                        VStack(alignment: .leading, spacing: Space.section) {
                             if !project.processes.isEmpty {
-                                VStack(alignment: .leading, spacing: 4) {
+                                VStack(alignment: .leading, spacing: Space.group) {
                                     Text("Processes").sectionLabel()
                                     ForEach(project.processes.sorted { ($0.memoryBytes, $0.id) > ($1.memoryBytes, $1.id) }) { process in
                                         row(process)
@@ -61,13 +61,13 @@ struct ProjectDetail: View {
                                 }
                             }
                             if !project.containers.isEmpty {
-                                VStack(alignment: .leading, spacing: 4) {
+                                VStack(alignment: .leading, spacing: Space.group) {
                                     Text("Docker services").sectionLabel()
                                     ContainerRows(containers: project.containers, compact: logOpen, logOf: $logContainer)
                                 }
                             }
                             if !project.tunnels.isEmpty {
-                                VStack(alignment: .leading, spacing: 4) {
+                                VStack(alignment: .leading, spacing: Space.group) {
                                     Text("Tunnels").sectionLabel()
                                     ForEach(project.tunnels, id: \.self) { tunnel($0) }
                                 }
@@ -84,7 +84,7 @@ struct ProjectDetail: View {
                     }
                     }
                 }
-                .padding(16)
+                .padding(Space.panel)
                 .background {
                     if let port = project.ports.first {
                         KeyCommand(shortcut: store.keys.shortcut(.openPort)) { openURL(URL(string: "http://localhost:\(port)")!) }
@@ -109,8 +109,8 @@ struct ProjectDetail: View {
     private var logOpen: Bool { logProcess != nil || logContainer != nil || logPid != nil }
 
     private func row(_ process: DevProcess) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: Space.stack) {
+            HStack(spacing: Space.item) {
                 Group {
                     if let name = process.window?.name {
                         Button(process.name) { logProcess = logProcess == name ? nil : name }
@@ -125,10 +125,10 @@ struct ProjectDetail: View {
                 .fontWeight(.semibold).lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Text(process.ports.isEmpty ? "-" : process.ports.map { ":\($0)" }.joined(separator: " "))
-                    .frame(width: logOpen ? 60 : 110, alignment: .leading)
-                Text(process.memoryBytes.memoryText).frame(width: 76, alignment: .leading)
+                    .frame(width: logOpen ? Metric.portsBesideLog : Metric.portsColumn, alignment: .leading)
+                Text(process.memoryBytes.memoryText).frame(width: Metric.ramColumn, alignment: .leading)
                 Group {
-                    Text(process.cpuPercent.cpuText).frame(width: 56, alignment: .leading)
+                    Text(process.cpuPercent.cpuText).frame(width: Metric.cpuColumn, alignment: .leading)
                     if !logOpen {
                         Text("pid \(String(process.id))").frame(width: 80, alignment: .leading)
                         Text(process.startedAt, style: .relative).frame(width: 110, alignment: .leading)
@@ -157,22 +157,21 @@ struct ProjectDetail: View {
             }
             .monospacedDigit()
             .lineLimit(1)
-            HStack(spacing: 8) {
+            HStack(spacing: Space.item) {
                 Text(process.command).lineLimit(1).help(process.command)
                 if process.window != nil { Text("[supervised]").fixedSize() }
             }
             .font(Theme.mono)
             .foregroundStyle(Theme.secondary)
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 6)
-        .background(Color.white.opacity((process.window != nil && process.window?.name == logProcess) || process.id == logPid ? 0.1 : 0),
-                    in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .padding(.horizontal, Space.item)
+        .padding(.vertical, Space.control)
+        .rowHighlight((process.window != nil && process.window?.name == logProcess) || process.id == logPid)
     }
 
     private func tunnel(_ tunnel: Tunnel) -> some View {
-        HStack(spacing: 8) {
-            VStack(alignment: .leading, spacing: 2) {
+        HStack(spacing: Space.item) {
+            VStack(alignment: .leading, spacing: Space.stack) {
                 Text(tunnel.hostname.map { "https://" + $0 } ?? "address not known").font(Theme.mono).foregroundStyle(Theme.code)
                     .textSelection(.enabled)
                 Text(tunnel.localPort.map { "forwards to localhost:\(String($0))" } ?? "local port not known").foregroundStyle(Theme.secondary)
@@ -189,7 +188,7 @@ struct ProjectDetail: View {
             }
         }
         .lineLimit(1)
-        .padding(.horizontal, 8)
-        .padding(.vertical, 6)
+        .padding(.horizontal, Space.item)
+        .padding(.vertical, Space.control)
     }
 }

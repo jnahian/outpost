@@ -5,9 +5,9 @@ struct StorageView: View {
     @Environment(AppStore.self) private var store
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: Space.gap) {
+            HStack(spacing: Space.gap) {
+                VStack(alignment: .leading, spacing: Space.stack) {
                     Text(free).fontWeight(.bold)
                     Text(summary).foregroundStyle(Theme.secondary)
                 }
@@ -17,56 +17,38 @@ struct StorageView: View {
                     .disabled(store.measuring)
             }
             .monospacedDigit()
-            .padding(.horizontal, 16)
-            .padding(.vertical, 14)
-            .glass()
+            .card()
 
             if let error = store.storageError {
-                Text(error).font(Theme.mono).foregroundStyle(Theme.danger).textSelection(.enabled)
-                    .padding(.horizontal, 4)
+                ErrorText(error).padding(.horizontal, Space.group)
             }
 
             VStack(spacing: 0) {
                 dockerColumns(type: "Docker", count: "Count", size: "Size", reclaimable: "Reclaimable", action: Text(""))
                     .sectionLabel()
-                    .padding(.vertical, 8)
+                    .padding(.vertical, Space.item)
                 ForEach(store.dockerDisk) { line in
                     dockerColumns(type: line.type, count: line.active == line.totalCount ? line.totalCount : "\(line.totalCount), \(line.active) in use",
                                   size: line.size, reclaimable: line.reclaimable,
                                   action: Button("Prune", systemImage: "scissors") { store.prune(line) }.help("Prune")
                                       .buttonStyle(CapButtonStyle(kind: .danger, compact: true))
                                       .disabled(store.pruning.contains(line.type)))
-                        .frame(minHeight: 38)
-                        .rowDivider()
+                        .tableRow()
                 }
             }
-            .padding(.vertical, 6)
+            .padding(.vertical, Space.control)
             .solidPanel()
 
-            ScrollView {
-                LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
-                    Section {
-                        ForEach(store.buildFolders.sorted { ($0.bytes ?? 0) > ($1.bytes ?? 0) }) { folder in
-                            folderRow(folder)
-                                .frame(minHeight: 38)
-                                .rowDivider()
-                        }
-                        if store.buildFolders.isEmpty {
-                            Text(store.measuring ? "Looking for build folders in your code folders…" : "No build folders: none of your repositories has an ignored node_modules, dist, build or the like.")
-                                .foregroundStyle(Theme.secondary)
-                                .padding(28)
-                        }
-                    } header: {
-                        folderColumns(project: Text("Build folder"), folder: Text(""), size: "Size", changed: Text("Changed"), action: Text(""))
-                            .sectionLabel()
-                            .padding(.vertical, 8)
-                            .background(Theme.ground)
-                    }
+            DataTable {
+                ForEach(store.buildFolders.sorted { ($0.bytes ?? 0) > ($1.bytes ?? 0) }) { folder in
+                    folderRow(folder).tableRow()
                 }
+                if store.buildFolders.isEmpty {
+                    EmptyMessage(store.measuring ? "Looking for build folders in your code folders…" : "No build folders: none of your repositories has an ignored node_modules, dist, build or the like.")
+                }
+            } header: {
+                folderColumns(project: Text("Build folder"), folder: Text(""), size: "Size", changed: Text("Changed"), action: Text(""))
             }
-            .padding(.vertical, 6)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .solidPanel()
         }
         .task { await store.refreshStorage() }
     }
@@ -98,7 +80,7 @@ struct StorageView: View {
     }
 
     private func dockerColumns(type: String, count: String, size: String, reclaimable: String, action: some View) -> some View {
-        HStack(spacing: 8) {
+        HStack(spacing: Space.item) {
             Text(type).frame(maxWidth: .infinity, alignment: .leading)
             Text(count).foregroundStyle(Theme.secondary).frame(width: 140, alignment: .leading)
             Text(size).frame(width: 90, alignment: .leading)
@@ -107,11 +89,11 @@ struct StorageView: View {
         }
         .monospacedDigit()
         .lineLimit(1)
-        .padding(.horizontal, 16)
+        .padding(.horizontal, Space.panel)
     }
 
     private func folderColumns(project: Text, folder: Text, size: String, changed: Text, action: some View) -> some View {
-        HStack(spacing: 8) {
+        HStack(spacing: Space.item) {
             project.frame(width: 170, alignment: .leading)
             folder.frame(maxWidth: .infinity, alignment: .leading)
             Text(size).frame(width: 90, alignment: .leading)
@@ -121,6 +103,6 @@ struct StorageView: View {
         .monospacedDigit()
         .lineLimit(1)
         .truncationMode(.middle)
-        .padding(.horizontal, 16)
+        .padding(.horizontal, Space.panel)
     }
 }

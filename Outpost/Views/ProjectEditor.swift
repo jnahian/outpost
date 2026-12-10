@@ -24,14 +24,14 @@ struct ProjectEditor: View {
                         }
                     }
                 } header: {
-                    Text(draft.original.map { "Edit \($0)" } ?? "Add project").font(.system(size: 18, weight: .semibold))
+                    Text(draft.original.map { "Edit \($0)" } ?? "Add project").font(Theme.consoleTitle)
                 } footer: {
                     Text("The folder is the project's git root.").foregroundStyle(Theme.secondary)
                 }
 
                 Section {
                     ForEach($draft.processes) { $process in
-                        HStack(spacing: 8) {
+                        HStack(spacing: Space.item) {
                             TextField("Name", text: $process.name, prompt: Text("web")).labelsHidden().frame(width: 110)
                             TextField("Command", text: $process.cmd, prompt: Text("pnpm dev")).labelsHidden()
                             TextField("Folder", text: $process.cwd, prompt: Text("apps/web")).labelsHidden().frame(width: 110)
@@ -60,7 +60,7 @@ struct ProjectEditor: View {
 
                 Section("Environment") {
                     ForEach($draft.env) { $variable in
-                        HStack(spacing: 8) {
+                        HStack(spacing: Space.item) {
                             TextField("Key", text: $variable.key, prompt: Text("PORT")).labelsHidden().frame(width: 160)
                             TextField("Value", text: $variable.value, prompt: Text("3000")).labelsHidden()
                             Button("Remove", systemImage: "trash") { draft.env.removeAll { $0.id == variable.id } }.help("Remove this variable")
@@ -75,7 +75,7 @@ struct ProjectEditor: View {
             .formStyle(.grouped)
             .scrollContentBackground(.hidden)
 
-            HStack(spacing: 12) {
+            HStack(spacing: Space.gap) {
                 if let name = draft.original {
                     Button("Remove from Outpost", systemImage: "trash") { failure = store.remove(project: name) }.help("Remove from Outpost").buttonStyle(CapButtonStyle(kind: .danger))
                 }
@@ -89,12 +89,12 @@ struct ProjectEditor: View {
                     .keyboardShortcut(.defaultAction)
                     .disabled(problem != nil)
             }
-            .padding(16)
+            .padding(Space.panel)
             .rowDivider()
         }
         .frame(width: 680, height: 600)
         .labelStyle(.titleAndIcon)
-        .font(.system(size: 13))
+        .font(Theme.body)
         .foregroundStyle(Theme.text)
         .background(Theme.ground)
         .preferredColorScheme(.dark)
