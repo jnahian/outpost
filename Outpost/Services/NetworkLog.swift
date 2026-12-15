@@ -102,9 +102,11 @@ actor NetworkLog {
         run("BEGIN")
         for (key, var connection) in changes {
             if let id = connection.id {
-                // The process stays as first stored: its full name came from its path then.
+                // A stored process stays (its full name came from its path then), unless it was only a guess from DNS.
                 run("""
-                    UPDATE connections SET end = ?, host = ?, pid = COALESCE(pid, ?), process = COALESCE(process, ?), via = COALESCE(via, ?),
+                    UPDATE connections SET end = ?, host = ?, pid = COALESCE(pid, ?),
+                        process = CASE WHEN process IS NULL OR via IS 'DNS lookup' THEN ? ELSE process END,
+                        via = CASE WHEN process IS NULL OR via IS 'DNS lookup' THEN ? ELSE via END,
                         bytes_out = ?, bytes_in = ? WHERE id = ?
                     """,
                     connection.end, connection.host, connection.pid, connection.process, connection.via, connection.bytesOut, connection.bytesIn, id)
@@ -153,6 +155,15 @@ actor NetworkLog {
         guard query("SELECT 1 FROM processes WHERE name = ? AND path = ?", name, path ?? "", read: { _ in true }).isEmpty else { return }
         let signature = path.map(signature)
         run("INSERT INTO processes (name, path, first_seen, signature) VALUES (?, ?, ?, ?)", name, path ?? "", time, signature?.rawValue)
+        // The first whole name longer than pktap's 16 characters replaces the cut one in what is already stored.
+        if name.count > 16 {
+            let cut = String(name.prefix(16))
+            run("UPDATE connections SET process = ? WHERE process = ?", name, cut)
+            run("UPDATE destinations SET process = ? WHERE process = ? AND host NOT IN (SELECT host FROM destinations WHERE process = ?)", name, cut, name)
+            run("DELETE FROM destinations WHERE process = ?", cut)
+            run("UPDATE flags SET process = ? WHERE process = ?", name, cut)
+            run("UPDATE OR IGNORE processes SET name = ? WHERE name = ?", name, cut)
+        }
         if let path, signature == .unsigned || signature == .invalid {
             run("INSERT INTO flags (time, kind, process, detail) VALUES (?, ?, ?, ?)", time, "Unsigned binary", name,
                  signature == .unsigned ? "\(path) has no code signature." : "\(path) has a signature that does not verify.")
