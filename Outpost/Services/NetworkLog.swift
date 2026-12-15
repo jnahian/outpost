@@ -110,9 +110,15 @@ actor NetworkLog {
                     connection.end, connection.host, connection.pid, connection.process, connection.via, connection.bytesOut, connection.bytesIn, id)
             } else {
                 let path = connection.pid.flatMap(Self.path)
-                // pktap cuts a name at 16 characters ("Google Chrome He"); the executable's name is whole.
-                if let path, let name = connection.process, name.count >= 15, path.split(separator: "/").last?.hasPrefix(name) == true {
-                    connection.process = String(path.split(separator: "/").last!)
+                // pktap cuts a name at 16 characters ("Google Chrome He"): the executable's name is whole, and so is
+                // the name of a process seen earlier while it still ran.
+                if let name = connection.process, name.count >= 15 {
+                    if let path, let file = path.split(separator: "/").last, file.hasPrefix(name) {
+                        connection.process = String(file)
+                    } else if let full = query("SELECT name FROM processes WHERE length(name) > ? AND substr(name, 1, ?) = ? ORDER BY name LIMIT 1",
+                                               name.count, name.count, name, read: { Self.text($0, 0) }).first ?? nil {
+                        connection.process = full
+                    }
                 }
                 run("""
                     INSERT INTO connections (start, end, transport, outbound, local_address, local_port, remote_address, remote_port,
@@ -153,10 +159,10 @@ actor NetworkLog {
         }
     }
 
-    /// A host a process has not reached before is flagged once the process is past its learning day.
+    /// A domain a process has not reached before is flagged once the process is past its learning day.
     private func noteDestination(_ connection: ConnectionTracker.Connection) {
         let process = connection.process ?? Self.unknown
-        let host = connection.host ?? connection.remoteAddress
+        let host = connection.host.map(Self.domain) ?? connection.remoteAddress
         let known = !query("SELECT 1 FROM destinations WHERE process = ? AND host = ?", process, host, read: { _ in true }).isEmpty
         if known {
             run("UPDATE destinations SET last_seen = ? WHERE process = ? AND host = ?", connection.start, process, host)
@@ -165,7 +171,7 @@ actor NetworkLog {
         run("INSERT INTO destinations (process, host, first_seen, last_seen) VALUES (?, ?, ?, ?)", process, host, connection.start, connection.start)
         let since = query("SELECT MIN(first_seen) FROM processes WHERE name = ?", process) { sqlite3_column_type($0, 0) == SQLITE_NULL ? nil : sqlite3_column_double($0, 0) }.first ?? nil
         if process != Self.unknown, let since, connection.start.timeIntervalSince1970 - since > Self.learning {
-            flag("New destination", connection, "\(process) reached \(host) for the first time, port \(connection.remotePort).")
+            flag("New destination", connection, "\(process) reached \(host) for the first time: \(connection.host ?? connection.remoteAddress), port \(connection.remotePort).")
         }
     }
 
@@ -273,6 +279,15 @@ actor NetworkLog {
 
     private static func optionalInt(_ row: OpaquePointer, _ column: Int32) -> Int64? {
         sqlite3_column_type(row, column) == SQLITE_NULL ? nil : sqlite3_column_int64(row, column)
+    }
+
+    /// The registrable part of a host name, so a CDN's endless subdomains are one destination: `example.com` from
+    /// `a.b.example.com`, and `example.co.uk` where the second label is a short one under a country code.
+    static func domain(_ host: String) -> String {
+        let labels = host.split(separator: ".")
+        guard labels.count > 2 else { return host }
+        let short = labels[labels.count - 2].count <= 3 && labels[labels.count - 1].count == 2
+        return labels.suffix(short ? 3 : 2).joined(separator: ".")
     }
 
     // MARK: The Mac

@@ -1,8 +1,8 @@
 import Foundation
 
 /// Turns captured packets into connections. The helper captures only TCP's SYN, FIN and RST, TLS handshakes,
-/// QUIC's first packets and DNS answers, so bytes come from sequence numbers: a side's FIN or RST carries its
-/// first sequence number plus one plus every byte it sent.
+/// QUIC's first packets and DNS answers, so bytes come from sequence numbers: a side's FIN carries its first
+/// sequence number plus one plus every byte it sent.
 struct ConnectionTracker {
     struct Connection {
         var id: Int64?   // the row, once stored
@@ -28,12 +28,14 @@ struct ConnectionTracker {
     }
 
     private(set) var connections: [String: Connection] = [:]
-    private var names: [String: String] = [:]   // address to the name DNS gave it
+    private var names: [String: (name: String, asker: String?)] = [:]   // address to the name DNS gave it, and the app that asked
 
     mutating func add(_ packet: Packets.Captured, local: Set<String>) {
         guard let segment = Packets.segment(packet) else { return }
         if segment.transport == .udp, segment.sourcePort == 53 {
-            for answer in Packets.dnsAnswers(segment.payload) { names[answer.address] = answer.name }
+            // mDNSResponder receives every answer; the app it looked the name up for is the effective process.
+            let asker = packet.effective.flatMap { $0.pid > 0 && !$0.name.isEmpty ? $0.name : nil }
+            for answer in Packets.dnsAnswers(segment.payload) { names[answer.address] = (answer.name, asker) }
             if names.count > 50_000 { names.removeAll() }   // a bound; it refills from the next lookups
             return
         }
@@ -45,7 +47,7 @@ struct ConnectionTracker {
         let hello = segment.transport == .tcp ? Packets.serverName(segment.payload) : nil
 
         var connection: Connection
-        if let existing = connections[key] {
+        if let existing = connections[key], existing.end == nil || !(segment.syn && !segment.ack) {   // a new SYN reuses a closed pair
             connection = existing
         } else {
             // A connection opened before the capture started shows up with a FIN alone: there is no start to count from.
@@ -58,8 +60,8 @@ struct ConnectionTracker {
         }
 
         // An inbound packet is often the kernel's (pid 0) with the socket's owner as the effective process.
-        let sender = packet.process.flatMap { $0.pid > 0 ? $0 : nil }
-        if connection.pid == nil, let owner = packet.effective.flatMap({ $0.pid > 0 ? $0 : nil }) ?? sender {
+        let sender = packet.process.flatMap { $0.pid > 0 && !$0.name.isEmpty ? $0 : nil }
+        if connection.pid == nil, let owner = packet.effective.flatMap({ $0.pid > 0 && !$0.name.isEmpty ? $0 : nil }) ?? sender {
             connection.pid = owner.pid
             connection.process = owner.name
             connection.via = sender.flatMap { $0.pid != owner.pid ? $0.name : nil }
@@ -69,7 +71,13 @@ struct ConnectionTracker {
             connection.host = hello
             connection.changed = true
         } else if connection.host == nil, let name = names[connection.remoteAddress] {
-            connection.host = name
+            connection.host = name.name
+            connection.changed = true
+        }
+        // A packet with no process (the app had exited, or the kernel sent it) falls back to the app that looked the host up.
+        if connection.process == nil, let asker = names[connection.remoteAddress]?.asker {
+            connection.process = asker
+            connection.via = "DNS lookup"
             connection.changed = true
         }
 
@@ -78,7 +86,10 @@ struct ConnectionTracker {
                 if fromHere { connection.localStart = segment.sequence } else { connection.remoteStart = segment.sequence }
             }
             if segment.fin || segment.rst {
-                if fromHere { connection.localFinal = segment.sequence } else { connection.remoteFinal = segment.sequence }
+                // Only a FIN carries a count: a reset's sequence number can be anything the other side would accept.
+                if segment.fin {
+                    if fromHere { connection.localFinal = segment.sequence } else { connection.remoteFinal = segment.sequence }
+                }
                 if segment.rst || (connection.localFinal != nil && connection.remoteFinal != nil) {
                     connection.end = packet.time
                     connection.bytesOut = Self.sent(from: connection.localStart, to: connection.localFinal)
@@ -90,10 +101,9 @@ struct ConnectionTracker {
         connections[key] = connection
     }
 
-    /// Bytes between a SYN's sequence number and a FIN's or RST's. A reset sent with sequence 0, or a gap past
-    /// 2 GB, is not a count.
+    /// Bytes between a side's SYN and its FIN. A gap past 2 GB is not a count.
     static func sent(from start: UInt32?, to final: UInt32?) -> Int64? {
-        guard let start, let final, final != 0 else { return nil }
+        guard let start, let final else { return nil }
         let bytes = final &- start &- 1
         return bytes < 1 << 31 ? Int64(bytes) : nil
     }

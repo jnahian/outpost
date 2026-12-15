@@ -126,17 +126,18 @@ private let server: [UInt8] = [93, 184, 216, 34]
         let log = NetworkLog(path: path)
         let day: TimeInterval = 86_400
         await log.store([connection("a.example.com", at: 1000, sent: 10), connection("b.example.com", at: 2000, sent: 10)])
-        await log.store([connection("a.example.com", at: 1000 + 2 * day, sent: 60_000_000), connection("c.example.com", at: 1000 + 2 * day, sent: 10)])
+        await log.store([connection("a.example.com", at: 1000 + 2 * day, sent: 60_000_000), connection("c.example.org", at: 1000 + 2 * day, sent: 10),
+                         connection("d.example.com", at: 1000 + 2 * day, sent: 10)])
 
         let flags = await log.flags(since: .distantPast, matching: "")
         #expect(Set(flags.map(\.kind)) == ["Large upload", "New destination"])
-        #expect(flags.first { $0.kind == "New destination" }?.host == "c.example.com")
+        #expect(flags.filter { $0.kind == "New destination" }.map(\.host) == ["c.example.org"])
         let hosts = await log.hosts(since: .distantPast, matching: "example")
-        #expect(hosts.count == 3)
+        #expect(hosts.count == 4)
         #expect(hosts.first?.name == "a.example.com")
 
         await log.prune(before: base + 1500)
-        #expect(await log.connections(since: .distantPast, matching: "").count == 3)
+        #expect(await log.connections(since: .distantPast, matching: "").count == 4)
     }
     await check()
     for suffix in ["", "-wal", "-shm"] { try? FileManager.default.removeItem(atPath: path.path + suffix) }
@@ -151,4 +152,20 @@ private let server: [UInt8] = [93, 184, 216, 34]
     #expect(connection?.process == "curl")
     #expect(connection?.via == nil)
     #expect(connection?.outbound == false)
+}
+
+@Test func groupsHostsByDomain() {
+    #expect(NetworkLog.domain("a.b.example.com") == "example.com")
+    #expect(NetworkLog.domain("cdn.example.co.uk") == "example.co.uk")
+    #expect(NetworkLog.domain("example.com") == "example.com")
+}
+
+@Test func countsNoBytesFromAReset() throws {
+    var tracker = ConnectionTracker()
+    func add(_ data: [UInt8]) { tracker.add(Packets.Captured(time: .now, linkType: 0, data: data, process: (9, "gh")), local: ["192.168.1.20"]) }
+    add(tcp(from: mac, 50001, to: server, 443, flags: 0x02, sequence: 100))
+    add(tcp(from: mac, 50001, to: server, 443, flags: 0x04, sequence: 2_000_000_000))
+    let connection = try #require(tracker.takeChanges(now: .now).first?.connection)
+    #expect(connection.end != nil)
+    #expect(connection.bytesOut == nil)
 }

@@ -120,9 +120,12 @@ tmux server on the socket `outpost-test` and leaves `~/Library/Logs/Outpost/outp
   start and end, process (and the daemon that sent it for an app, such as `nsurlsessiond`), local and remote
   address and port, the host's name, and the bytes each way. Nothing of a payload is stored, and nothing is
   decrypted. The host's name is the one in the TLS ClientHello, or else the name DNS gave that address. Bytes come
-  from TCP sequence numbers when the connection closes, so an open connection shows "open" and QUIC shows none.
-  Rows older than 90 days are deleted. Flags: a host a process has not reached before, once the process is past
-  its first day; an upload over 50 MB in one connection; and a binary with no code signature or one that does not
+  from TCP sequence numbers when each side sends its FIN, so an open connection shows "open", a reset one shows
+  "-" for a side that sent no FIN, and QUIC shows none. A packet the kernel sent, or one from a process that has
+  exited, goes to the app that looked the host up in DNS, marked "via DNS lookup"; pktap cuts process names at 16
+  characters, and Outpost restores the whole name from the executable or a process seen earlier.
+  Rows older than 90 days are deleted. Flags: a domain (`example.com` for `api.example.com`) a process has not reached
+  before, once the process is past its first day; an upload over 50 MB in one connection; and a binary with no code signature or one that does not
   verify. Limits: a process gone before its file is read has no path or signature; a ClientHello split across two
   packets falls back to the DNS name; DNS over HTTPS hides the name; UDP other than QUIC and DNS is not recorded.
   Remove capture helper unloads the daemon and deletes its files; what was recorded stays.
