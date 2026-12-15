@@ -48,6 +48,10 @@ actor NetworkLog {
     /// A process is learned for a day before a host new to it is flagged; until then every host is new.
     static let learning: TimeInterval = 86_400
     static let unknown = "unknown"
+    /// Browsers reach a new domain with every site visited, so they raise no new-destination flag. Safari's
+    /// traffic leaves through WebKit's networking process.
+    static let browsers = ["Google Chrome", "Safari", "com.apple.WebKit", "firefox", "Firefox", "Arc", "Brave Browser",
+                           "Microsoft Edge", "Opera", "Vivaldi", "Orion", "Zen"]
 
     nonisolated(unsafe) private var db: OpaquePointer?   // read by deinit, which runs once nothing else holds the log
     private var tracker = ConnectionTracker()
@@ -181,7 +185,7 @@ actor NetworkLog {
         }
         run("INSERT INTO destinations (process, host, first_seen, last_seen) VALUES (?, ?, ?, ?)", process, host, connection.start, connection.start)
         let since = query("SELECT MIN(first_seen) FROM processes WHERE name = ?", process) { sqlite3_column_type($0, 0) == SQLITE_NULL ? nil : sqlite3_column_double($0, 0) }.first ?? nil
-        if process != Self.unknown, let since, connection.start.timeIntervalSince1970 - since > Self.learning {
+        if process != Self.unknown, !Self.browsers.contains(where: process.hasPrefix), let since, connection.start.timeIntervalSince1970 - since > Self.learning {
             flag("New destination", connection, "\(process) reached \(host) for the first time: \(connection.host ?? connection.remoteAddress), port \(connection.remotePort).")
         }
     }

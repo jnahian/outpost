@@ -111,11 +111,11 @@ private let server: [UInt8] = [93, 184, 216, 34]
     let path = FileManager.default.temporaryDirectory.appendingPathComponent("outpost-network-\(UUID().uuidString).sqlite")
     // Within the 90 days, or the store's own pruning would delete the rows.
     let base = Date.now.addingTimeInterval(-10 * 86_400)
-    func connection(_ host: String, at second: TimeInterval, sent: Int64) -> (key: String, connection: ConnectionTracker.Connection) {
+    func connection(_ host: String, at second: TimeInterval, sent: Int64, process: String = "node") -> (key: String, connection: ConnectionTracker.Connection) {
         var connection = ConnectionTracker.Connection(start: base + second, transport: .tcp, outbound: true,
                                                       localAddress: "192.168.1.20", localPort: 50000, remoteAddress: "93.184.216.34", remotePort: 443)
         connection.host = host
-        connection.process = "node"
+        connection.process = process
         connection.end = base + second + 1
         connection.bytesOut = sent
         connection.bytesIn = 10
@@ -125,19 +125,21 @@ private let server: [UInt8] = [93, 184, 216, 34]
     func check() async {
         let log = NetworkLog(path: path)
         let day: TimeInterval = 86_400
-        await log.store([connection("a.example.com", at: 1000, sent: 10), connection("b.example.com", at: 2000, sent: 10)])
+        await log.store([connection("a.example.com", at: 1000, sent: 10), connection("b.example.com", at: 2000, sent: 10),
+                         connection("a.example.com", at: 1000, sent: 10, process: "Google Chrome Helper")])
         await log.store([connection("a.example.com", at: 1000 + 2 * day, sent: 60_000_000), connection("c.example.org", at: 1000 + 2 * day, sent: 10),
-                         connection("d.example.com", at: 1000 + 2 * day, sent: 10)])
+                         connection("d.example.com", at: 1000 + 2 * day, sent: 10),
+                         connection("e.example.net", at: 1000 + 2 * day, sent: 10, process: "Google Chrome Helper")])
 
         let flags = await log.flags(since: .distantPast, matching: "")
         #expect(Set(flags.map(\.kind)) == ["Large upload", "New destination"])
         #expect(flags.filter { $0.kind == "New destination" }.map(\.host) == ["c.example.org"])
         let hosts = await log.hosts(since: .distantPast, matching: "example")
-        #expect(hosts.count == 4)
+        #expect(hosts.count == 5)
         #expect(hosts.first?.name == "a.example.com")
 
         await log.prune(before: base + 1500)
-        #expect(await log.connections(since: .distantPast, matching: "").count == 4)
+        #expect(await log.connections(since: .distantPast, matching: "").count == 5)
     }
     await check()
     for suffix in ["", "-wal", "-shm"] { try? FileManager.default.removeItem(atPath: path.path + suffix) }
