@@ -216,6 +216,7 @@ when it means the same thing, or adds a row.
 | Open projects.yml | `doc.text` |
 | Edit keybindings.json | `keyboard` |
 | Check for Updates | `arrow.down.circle` |
+| Install capture helper | `lock.shield` |
 | Relaunch to Update | `arrow.clockwise` |
 
 Sections and Settings pages have their own symbol (`WindowSection.icon`, `SettingsView.Page.icon`).
@@ -224,8 +225,8 @@ Sections and Settings pages have their own symbol (`WindowSection.icon`, `Settin
 
 One window, two columns: a 190 pt glass navigation panel and the main column.
 
-- **Navigation**: Projects, Ports, Docker, Services, Storage and Health, each with its symbol in `secondary` in an
-  18 pt column before the name, and each but Storage with a live count on the right. Health's count is the checks that need attention. At the bottom, the Colima pill (dot, state, click to
+- **Navigation**: Projects, Ports, Docker, Services, Storage, Health and Network, each with its symbol in `secondary` in an
+  18 pt column before the name, and each but Storage with a live count on the right. Health's count is the checks that need attention, Network's the flags of the last 24 hours. At the bottom, the Colima pill (dot, state, click to
   start or stop), then a Settings row like the others with a gear before its name.
 - **Settings**: a solid panel. On the left, a 190 pt list of its pages (General, Code folders, Tools, Docker,
   Stopping, Logs, Updates, Keyboard shortcuts), rows like the navigation's; a white 7% line; then the chosen
@@ -288,6 +289,14 @@ One window, two columns: a 190 pt glass navigation panel and the main column.
 - **Health**: a glass card with how many checks need attention and a Check again pill, above a solid panel with a
   row per check: status dot (green passes, amber needs attention, `danger` fails, grey is not set up and not
   needed), the check's name in bold, what it found, and under that the command that fixes it in monospace `code`.
+- **Network**: a glass card with the capture's dot (green recording, amber installed but no file yet, grey not
+  installed), what it records in `secondary`, and a `.primary` Install capture helper or a `.danger` Remove capture
+  helper; then two tab switches on one line, Connections, Processes, Hosts and Flags on the left and 24 hours, 7
+  days and 90 days on the right, above a `DataTable`. A search field in the title row filters by process, host or
+  address. Connections: time, process in bold (with "via" the daemon in `secondary`), direction, host and port in
+  monospace `code`, TCP or QUIC, sent and received. Processes and Hosts: name in bold, connections, hosts or
+  processes, bytes each way, first seen; Processes adds the signature. Flags: time, the flag in bold `amber`,
+  process, and what happened.
 
 ## Menu bar
 
