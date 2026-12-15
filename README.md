@@ -125,7 +125,7 @@ tmux server on the socket `outpost-test` and leaves `~/Library/Logs/Outpost/outp
   exited, goes to the app that looked the host up in DNS, marked "via DNS lookup"; pktap cuts process names at 16
   characters, and Outpost restores the whole name from the executable or a process seen earlier.
   Rows older than 90 days are deleted. Flags: a domain (`example.com` for `api.example.com`) a process has not reached
-  before, once the process is past its first day (browsers, which reach a new domain with every site, are left out); an upload over 50 MB in one connection; and a binary with no code signature or one that does not
+  before, once the process is past its first day (browsers, which reach a new domain with every site, and private, link-local and Tailscale addresses are left out); an upload over 50 MB in one connection; and a binary with no code signature or one that does not
   verify. Limits: a process gone before its file is read has no path or signature; a ClientHello split across two
   packets falls back to the DNS name; DNS over HTTPS hides the name; UDP other than QUIC and DNS is not recorded.
   Remove capture helper unloads the daemon and deletes its files; what was recorded stays.

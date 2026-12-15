@@ -171,3 +171,12 @@ private let server: [UInt8] = [93, 184, 216, 34]
     #expect(connection.end != nil)
     #expect(connection.bytesOut == nil)
 }
+
+@Test func knowsPrivateAddresses() {
+    #expect(NetworkLog.isPrivate("192.168.0.12"))
+    #expect(NetworkLog.isPrivate("100.101.2.3"))
+    #expect(NetworkLog.isPrivate("fd68:3ca2:db59::1"))
+    #expect(NetworkLog.isPrivate("fe80::4904:1"))
+    #expect(!NetworkLog.isPrivate("93.184.216.34"))
+    #expect(!NetworkLog.isPrivate("2606:4700::6810:84e5"))
+}

@@ -185,7 +185,7 @@ actor NetworkLog {
         }
         run("INSERT INTO destinations (process, host, first_seen, last_seen) VALUES (?, ?, ?, ?)", process, host, connection.start, connection.start)
         let since = query("SELECT MIN(first_seen) FROM processes WHERE name = ?", process) { sqlite3_column_type($0, 0) == SQLITE_NULL ? nil : sqlite3_column_double($0, 0) }.first ?? nil
-        if process != Self.unknown, !Self.browsers.contains(where: process.hasPrefix), let since, connection.start.timeIntervalSince1970 - since > Self.learning {
+        if process != Self.unknown, !Self.browsers.contains(where: process.hasPrefix), !Self.isPrivate(connection.remoteAddress), let since, connection.start.timeIntervalSince1970 - since > Self.learning {
             flag("New destination", connection, "\(process) reached \(host) for the first time: \(connection.host ?? connection.remoteAddress), port \(connection.remotePort).")
         }
     }
@@ -303,6 +303,19 @@ actor NetworkLog {
         guard labels.count > 2 else { return host }
         let short = labels[labels.count - 2].count <= 3 && labels[labels.count - 1].count == 2
         return labels.suffix(short ? 3 : 2).joined(separator: ".")
+    }
+
+    /// An address that cannot leave this network: the LAN, link-local, a paired device's ULA, or CGNAT (Tailscale).
+    /// A leak goes out to the internet, so these raise no new-destination flag.
+    static func isPrivate(_ address: String) -> Bool {
+        let parts = address.split(separator: ".").compactMap { Int($0) }
+        if parts.count == 4 {
+            return parts[0] == 10 || (parts[0] == 172 && (16...31).contains(parts[1])) || (parts[0] == 192 && parts[1] == 168)
+                || (parts[0] == 169 && parts[1] == 254) || (parts[0] == 100 && (64...127).contains(parts[1]))
+        }
+        let lower = address.lowercased()
+        return lower.hasPrefix("fe8") || lower.hasPrefix("fe9") || lower.hasPrefix("fea") || lower.hasPrefix("feb")
+            || lower.hasPrefix("fc") || lower.hasPrefix("fd")
     }
 
     // MARK: The Mac
