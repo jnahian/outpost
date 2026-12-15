@@ -186,7 +186,7 @@ actor NetworkLog {
         run("INSERT INTO destinations (process, host, first_seen, last_seen) VALUES (?, ?, ?, ?)", process, host, connection.start, connection.start)
         let since = query("SELECT MIN(first_seen) FROM processes WHERE name = ?", process) { sqlite3_column_type($0, 0) == SQLITE_NULL ? nil : sqlite3_column_double($0, 0) }.first ?? nil
         if process != Self.unknown, !Self.browsers.contains(where: process.hasPrefix), !Self.isPrivate(connection.remoteAddress), let since, connection.start.timeIntervalSince1970 - since > Self.learning {
-            flag("New destination", connection, "\(process) reached \(host) for the first time: \(connection.host ?? connection.remoteAddress), port \(connection.remotePort).")
+            flag("New destination", connection, "First connection to \(host): \(connection.host ?? connection.remoteAddress), port \(connection.remotePort).")
         }
     }
 
