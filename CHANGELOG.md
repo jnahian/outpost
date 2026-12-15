@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.0.0-beta.7 - 2026-12-15
+
 ### Added
 
 - Network: every connection on the Mac, inbound and outbound, with the process behind it, the host's name (from
